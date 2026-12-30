@@ -152,3 +152,70 @@ test("cancels when the request signal aborts during a successful model call", as
  const result=await runAgentLoop({runId:"cancel-success-1",userId:"user-1",goal:"cancel",signal:controller.signal,model:async()=>{controller.abort();return{type:"final",content:"must not complete"}}});
  assert.equal(result.status,"cancelled");
 });
+
+
+test("does not dispatch a proposed tool after cancellation is signalled", async () => {
+  const controller = new AbortController();
+  let executed = false;
+  const result = await runAgentLoop({
+    runId: "cancel-before-tool-1",
+    userId: "user-1",
+    goal: "Read a value",
+    signal: controller.signal,
+    model: async () => {
+      controller.abort();
+      return { type: "tool_call", tool: "lookup", input: {} };
+    },
+    tools: [{
+      name: "lookup",
+      risk: "read",
+      validateInput: async () => true,
+      execute: async () => { executed = true; return "unexpected"; },
+    }],
+    authorize: async () => ({ allowed: true }),
+  });
+  assert.equal(result.status, "cancelled");
+  assert.equal(executed, false);
+});
+
+test("rejects invalid tool input before authorization or execution", async () => {
+  let authorized = false;
+  let executed = false;
+  const result = await runAgentLoop({
+    runId: "invalid-input-1",
+    userId: "user-1",
+    goal: "Read a value",
+    model: async () => ({ type: "tool_call", tool: "lookup", input: { unexpected: true } }),
+    tools: [{
+      name: "lookup",
+      risk: "read",
+      validateInput: async (input) => Object.keys(input).length === 0,
+      execute: async () => { executed = true; },
+    }],
+    authorize: async () => { authorized = true; return { allowed: true }; },
+  });
+  assert.equal(result.status, "failed");
+  assert.equal(result.reason, "tool_input_rejected");
+  assert.equal(authorized, false);
+  assert.equal(executed, false);
+});
+
+test("authorization must explicitly allow a tool; truthy values are denied", async () => {
+  let executed = false;
+  const result = await runAgentLoop({
+    runId: "strict-authorization-1",
+    userId: "user-1",
+    goal: "Read a value",
+    model: async () => ({ type: "tool_call", tool: "lookup", input: {} }),
+    tools: [{
+      name: "lookup",
+      risk: "read",
+      validateInput: async () => true,
+      execute: async () => { executed = true; },
+    }],
+    authorize: async () => ({ allowed: "true" }),
+  });
+  assert.equal(result.status, "blocked");
+  assert.equal(result.reason, "permission_denied");
+  assert.equal(executed, false);
+});
