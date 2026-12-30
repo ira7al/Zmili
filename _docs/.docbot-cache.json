@@ -20,8 +20,8 @@
             "qualified_name": "json",
             "response": {
               "parameters_summary": null,
-              "purpose": "Creates an HTTP Response whose body is the JSON serialization of the provided data and sets the response status and cache-control header. It calls Response.json with the given data, a status code (default 200), and a cache-control header of \"no-store\".\n",
-              "returns_summary": "Returns the Response object produced by Response.json configured with the provided data, the specified status code, and the \"cache-control: no-store\" header."
+              "purpose": "Creates an HTTP Response whose body is the given data encoded as JSON, using the provided numeric HTTP status code (default 200) and always setting the Cache-Control header to \"no-store\".\n",
+              "returns_summary": "Returns a Response object produced by Response.json with the supplied body, status, and headers."
             },
             "signature": "function json(d, s = 200)"
           },
@@ -39,8 +39,8 @@
             "qualified_name": "day",
             "response": {
               "parameters_summary": null,
-              "purpose": "Creates a new Date, converts it to an ISO-formatted string, and returns the first 10 characters which represent the date portion in YYYY-MM-DD format.\n",
-              "returns_summary": "Returns a string in the 'YYYY-MM-DD' format for the current date (taken from the Date's toISOString output, i.e., in UTC)."
+              "purpose": "Creates a new Date for the current moment, converts it to an ISO 8601 string, and returns the first 10 characters of that string (the date portion in YYYY-MM-DD format).\n",
+              "returns_summary": "Returns a string containing the current date in ISO format (YYYY-MM-DD)."
             },
             "signature": "function day()"
           },
@@ -58,8 +58,8 @@
             "qualified_name": "cookie",
             "response": {
               "parameters_summary": null,
-              "purpose": "Reads the Cookie header from the provided request object, searches for a cookie with the name given by n using a regular expression, and returns the cookie's value if found. It uses req.headers.get(\"cookie\") or an empty string, matches the pattern (?:^|; )name=([^;]*), and returns the first capture group.\n",
-              "returns_summary": "Returns the cookie's value as a string if a matching cookie is found, or undefined if no match exists."
+              "purpose": "Extracts the value of a cookie named n from the request's Cookie header by reading req.headers.get(\"cookie\"), searching for a name=value pair for n using a regular expression, and returning the captured value.\n",
+              "returns_summary": "Returns the cookie value as a string if found, or undefined if the named cookie is not present."
             },
             "signature": "function cookie(req, n)"
           },
@@ -76,9 +76,9 @@
             "name": "setC",
             "qualified_name": "setC",
             "response": {
-              "parameters_summary": "n is the cookie name, v is the cookie value, and age is used as the Max-Age attribute (typically seconds).",
-              "purpose": "Returns a single string suitable for a Set-Cookie header that sets a cookie with the given name and value and includes cookie attributes Path=/, HttpOnly, Secure, SameSite=Lax and a Max-Age set from the age parameter. The function constructs the string by concatenating the inputs and the fixed attributes.\n",
-              "returns_summary": "Returns the constructed cookie string (e.g. \"name=value; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=age\")."
+              "parameters_summary": "n is the cookie name, v is the cookie value, and age is used as the Max-Age attribute (presumably in seconds).",
+              "purpose": "Constructs and returns a single Set-Cookie string by concatenating the provided name, value, and Max-Age along with fixed cookie attributes Path=/, HttpOnly, Secure, and SameSite=Lax. The function does no encoding or validation and simply assembles these parts into one string.\n",
+              "returns_summary": "Returns a string in the form 'name=value; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=age'."
             },
             "signature": "function setC(n, v, age)"
           },
@@ -96,8 +96,8 @@
             "qualified_name": "go",
             "response": {
               "parameters_summary": null,
-              "purpose": "Creates an HTTP redirect Response that points to the URL provided in the 'to' argument. It sets a Location header with that URL and appends any provided cookie strings as Set-Cookie headers on the response, using HTTP status 302.\n",
-              "returns_summary": "Returns a Response object with status 302 and headers containing the Location header set to the 'to' value and one or more Set-Cookie headers for each entry in the cookies array."
+              "purpose": "Creates an HTTP redirect Response that instructs the client to navigate to the given URL. It builds a Headers object with a Location header set to the provided 'to' value and appends any provided cookie strings as Set-Cookie headers.\n",
+              "returns_summary": "Returns a Response object with status 302 and the headers containing Location plus any appended Set-Cookie entries for the provided cookies."
             },
             "signature": "function go(to, cookies = [])"
           },
@@ -114,9 +114,9 @@
             "name": "session",
             "qualified_name": "session",
             "response": {
-              "parameters_summary": "req is the incoming request object used to read cookies; env is an environment object that must provide a DB interface with a prepare(...).bind(...).first() chain and a sha function is awaited on the cookie value.",
-              "purpose": "Reads a cookie named \"zs\" from the incoming request, and if present computes its SHA and queries the provided database for a session row whose hash matches the SHA, whose expiration is in the future, and whose uid starts with \"github:\". If the cookie is missing the function immediately returns null; otherwise it returns the first matching session record from the database.\n",
-              "returns_summary": "Returns the first matching session row (with uid and name) from the sessions table, or null if the cookie is missing (or no row is found depending on the DB behavior)."
+              "parameters_summary": "req is the incoming request object used to read the \"zs\" cookie; env is an environment object providing a DB connection and any other helpers (used here for env.DB).",
+              "purpose": "Reads a cookie named \"zs\" from the incoming request, and if present hashes its value and queries the database for a session row whose hash matches, whose expires timestamp is in the future, and whose uid begins with 'github:'. If the cookie is missing the function immediately returns null.\n",
+              "returns_summary": "Asynchronously returns the first matching session row (uid and name) from the database, or null if the cookie is missing or no matching, non-expired GitHub-prefixed session is found."
             },
             "signature": "async function session(req, env)"
           },
@@ -133,9 +133,9 @@
             "name": "used",
             "qualified_name": "used",
             "response": {
-              "parameters_summary": "env is an execution environment object that provides a DB property with a prepare(...) method; id is the uid value used to bind to the query's first parameter.",
-              "purpose": "Queries the database for the 'used' value in the 'usage' table for the given uid and the current day, and returns that value or 0 if no matching row exists.\n",
-              "returns_summary": "Returns the retrieved 'used' field (typically a number) for the matching row, or 0 if no row was found."
+              "parameters_summary": "env is expected to provide a DB object with a prepare method; id is the uid value used to look up the row in the usage table.",
+              "purpose": "Queries the environment's database for the current day's usage record for the given uid and returns the stored used value. It prepares and executes a SELECT on the usage table filtering by uid and the current day, and returns 0 if no record is found.\n",
+              "returns_summary": "Returns the numeric 'used' value from the found row, or 0 if no row exists for that uid and day."
             },
             "signature": "async function used(env, id)"
           },
@@ -152,9 +152,9 @@
             "name": "take",
             "qualified_name": "take",
             "response": {
-              "parameters_summary": "env is an object providing a DB with prepare/run methods; id is the uid used in the usage table; n is the amount to add to used; limit is the maximum allowed value for used after the addition.",
-              "purpose": "Ensures there is a usage row for the given id and current day, then atomically attempts to increase the stored used value by n only if the new value would not exceed limit. It returns true when the update actually increments the stored value and false otherwise.\n",
-              "returns_summary": "Returns a boolean: true if the UPDATE changed a row (the increment succeeded), false if no change was made (the increment would have exceeded the limit or the row did not match)."
+              "parameters_summary": null,
+              "purpose": "Ensures there is a usage row for the given user id and the current day (inserting one with used=0 if missing), then attempts to increment that day's used count by n only if the new used value would not exceed the provided limit. It performs the check-and-increment in a single UPDATE statement and returns whether the update actually changed a row.\n",
+              "returns_summary": "Returns a boolean: true if the UPDATE changed a row (the increment was applied), otherwise false."
             },
             "signature": "async function take(env, id, n, limit)"
           },
@@ -172,8 +172,8 @@
             "qualified_name": "add",
             "response": {
               "parameters_summary": null,
-              "purpose": "Prepares and executes an SQL UPDATE that increments the used column for a usage row matching uid and the current day. The update sets used to MAX(0, used + n) to ensure the stored value does not go below zero, binding the provided values and running the statement against env.DB.\n",
-              "returns_summary": "Returns the result of env.DB.prepare(...).bind(...).run() (the value returned by the database driver's run() call)."
+              "purpose": "Prepares and runs an SQL UPDATE that adjusts the usage count for a specific user and day. It adds the provided n value to the existing used column for the row matching uid=id and the current day, but ensures the stored used value does not go below zero by using MAX(0, used + ?).\n",
+              "returns_summary": "Returns the result of calling .run() on the bound prepared statement (the execution result object from the database driver)."
             },
             "signature": "function add(env, id, n)"
           },
@@ -185,16 +185,35 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 30,
+            "line_end": 37,
             "line_start": 16,
             "name": "oauth",
             "qualified_name": "oauth",
             "response": {
               "parameters_summary": null,
-              "purpose": "Handles an OAuth login flow for a specified provider name: if initial call (back falsy) it constructs the provider authorization URL, sets a state cookie, and redirects the user to start authorization. On callback (back truthy) it validates the state, exchanges the code for an access token, fetches the user, creates a session row in the DB, optionally saves the provider token, cleans up expired sessions/tokens, and sets session cookies before redirecting to the site root or an error page on failure.\n",
-              "returns_summary": "Returns Response objects produced by helper go(...) calls or an immediate HTTP Response on missing provider configuration; effectively it issues redirects or error responses for the OAuth flow."
+              "purpose": "Handles an OAuth authorization flow for a provider identified by name: it initiates the authorization request by redirecting the user to the provider's auth URL with a generated state, validates the callback (checking error, code, and state), exchanges the code for an access token, fetches the user profile, creates and stores a session (and optionally stores the provider token), and sets cookies before redirecting to the application root. It logs and returns specific failure responses for missing configuration, network errors, invalid responses, or storage failures.\n",
+              "returns_summary": "Returns responses produced by helper go(...) calls (redirects with cookie-setting operations) or a plain Response when the provider is not configured; failure paths also trigger go(...) redirects via the fail helper."
             },
             "signature": "async function oauth(req, env, url, name, back)"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 18,
+            "line_start": 18,
+            "name": "fail",
+            "qualified_name": "fail",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Logs an OAuth failure to the console using console.error with the literal tag \"oauth_failure\", a name variable, the provided reason, and the provided status (or empty string if status is falsy), then calls go(...) to navigate to \"/?login=failed&reason=\" plus the URL-encoded reason and returns that call's result.\n",
+              "returns_summary": "Returns the value produced by calling go with the constructed failure URL (/ ?login=failed&reason=encodedReason)."
+            },
+            "signature": "function fail(reason, status)"
           },
           {
             "class_name": null,
@@ -204,14 +223,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 73,
-            "line_start": 71,
+            "line_end": 80,
+            "line_start": 78,
             "name": "saveToken",
             "qualified_name": "saveToken",
             "response": {
               "parameters_summary": null,
-              "purpose": "Generates a 12-byte random IV, encrypts the provided token with AES-GCM using a key obtained from aes(env), and stores the base64-encoded IV and ciphertext in a SQLite table named \"tokens\" under the given hash. The function also ensures the tokens table exists before inserting the record.\n",
-              "returns_summary": null
+              "purpose": "Generates a random 12-byte IV, encrypts the provided token string with AES-GCM using a key obtained from aes(env), and stores the hash, the base64-encoded IV, and the base64-encoded ciphertext into a SQLite table named 'tokens', creating the table if it does not already exist.\n",
+              "returns_summary": "This async function returns a Promise that resolves when the database insert and related operations complete (no explicit return value)."
             },
             "signature": "async function saveToken(env, hash, token)"
           },
@@ -223,14 +242,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 75,
-            "line_start": 74,
+            "line_end": 82,
+            "line_start": 81,
             "name": "loadToken",
             "qualified_name": "loadToken",
             "response": {
-              "parameters_summary": "env is an execution environment object used to access env.DB and passed to aes(env) to obtain the decryption key; hash is the lookup value used in the SQL WHERE clause.",
-              "purpose": "Queries env.DB for a row in the tokens table matching the provided hash, and if found decrypts the stored data using AES-GCM with the stored IV and a key obtained from aes(env), then decodes and returns the resulting plaintext string. If no row is found for the hash, it returns null.\n",
-              "returns_summary": "Returns the decrypted plaintext as a string, or null if no matching token row is found."
+              "parameters_summary": null,
+              "purpose": "Queries a database for a row in the tokens table with the given hash, and if found decrypts the stored data with AES-GCM using an IV from the row and a key obtained from aes(env), then returns the decrypted bytes decoded as a UTF-8 string. If no row is found it returns null.\n",
+              "returns_summary": "Returns the decrypted token as a UTF-8 string when a matching row is found, or null if no row was found."
             },
             "signature": "async function loadToken(env, hash)"
           },
@@ -242,14 +261,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 93,
-            "line_start": 78,
+            "line_end": 100,
+            "line_start": 85,
             "name": "githubAppToken",
             "qualified_name": "githubAppToken",
             "response": {
-              "parameters_summary": "env is an object expected to contain GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, and GITHUB_APP_PRIVATE_KEY as strings; these are read from env to build and sign the JWT.",
-              "purpose": "Constructs a GitHub App JWT from environment values (app id, installation id, and private key), signs it with the provided private key, exchanges the JWT for an installation access token via the GitHub API, and returns that token. It validates required env values, handles PEM parsing (including PKCS#1 to PKCS#8 wrapping for RSA keys), and throws errors when data is missing or the token request fails.\n",
-              "returns_summary": "Resolves to the installation access token string returned by GitHub on success."
+              "parameters_summary": "env: an object expected to provide GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, and GITHUB_APP_PRIVATE_KEY (PEM) as strings; the function reads these keys from env and will throw if any are missing.",
+              "purpose": "Generates a GitHub App installation access token by reading app credentials from the provided env object, creating and signing a JWT with the app private key, exchanging that JWT for an installation access token via the GitHub REST API, and returning the issued token. The function validates presence of required env values, handles PEM decoding and DER conversion for RSA keys, and throws on error responses.\n",
+              "returns_summary": "Returns a Promise that resolves to the installation access token string returned by GitHub."
             },
             "signature": "async function githubAppToken(env)"
           },
@@ -261,14 +280,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 82,
-            "line_start": 82,
+            "line_end": 89,
+            "line_start": 89,
             "name": "tlv",
             "qualified_name": "tlv",
             "response": {
               "parameters_summary": null,
-              "purpose": "Constructs a TLV encoded byte sequence by producing a new Uint8Array containing the tag byte, the length encoded in short or long form, and the raw value bytes. Length is encoded as a single byte if value.length < 128, otherwise in BER long-form with a leading byte 0x80|numLengthBytes followed by the length bytes in big-endian order.",
-              "returns_summary": "Returns a Uint8Array containing [tag, length bytes..., value bytes...] representing the TLV encoding."
+              "purpose": "Constructs a TLV byte sequence: it takes a tag byte and a value byte array, encodes the length using short-form (one byte) if <128 or long-form (leading 0x80 | length-of-length followed by big-endian length bytes) otherwise, and returns the concatenation of tag, encoded length, and value.",
+              "returns_summary": "Returns a Uint8Array containing [tag, encoded length bytes, ...value]."
             },
             "signature": "function tlv(tag, value)"
           },
@@ -280,14 +299,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 83,
-            "line_start": 83,
+            "line_end": 90,
+            "line_start": 90,
             "name": "join",
             "qualified_name": "join",
             "response": {
-              "parameters_summary": "parts is a variadic list of input chunks (objects with length and compatible with Uint8Array.prototype.set, typically Uint8Array instances) which will be concatenated in the order provided.",
-              "purpose": "Takes any number of array-like byte chunks, allocates a new Uint8Array sized to the total length of all chunks, copies each chunk into that buffer in order, and returns the concatenated result.\n",
-              "returns_summary": "Returns a new Uint8Array containing the bytes of all input parts concatenated sequentially."
+              "parameters_summary": "parts is a variadic list of byte arrays (objects with a length property and compatible with Uint8Array.set), i.e. the segments to concatenate.",
+              "purpose": "Creates a new Uint8Array whose contents are the concatenation of all provided array-like byte segments. It computes the total length, allocates a Uint8Array of that size, copies each part into it in order, and returns the combined buffer.\n",
+              "returns_summary": "Returns a single Uint8Array containing all input parts concatenated in the same order."
             },
             "signature": "function join(...parts)"
           },
@@ -299,14 +318,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 95,
-            "line_start": 94,
+            "line_end": 102,
+            "line_start": 101,
             "name": "gh",
             "qualified_name": "gh",
             "response": {
-              "parameters_summary": null,
-              "purpose": "Sends an authenticated HTTP request to the GitHub API at https://api.github.com plus the given path using fetch, with the provided HTTP method, Bearer token, JSON body (if any), and specific headers. It throws an Error when the response is not ok and otherwise returns null for 204 No Content responses or the parsed JSON body for other successful responses.\n",
-              "returns_summary": "Returns null when the response status is 204, otherwise returns the response body parsed as JSON; if the response is not ok it throws an Error object that includes a status property."
+              "parameters_summary": "token is used as the Bearer token in the Authorization header; path is appended to https://api.github.com to form the URL; method defaults to \"GET\" if not given; body, when present, is JSON.stringified and sent as the request body.",
+              "purpose": "Performs an HTTP request to the GitHub API by calling fetch with the given path on https://api.github.com, using the supplied HTTP method, Bearer token for Authorization, a fixed User-Agent header, and an Accept header for the GitHub v3+ JSON format. If a body is provided it is JSON-stringified; the function throws an Error with an attached status property when the response is not ok.\n",
+              "returns_summary": "Resolves to null when the response status is 204, otherwise resolves to the parsed JSON response body."
             },
             "signature": "async function gh(token, path, method = \"GET\", body)"
           },
@@ -318,14 +337,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 157,
-            "line_start": 123,
+            "line_end": 164,
+            "line_start": 130,
             "name": "repoRoute",
             "qualified_name": "repoRoute",
             "response": {
               "parameters_summary": null,
-              "purpose": "Handles repository-related HTTP routes for a GitHub App-backed web service: serves an HTML page at /repo, enforces GitHub App configuration and user session, rate-limits per-user repo requests, reads or modifies files in the specified repository (restricted to ira7al/Zmili), can fetch a file's contents, queue or create a branch and open a pull request with one or multiple file changes, and returns JSON error or result objects for each outcome. It validates inputs, checks origins for POSTs, enforces size and path restrictions, creates a branch and commits files when approving a PR, and cleans up the branch if the PR creation fails.\n",
-              "returns_summary": "Asynchronously returns HTTP Responses encoded as JSON objects or HTML Responses (for the /repo page), containing either error information, file content, pending/approval URLs, or the created pull request URL."
+              "purpose": "Handles requests under the /repo routes for a GitHub App-backed web service. It verifies GitHub App configuration and user session, enforces rate limits and origin checks, reads or updates files in a specific repository (ira7al/Zmili), can queue or create pull requests from submitted file edits, and returns appropriate JSON or HTML responses and error statuses.\n",
+              "returns_summary": "Asynchronously returns HTTP Responses (JSON objects or an HTML page) indicating success, errors, pending approval status, or redirect URLs for created pull requests."
             },
             "signature": "async function repoRoute(req, env, url, approved)"
           },
@@ -337,14 +356,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 163,
-            "line_start": 160,
+            "line_end": 170,
+            "line_start": 167,
             "name": "memInit",
             "qualified_name": "memInit",
             "response": {
-              "parameters_summary": "env is expected to be an object containing a DB property that exposes a prepare(query).run() API for executing SQL statements; the function uses env.DB to prepare and run the table-creation queries.",
-              "purpose": "Asynchronously ensures that two SQLite tables exist on the provided database: a 'memories' table and an 'events' table. It first skips work if the database is already marked ready, otherwise it runs two CREATE TABLE IF NOT EXISTS statements and then marks the database as ready.\n",
-              "returns_summary": "As an async function it returns a Promise that resolves when the table creation and ready marking are complete (no explicit return value, i.e. resolves to undefined)."
+              "parameters_summary": "env is expected to be an object containing a DB property that provides a prepare(...).run() API for executing SQL statements against the database.",
+              "purpose": "Initializes database schema for a given environment by creating two tables if they do not already exist. If the database handle has already been initialized (tracked via ready), the function returns immediately; otherwise it runs two CREATE TABLE IF NOT EXISTS statements and then marks the database handle as ready.\n",
+              "returns_summary": "An async function that returns a Promise which resolves to undefined once initialization completes."
             },
             "signature": "async function memInit(env)"
           },
@@ -356,13 +375,13 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 166,
-            "line_start": 166,
+            "line_end": 173,
+            "line_start": 173,
             "name": "logEvent",
             "qualified_name": "logEvent",
             "response": {
               "parameters_summary": null,
-              "purpose": "Initializes memory for the given env, then attempts to insert a new row into env.DB's events table with columns uid, kind, info, and at. The info value is converted to a string and truncated to 300 characters, at is set to the current timestamp, and any errors are caught and logged to the console.\n",
+              "purpose": "Initializes an in-memory environment and attempts to insert an event record into env.DB's events table with columns uid, kind, info, and at. The function truncates info to 300 characters, uses Date.now() for the at timestamp, and logs an error message to console on failure.\n",
               "returns_summary": null
             },
             "signature": "async function logEvent(env, uid, kind, info)"
@@ -375,14 +394,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 168,
-            "line_start": 167,
+            "line_end": 175,
+            "line_start": 174,
             "name": "recall",
             "qualified_name": "recall",
             "response": {
               "parameters_summary": null,
-              "purpose": "This async function initializes memory with memInit(env), queries up to 20 most recent rows' text for the given uid from a memories table, and if any rows are returned builds and returns a single string consisting of a fixed Arabic prefix plus a JSON array of the texts (truncated to 3000 characters). If no rows are found or an error occurs, it returns an empty string.\n",
-              "returns_summary": "Returns a string: either the Arabic prefix followed by a JSON-stringified array of the retrieved text values (truncated to 3000 chars) or an empty string on no results or error."
+              "purpose": "Initializes memory for the given environment, fetches up to 20 most recent rows from the memories table for the provided uid, and if any are found returns an Arabic-labeled string containing a JSON array of the memory texts (truncated to 3000 characters). If no memories are found or an error occurs, it returns an empty string.\n",
+              "returns_summary": "Returns a string with an Arabic prefix plus a JSON-encoded array of the retrieved memory texts truncated to 3000 characters, or an empty string if there are no results or an error occurs."
             },
             "signature": "async function recall(env, uid)"
           },
@@ -394,14 +413,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 193,
-            "line_start": 180,
+            "line_end": 200,
+            "line_start": 187,
             "name": "memoryRoute",
             "qualified_name": "memoryRoute",
             "response": {
               "parameters_summary": null,
-              "purpose": "Handles HTTP requests for the /memory UI and the /memory/api endpoint. It serves an HTML page for GET /memory, enforces session and origin checks, initializes memory storage, and implements GET to list a user's memories and recent events, POST to add a new memory with length and content validations and rate limits, and DELETE to remove a memory belonging to the user.\n",
-              "returns_summary": "Returns HTTP Responses (either the raw HTML Response for /memory or JSON-style responses created via a json(...) helper) appropriate to the request path and result."
+              "purpose": "Handles requests for the /memory UI and the /memory/api endpoint: it serves an HTML page at /memory, requires an authenticated session for /memory/api, initializes the memory database, and implements GET to list memories and recent events, POST to validate and insert a new memory (with content and quota checks), and DELETE to remove a memory by id. It also enforces origin checks for non-GET methods and rejects inputs containing obvious secrets or overly long/empty text.\n",
+              "returns_summary": "Returns Response objects (an HTML Response for /memory or JSON responses produced by the json(...) helper) corresponding to success or various error conditions."
             },
             "signature": "async function memoryRoute(req, env, url)"
           },
@@ -413,14 +432,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 196,
-            "line_start": 196,
+            "line_end": 203,
+            "line_start": 203,
             "name": "apInit",
             "qualified_name": "apInit",
             "response": {
-              "parameters_summary": "env is expected to be an object that exposes a DB property implementing prepare(sql).run() (i.e., a prepared-statement API); the function uses env.DB as the key checked in the apReady set.",
-              "purpose": "Initializes a database schema for approvals on the provided environment's DB. If the environment's DB has not already been initialized (tracked by apReady), it runs a CREATE TABLE IF NOT EXISTS statement to ensure an approvals table with columns id, uid, payload, status, and at exists, then marks that DB as initialized in apReady.\n",
-              "returns_summary": null
+              "parameters_summary": "env is expected to be an object that contains a DB property; DB must expose a prepare(sql).run() API used to execute the CREATE TABLE statement.",
+              "purpose": "Initializes a database backing for approvals: if the provided env.DB has not already been initialized (tracked by apReady), it runs a CREATE TABLE IF NOT EXISTS statement to ensure an approvals table with columns (id, uid, payload, status, at) exists, then marks env.DB as initialized by adding it to apReady.\n",
+              "returns_summary": "As an async function it returns a Promise that resolves when the initialization completes (no explicit return value)."
             },
             "signature": "async function apInit(env)"
           },
@@ -432,14 +451,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 200,
-            "line_start": 197,
+            "line_end": 207,
+            "line_start": 204,
             "name": "queuePR",
             "qualified_name": "queuePR",
             "response": {
               "parameters_summary": null,
-              "purpose": "Initializes the environment, removes approval records older than 24 hours, checks how many pending approvals the given uid has, and if fewer than 5 inserts a new pending approval record with the provided payload and current timestamp. If the uid already has 5 or more pending approvals the function does not insert and returns false; otherwise it inserts and returns true.\n",
-              "returns_summary": "Returns a boolean: false if the uid already has 5 or more pending approvals and no new record was inserted; true if a new pending approval record was inserted."
+              "purpose": "Initializes the environment, removes approval records older than 24 hours, checks how many pending approvals the given user currently has, and if fewer than 5 inserts the provided payload as a new pending approval record with the current timestamp. If the user already has 5 or more pending approvals the function does not insert a new record.\n",
+              "returns_summary": "Returns a boolean: true if the payload was inserted as a new pending approval, or false if insertion was skipped because the user already has 5 or more pending approvals."
             },
             "signature": "async function queuePR(env, uid, payload)"
           },
@@ -451,14 +470,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 201,
-            "line_start": 201,
+            "line_end": 208,
+            "line_start": 208,
             "name": "htmlPage",
             "qualified_name": "htmlPage",
             "response": {
               "parameters_summary": null,
-              "purpose": "Constructs and returns an HTTP Response whose body is a full HTML document. The HTML document is configured for Arabic (rtl) layout, includes provided title and body content, inlines CSS, a return link and heading, an empty <p id=\"e\"> and <div id=\"l\">, and embeds a small script that exposes helper functions and then injects the provided script code.\n",
-              "returns_summary": "Returns a new Response object containing the generated HTML string and headers setting content-type to text/html;charset=utf-8 and x-frame-options to DENY."
+              "purpose": "Creates and returns an HTTP Response whose body is a complete HTML document. The HTML document uses Arabic language and right-to-left direction, injects the provided title into the <title> and an <h2>, inserts the provided body HTML where shown, embeds inline styles and a small client-side script that defines helper functions ($ and el) and then appends the provided script string, and sets response headers for content type and X-Frame-Options.\n",
+              "returns_summary": "Returns a new Response object whose body is the generated HTML string and which includes Content-Type: text/html;charset=utf-8 and X-Frame-Options: DENY headers."
             },
             "signature": "function htmlPage(title, body, script)"
           },
@@ -470,14 +489,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 220,
-            "line_start": 205,
+            "line_end": 227,
+            "line_start": 212,
             "name": "approvalRoute",
             "qualified_name": "approvalRoute",
             "response": {
               "parameters_summary": null,
-              "purpose": "Handles HTTP requests for the approvals UI and API. For /approvals it returns an HTML page; for /approvals/api it authenticates the user, lists pending approvals on GET, and on POST atomically claims and either rejects or executes an approval (calling repoRoute to perform the approved action) while updating the approvals database and returning the appropriate JSON/response.\n",
-              "returns_summary": "Returns HTTP responses (JSON error or data responses or an HTML page) produced by helper functions or the repoRoute call; when approving, it returns the response from repoRoute and updates the approval status accordingly."
+              "purpose": "Handles HTTP requests for an approvals endpoint. It serves an HTML page at /approvals, exposes a JSON API at /approvals/api that returns pending approvals for the authenticated user (GET), and accepts POST requests to approve or reject an approval: it validates session and origin, claims the approval atomically, logs rejections, and for approvals forwards the payload to a /repo/pr handler and updates the approval status based on the result.\n",
+              "returns_summary": null
             },
             "signature": "async function approvalRoute(req, env, url)"
           },
@@ -489,14 +508,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 229,
-            "line_start": 223,
+            "line_end": 236,
+            "line_start": 230,
             "name": "adminRoute",
             "qualified_name": "adminRoute",
             "response": {
               "parameters_summary": null,
-              "purpose": "Handles HTTP requests to two admin-related paths. If the URL path is \"/admin\" it returns an HTML admin page with a password input and embedded ADM_JS; if the path is \"/admin/api\" it enforces an API key from env and then initializes application and memory state and returns a JSON object with several administrative statistics queried from the database.\n",
-              "returns_summary": "Returns HTTP responses produced by helper functions: an HTML page for \"/admin\", a 404 JSON error for other non-API paths, a 401 JSON error when the x-api-key is missing or incorrect, or a JSON object with numeric stats when the API key is valid."
+              "purpose": "Handles requests under the admin routes. If the pathname is \"/admin\" it returns an HTML admin page with a password form; if the pathname is \"/admin/api\" it enforces an API key header, initializes application state, queries the database for several counters (today's tokens, active sessions, pending approvals in last 24h, events in last 24h) and returns those counts as JSON; for other paths it returns a 404 JSON error and if the API key is missing or wrong it returns a 401 JSON error.\n",
+              "returns_summary": "Produces HTTP responses: an HTML page for \"/admin\" or JSON responses for errors and for the \"/admin/api\" statistics payload."
             },
             "signature": "async function adminRoute(req, env, url)"
           },
@@ -508,13 +527,13 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 287,
-            "line_start": 233,
+            "line_end": 294,
+            "line_start": 240,
             "name": "tgReply",
             "qualified_name": "tgReply",
             "response": {
               "parameters_summary": null,
-              "purpose": "Handles an incoming Telegram chat message: parses the text (splitting multiline input to dispatch supported commands line-by-line), implements command handling for /start, /remember and /memory, enforces simple content and quota checks, consults and uses stored memories and recent chat history, invokes external tools and a completion service to generate a reply, records the exchange in a database, and sends the reply back to the Telegram chat. It also logs events and updates usage counters and local history entries.\n",
+              "purpose": "Handles an incoming Telegram chat message: it splits pasted multiline input into individual lines and dispatches supported commands line-by-line, processes specific commands (/start, /remember, /memory), manages a per-user memory store, composes a conversation context (including recent history and recalled memories), calls external tooling and an AI 'ask' function to produce a reply, enforces per-user and global rate/usage limits, records the message exchange in a database, and sends the reply back to the Telegram chat.\n",
               "returns_summary": null
             },
             "signature": "async function tgReply(env, chat, text)"
@@ -527,14 +546,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 301,
-            "line_start": 288,
+            "line_end": 308,
+            "line_start": 295,
             "name": "telegramRoute",
             "qualified_name": "telegramRoute",
             "response": {
               "parameters_summary": null,
-              "purpose": "This async route handler enforces that a Telegram bot token is configured, exposes a /telegram/setup endpoint to register a webhook with Telegram, and handles POSTs to /telegram/webhook. It verifies the telegram secret token header, parses incoming update JSON, ignores non-private or non-text messages, prevents duplicate processing using a DB INSERT OR IGNORE keyed by update_id, and dispatches an asynchronous reply via tgReply (using ctx.waitUntil when available). It returns appropriate JSON error or success responses and logs or reports failures when webhook setup or processing fails.\n",
-              "returns_summary": "The function returns JSON responses (via a json(...) helper) with HTTP status codes for success or various error conditions, typically objects like {ok:true} or {error:...}."
+              "purpose": "Handles incoming HTTP routes related to a Telegram bot: it checks that a bot token is configured, supports a /telegram/setup endpoint to set a webhook and return bot info, and processes POST requests to /telegram/webhook verifying a secret token, deduplicating updates, recording usage, and dispatching a reply task for private chat text messages. For non-matching routes or invalid requests it returns appropriate JSON error responses and HTTP status codes.\n",
+              "returns_summary": "The function responds with JSON objects and appropriate HTTP status codes (e.g., success {ok:true} for handled webhooks, error objects for missing token, not found, unauthorized, or bad request); it may also defer asynchronous reply work via ctx.waitUntil."
             },
             "signature": "async function telegramRoute(req, env, url, ctx)"
           },
@@ -546,14 +565,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 309,
-            "line_start": 304,
+            "line_end": 316,
+            "line_start": 311,
             "name": "ask",
             "qualified_name": "ask",
             "response": {
               "parameters_summary": null,
-              "purpose": "This asynchronous function sends a chat completion request using credentials in env: if env.AI_API_KEY, env.AI_BASE_URL, and env.AI_MODEL are present it POSTs to the provider's /chat/completions endpoint with the provided messages and max token limit, parses the JSON response, and if a textual choice is present returns an object containing the text and usage. If that attempt fails (or the required env values are missing) it falls back to calling env.AI.run with a hard-coded model identifier and the same messages and max_tokens parameter.\n",
-              "returns_summary": "Returns either an object of the form {response: <text>, usage: <usage object>} when the HTTP request succeeds and yields a choice, or whatever value env.AI.run(...) returns as the fallback."
+              "purpose": "This async function attempts to call an external chat completion API using information from the env object (API key, base URL, and model). If the HTTP request succeeds and a message content is returned it returns an object containing the text under response and the API usage; if the request fails or required env values are missing it falls back to calling env.AI.run with a hard-coded model identifier and the same messages and max_tokens parameter.\n",
+              "returns_summary": "Returns either an object {response: text, usage: usageObject} when the HTTP API call succeeds and produces a choice, or the result of env.AI.run(...) as the fallback."
             },
             "signature": "async function ask(env, messages, max)"
           },
@@ -565,14 +584,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 313,
-            "line_start": 313,
+            "line_end": 320,
+            "line_start": 320,
             "name": "toolErr",
             "qualified_name": "toolErr",
             "response": {
-              "parameters_summary": null,
-              "purpose": "Creates a new Error object whose message is set to the provided m and then attaches a numeric status property set to s. It uses Object.assign to add {status: s} onto the Error instance and returns that augmented Error.\n",
-              "returns_summary": "Returns the Error instance with its message set to m and an added status property equal to s."
+              "parameters_summary": "m is the error message used to construct the Error; s is a numeric status code that defaults to 400 and is assigned as the status property on the returned Error.",
+              "purpose": "Creates a new Error object using m as the message and then adds a numeric status property set to s (defaulting to 400) to that Error object before returning it.\n",
+              "returns_summary": "Returns the Error instance augmented with a status property whose value is s."
             },
             "signature": "function toolErr(m, s = 400)"
           },
@@ -584,14 +603,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 332,
-            "line_start": 315,
+            "line_end": 339,
+            "line_start": 322,
             "name": "mcp",
             "qualified_name": "mcp",
             "response": {
-              "parameters_summary": "server is the URL of the MCP endpoint to POST requests to; pick is a RegExp used to choose a tool by name from the server's tools list; makeArgs is a function that receives the tool's input property names and should return the arguments object to pass when calling the selected tool.",
-              "purpose": "Connects to an MCP (JSON-RPC-like) server at the provided URL, performs an initialization handshake, lists available tools, selects a tool whose name matches the provided regular expression, calls that tool with arguments produced by makeArgs, and returns the textual content produced by the tool. It also manages a session id, enforces a 25s timeout, and treats server event-stream responses as possibly multi-part JSON messages.\n",
-              "returns_summary": "Returns a string composed by concatenating all 'text' type content items from the tool call result, or throws an Error if the tool is missing, the call produces no text, or the server reports an error."
+              "parameters_summary": null,
+              "purpose": "Connects to a server using a custom MCP JSON-RPC over HTTP, initializes a session, finds a tool whose name matches the provided regular expression, calls that tool with arguments produced by makeArgs, and returns the tool call's text output. It handles session IDs, timeouts, and parses either a single JSON response or an event-stream style response split into messages.\n",
+              "returns_summary": "Resolves to a string composed by concatenating all text-type content elements from the selected tool call result; throws on errors or if the output is empty."
             },
             "signature": "async function mcp(server, pick, makeArgs)"
           },
@@ -603,14 +622,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 334,
-            "line_start": 333,
+            "line_end": 341,
+            "line_start": 340,
             "name": "webUrl",
             "qualified_name": "webUrl",
             "response": {
-              "parameters_summary": "s is the input string to be interpreted as a web address; the function treats it as a URL and will prepend \"https://\" if no scheme is present.",
-              "purpose": "Attempts to parse the input string as an HTTPS or HTTP URL (if the string does not start with a scheme it prepends https://) and performs several validation checks on the resulting URL. If the URL passes protocol, credential, hostname and disallowed-hostname checks, the function returns the normalized href string; otherwise it returns null.\n",
-              "returns_summary": "Returns the URL's href string when the parsed URL uses http or https, has no username/password, has a hostname containing a dot and not purely numeric, does not start with '[' and does not end with .local, .internal, or .localhost; otherwise returns null."
+              "parameters_summary": null,
+              "purpose": "Attempts to construct a URL from the input string, automatically adding \"https://\" if no scheme is present, and performs a series of validity checks (scheme must be http or https, no credentials, hostname contains a dot, hostname not purely numeric, not an IPv6-literal form, and not ending with .local, .internal, or .localhost). If all checks pass it returns the URL's href, otherwise it returns null.\n",
+              "returns_summary": "Returns the URL's normalized href string when parsing and validation succeed, or null when parsing fails or any validation check fails."
             },
             "signature": "function webUrl(s)"
           },
@@ -622,14 +641,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 350,
-            "line_start": 336,
+            "line_end": 357,
+            "line_start": 343,
             "name": "useTool",
             "qualified_name": "useTool",
             "response": {
-              "parameters_summary": "env is an environment object providing BROWSER and token-taking helpers; user is an optional user object whose uid is used for per-user rate limiting; content is the command string to parse (must start with /web, /docs, or /wiki and include the required arguments).",
-              "purpose": "Parses a command string in content for three supported tool prefixes (/web, /docs, /wiki), validates arguments, enforces per-user and global rate limits by consuming tokens, invokes the appropriate external helper to fetch read-only data, and returns the original content (truncated) followed by a labeled snippet of the fetched external result. The function throws specific tool error messages and HTTP-like status codes when validation, rate limits, or external tool calls fail.\n",
-              "returns_summary": "Returns a single string consisting of up to the first 1000 characters of the original content, a separator and label, and up to 8000 characters of the external tool's result."
+              "parameters_summary": null,
+              "purpose": "Parses a slash-command in content for three supported tool kinds (/web, /docs, /wiki), validates and prepares a corresponding external tool request, enforces per-user and global usage limits via token consumption, invokes the selected tool, handles errors by throwing localized toolErr messages with appropriate HTTP-like codes, and returns the original (truncated) content augmented with a labeled read-only excerpt of the tool's result.\n",
+              "returns_summary": "Returns a string consisting of up to the first 1000 characters of the original content followed by a labeled marker and up to 8000 characters of the tool output; on validation, quota, or tool failures it throws errors via toolErr (with different messages and status codes)."
             },
             "signature": "async function useTool(env, user, content)"
           },
@@ -641,14 +660,14 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 362,
-            "line_start": 358,
+            "line_end": 369,
+            "line_start": 365,
             "name": "pwaRoute",
             "qualified_name": "pwaRoute",
             "response": {
               "parameters_summary": null,
-              "purpose": "Given a request path string, this function returns a Response for certain PWA-related assets: it serves a JSON manifest at \"/manifest.webmanifest\", a JavaScript service worker at \"/sw.js\", and base64-decoded PNG icons for any path present in the ICONS object; if the path does not match any of these cases it returns null.\n",
-              "returns_summary": "Returns a Response object with appropriate content-type and cache-control headers for matched paths, or null when the path is not handled."
+              "purpose": "Checks the provided path string and returns a corresponding Response for known PWA assets: if path is \"/manifest.webmanifest\" it returns a JSON Response of MANIFEST; if path is \"/sw.js\" it returns a JavaScript Response built from SW; if the path exists as a key in ICONS it decodes the base64 PNG and returns an image Response. If none of those cases match, it returns null.\n",
+              "returns_summary": "Returns a Response object with appropriate body and headers for the matched asset (manifest JSON, service-worker JavaScript, or PNG image) or null if the path is not handled."
             },
             "signature": "function pwaRoute(path)"
           }
@@ -656,28 +675,29 @@
         "language": "javascript",
         "overview": {
           "key_responsibilities": [
-            "Create and return HTTP Responses for JSON payloads, redirects, and complete HTML pages.",
-            "Manage user session lookup from cookies and the database and enforce per-user usage quotas via used, take, and add operations.",
-            "Initialize and operate on application-specific SQLite schemas for memories, events, approvals, and tokens (memInit, apInit, saveToken, loadToken).",
-            "Coordinate external integrations including OAuth flows, GitHub App token exchange and API requests, Telegram webhook and bot command handling, and sending chat completion requests to an AI provider.",
-            "Implement application routes for repository operations, memory UI/API, approvals UI/API, admin endpoints, and Telegram setup/webhook handling which enforce authentication, rate limits, and action workflows."
+            "Create consistent HTTP responses and pages, including JSON responses, redirects with Set-Cookie headers, and Arabic right-to-left HTML pages.",
+            "Manage sessions and authentication-related flows, including cookie parsing, session lookup against a database, OAuth authorization, and GitHub App token generation and API requests.",
+            "Persist and retrieve encrypted tokens in a SQLite tokens table using AES-GCM, and provide utilities to save and load those tokens.",
+            "Maintain per-user daily usage accounting with functions to read, initialize, increment, and atomically limit usage counts in the database.",
+            "Provide route handlers for repository operations, memories, approvals, admin functions, and Telegram bot integration, coordinating validation, database operations, rate limits, and external API calls."
           ],
           "notable_patterns": [
-            "Extensive use of async functions for I/O-bound operations (database access, network requests).",
-            "Centralized database interactions using a SQLite DB referenced via env.DB and schema-initialization guards (e.g., memInit, apInit).",
-            "Integration-focused helpers that perform cryptographic operations (AES-GCM) and token lifecycle management (saveToken, loadToken, githubAppToken).",
-            "Route handler functions that combine request validation, session enforcement, rate-limiting, and database updates to implement UI and API endpoints."
+            "Extensive use of async functions for I/O-bound operations and route handlers.",
+            "Interaction with an environment-provided SQLite database for persistent state (sessions, tokens, usage, memories, approvals, events).",
+            "Encryption/decryption of sensitive data using AES-GCM with per-item IVs stored alongside ciphertext.",
+            "Encapsulation of external HTTP API calls (GitHub, Telegram, chat completion API, custom MCP) with helper functions that centralize headers and token handling.",
+            "Route-oriented design: specific functions implement full request handling logic for distinct URL paths (repoRoute, memoryRoute, approvalRoute, adminRoute, telegramRoute)."
           ],
-          "summary": "This file implements a collection of utility routines and HTTP route handlers for web service functionality, centered on session management, persistence, and integrations. It contains helpers for constructing HTTP Responses (json, go, htmlPage), cookie handling, and date utilities, together with higher-level async routines that interact with a SQLite database for sessions, usage tracking, memories, approvals, and tokens. The module also provides integration helpers for OAuth flows, GitHub App authentication and API requests, Telegram webhook handling, and an AI chat completion proxy, plus encryption helpers for storing and loading tokens.\n"
+          "summary": "This file implements a collection of helper utilities and route handlers for a web service that combines session management, rate-limited per-user usage tracking, OAuth and GitHub App interactions, memory and approvals storage, Telegram webhook handling, and small tooling integrations. It exposes functions to create standardized HTTP responses and pages (json, go, htmlPage), to read and set cookies, and to produce the current date string. The code includes many async routines that interact with an environment-backed SQLite database for sessions, tokens, usage records, memories, approvals, and events, and it also performs encryption/decryption of stored tokens using AES-GCM.\n\nSeveral functions encapsulate external API interactions: GitHub REST API requests and GitHub App installation token creation, an OAuth authorization flow for arbitrary providers, Telegram webhook setup and message handling, a generic chat completion caller (ask), and a custom MCP JSON-RPC caller (mcp). Route handlers coordinate these pieces for specific endpoints (repoRoute, memoryRoute, approvalRoute, adminRoute, telegramRoute) and enforce checks such as session validation, origin and rate limits, and approval quotas. Utility helpers provide SQL-backed usage accounting (used, take, add), token persistence (saveToken, loadToken), and other small helpers (toolErr, webUrl).\n"
         },
         "schema_version": "2.0.0",
-        "tokens_input": 18542,
-        "tokens_output": 8953
+        "tokens_input": 18979,
+        "tokens_output": 8642
       },
       "extraction_quality": "structural",
-      "generated_at": "2026-12-30T17:30:29Z",
+      "generated_at": "2026-12-30T19:01:06Z",
       "model": "gpt-5-mini",
-      "source_sha": "a9b0beff02b95f6584ddab1b0164730a57808fd5"
+      "source_sha": "aeed0de0be08e3636f977e1a4bdb28cf987e4082"
     }
   },
   "schema_version": "1.0.0"
