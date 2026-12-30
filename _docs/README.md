@@ -2,30 +2,93 @@
 
 Welcome to the documentation for this repository. This documentation is automatically generated and maintained by Woden Docbot.
 
-![Files Documented: 1](https://img.shields.io/badge/Files_Documented-1-blue) ![Coverage: 100%](https://img.shields.io/badge/Coverage-100%25-green) ![Last Updated: 2026-12-30](https://img.shields.io/badge/Last_Updated-2026--12--30-gray)
+![Files Documented: 3](https://img.shields.io/badge/Files_Documented-3-blue) ![Coverage: 100%](https://img.shields.io/badge/Coverage-100%25-green) ![Last Updated: 2026-12-30](https://img.shields.io/badge/Last_Updated-2026--12--30-gray)
 
+## 🔗 Quick Links
+
+[📂 tests](./tests/README.md)
 
 
 ---
 
-## Overview
+> A lightweight, JavaScript-based chat project packaged as a deployable worker with a configurable multi-provider AI routing layer and a small test suite.
 
-**Languages and tools:** JavaScript
+
+
+## 📖 Overview
+
+Zmili is the repository for a lightweight ('lite/') delivery of a chat-oriented worker built in JavaScript. The code includes an AI routing module that implements adapters and a configurable provider order with fallback, a default mock mode and an explicit live mode guarded by environment flags. The published subset is intended to be deployed as a worker using the provided worker.js and wrangler.jsonc files (branch main, npx wrangler deploy).
+
+Primary source artifacts include the ai-router.js routing implementation, a lite/ delivery tree used by the published worker, and a focused tests/ directory that contains unit tests exercising the AI router's public API. The README documents integration points such as GitHub OAuth, a TOKEN_KEY secret, PWA touches, and tooling hooks used by the worker build and deployment flow.
+
+
+### 🧩 Key Components
+
+| Component | Purpose | Technologies |
+| --- | --- | --- |
+| **ai-router.js** | Implements the AI routing layer with adapters, provider ordering, fallback behavior and modes (mock vs live) for sending or withholding conversation data. | `JavaScript` |
+| **lite/** | The lightweight published subset of the project that is packaged into the deployed worker; source for the public-facing build. | `JavaScript` |
+| **worker.js and wrangler.jsonc** | Deployment entry and configuration files used to publish the project as a worker (the README documents automatic deploys from main using npx wrangler deploy). | `JavaScript` |
+| **tests/** | Holds unit tests (a single test file) that validate the AI routing implementation by exercising its public API. | `JavaScript` |
+
+
+
+
+**Component Architecture:**
+
+```mermaid
+graph TD
+    C0[ai-router.js]
+    C1[lite/]
+    C2[worker.js and wrangler.jsonc]
+    C3[tests/]
+    C0 --> C1
+    C1 --> C2
+    C2 --> C3
+```
+
+### 🏗️ Architecture
+
+A JavaScript worker project: a lite/ delivery tree and routing implementation (ai-router.js), deployed via worker.js + wrangler.jsonc, with a focused tests/ suite validating the router.
+
+### 💡 Use Cases
+
+- ✦ Interactive chat with built-in tool commands and selectable AI provider routing (mock or live modes).
+- ✦ Deploying a lightweight worker build from the lite/ subset using the provided worker.js and wrangler.jsonc.
+- ✦ Running unit tests that verify the AI routing behavior.
+
+
+
+### 🔧 Technologies
+
+
+**Languages:** ![JavaScript](https://img.shields.io/badge/JavaScript-blue)
+
+---
 
 ## 📑 Documentation Sections
 
+### [tests](./tests/README.md)
+Contains unit tests that validate the behavior of the AI routing implementation by exercising its public API through top-level test cases.
+
+
+This directory holds a single test file that implements a suite of unit tests for an AI routing implementation.
+
+![Files: 1](https://img.shields.io/badge/Files-1-blue)
+
 ### Files at the repository root
 
+- [ai-router.js](./ai-router.js.md)
 - [worker.js](./worker.js.md)
 
 ---
 
 ## 📊 Documentation Statistics
 
-- **Files Documented**: 1
-- **Directories**: 1
+- **Files Documented**: 3
+- **Directories**: 2
 - **Coverage**: 100%
-- **Eligible Source Files**: 1
+- **Eligible Source Files**: 3
 - **Last Updated**: 2026-12-30
 
 ---
