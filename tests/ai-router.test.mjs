@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ask, getAIStatus } from "../ai-router.js";
+import { ask, getAIStatus, canUseExternalTools } from "../ai-router.js";
 
 test("defaults to safe mock mode and never calls a provider", async () => {
   let calls = 0;
@@ -72,4 +72,10 @@ test("provider status exposes only configuration booleans", () => {
   assert.equal(status.canSendData, true);
   assert.deepEqual(status.providers.find((item) => item.name === "openai"), { name: "openai", configured: true });
   assert.equal(JSON.stringify(status).includes("secret-value"), false);
+});
+
+test("external browser and MCP tools are disabled unless privacy opt-in is explicit", () => {
+  assert.equal(canUseExternalTools({}), false);
+  assert.equal(canUseExternalTools({ AI_DATA_POLICY: "deny" }), false);
+  assert.equal(canUseExternalTools({ AI_DATA_POLICY: "allow_external" }), true);
 });
