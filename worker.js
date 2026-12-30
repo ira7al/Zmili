@@ -65,7 +65,7 @@ export default{async fetch(req,env,ctx){
   if(path==="/agent/runs"&&req.method==="GET")return json({items:await listAgentRuns(env,u.uid)});
   if(path==="/agent/approvals"&&req.method==="GET")return json({items:await listAgentApprovals(env,u.uid)});
   if(path==="/agent/tools"&&req.method==="GET")return json({items:await listAgentTools(env,u.uid)});
-  const revoke=path.match(/^\\/agent\\/tools\\/([a-z0-9_.-]+)\\/revoke$/i);
+  const revoke=path.match(/^\/agent\/tools\/([a-z0-9_.-]+)\/revoke$/i);
   if(revoke&&req.method==="POST"){
    let body;try{body=await req.json()}catch{return json({error:"طلب غير صالح"},400)}
    return json(await revokeAgentToolGrant(env,u.uid,revoke[1],body.scope));
