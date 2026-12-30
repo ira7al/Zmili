@@ -1,89 +1,117 @@
-<details><summary>Directory Metadata (for smart change detection)</summary>
+# 📚 Zmili Documentation
 
-```json
-{
-  "doc_type": "directory_index",
-  "directory_path": "_docs",
-  "directory_hash": "da6ba44f17b1a7709cb73df502418cd37e456179f4a7e16add33d584efb66114",
-  "file_count": 1,
-  "file_hashes": {
-    "worker.js": "7a89322d5e7b99a8"
-  }
-}
+Welcome to the complete documentation for this repository. This documentation is automatically generated and maintained by Woden Docbot.
+
+![Files Documented: 1](https://img.shields.io/badge/Files_Documented-1-blue) ![Coverage: 100%](https://img.shields.io/badge/Coverage-100%-green) ![Last Updated: 2026-12-30](https://img.shields.io/badge/Last_Updated-2026--12--30-gray)
+
+
+
+---
+
+> A JavaScript-based worker runtime exposing web‑worker utilities, HTTP route handlers, authentication/token management, and integration helpers with a public static asset folder and CI configuration.
+
+
+
+## 📖 Overview
+
+Zmili centers on a single runtime file, worker.js, which exposes top-level functions that implement web-worker style utilities, HTTP route handlers, authentication and token management, and integration helpers for external services. That file is the core server and integration logic in the repository.
+
+At the repository root are auxiliary artifacts (README.md, wrangler.jsonc, zameely-checkpoint-v6.zip) used for documentation and deployment/configuration. Two directories accompany the runtime: public contains static assets served by the runtime, and .github holds CI/workflow and automation configuration. The codebase is implemented with JavaScript.
+
+
+### 🧩 Key Components
+
+| Component | Purpose | Technologies |
+| --- | --- | --- |
+| **worker.js** | Primary runtime that exposes web-worker style utilities, HTTP route handlers, authentication/token management, and integration helpers. | `JavaScript` |
+| **public** | Static assets served by the runtime (front-end resources and other public files). | N/A |
+| **.github** | CI, workflow configuration and repository automation files. | N/A |
+| **README.md** | Repository index and developer orientation document pointing to the runtime entry points and auxiliary files. | N/A |
+| **wrangler.jsonc** | Deployment/configuration file present at the repository root. | N/A |
+| **zameely-checkpoint-v6.zip** | Auxiliary repository artifact included at the root (not documented in detail here). | N/A |
+
+
+
+
+**Component Architecture:**
+
+```mermaid
+graph TD
+    C0[worker.js]
+    C1[public]
+    C2[.github]
+    C3[README.md]
+    C4[wrangler.jsonc]
+    C5[zameely-checkpoint-v6.zip]
+    C0 --> C1
+    C1 --> C2
+    C2 --> C3
 ```
 
-</details>
+### 🏗️ Architecture
 
-[Documentation Home](README.md)
+A single JavaScript worker runtime (worker.js) implements server and integration logic; public serves static assets; .github holds CI/workflows; root contains deployment/config and auxiliary artifacts.
 
----
+### 💡 Use Cases
 
-# 📁 _docs
-
-> **Purpose:** Repository root index for developer reference that explains the primary runtime module (worker.js), lists notable auxiliary files, and points to repository subdirectories for CI and public assets.
-> 
-
-![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
-
-## 📑 Table of Contents
+- ✦ Expose web-worker style utilities and HTTP route handlers from a single runtime
+- ✦ Handle authentication and token management in the runtime
+- ✦ Provide integration helpers for external services
+- ✦ Serve static front-end assets from the public directory
+- ✦ Store CI/workflow and automation configuration in .github
 
 
-- [Overview](#overview)
-- [Subdirectories](#subdirectories)
-- [All Files](#all-files)
-- [Architecture Notes](#architecture-notes)
+
+### 🔧 Technologies
+
+
+**Languages:** ![JavaScript: ](https://img.shields.io/badge/JavaScript--blue)
 
 ---
 
-## Overview
+## 📑 Documentation Sections
 
-This directory contains the primary runtime file worker.js, which exposes a collection of top-level functions implementing web-worker style utilities, HTTP route handlers, authentication and token management, and integration helpers for external services. At the root there are also auxiliary repository artefacts (README.md, wrangler.jsonc, zameely-checkpoint-v6.zip) and configuration that support deployment and documentation, though those auxiliary files are not documented in detail here.
+### Files at the repository root
 
-Two subdirectories are present: .github (CI/workflow configuration and repository automation files) and public (static assets served by the runtime). Together, worker.js provides the core server and integration logic while the public directory holds static front-end resources and .github contains automation and CI configuration. This README is intended to orient developers to where the entry points are, how the components relate, and where to start when making changes or debugging runtime behavior.
-
-
-### File Organization
-
-Root-level runtime and configuration files are colocated at the repository root. The primary runtime entry is worker.js. Repository automation lives under .github and serveable assets live under public. Auxiliary files such as README.md and wrangler.jsonc reside at root to support documentation and deployment configuration.
-
-## 📂 Subdirectories
-
-This directory contains the following subdirectories:
-
-### [📁 .github](./.github/README.md)
-
-**Purpose:** Holds repository automation and CI/workflow configuration files.
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
+- [worker.js](./worker.js.md)
 
 ---
 
-### [📁 public](./public/README.md)
+## 📊 Documentation Statistics
 
-**Purpose:** Contains static assets intended to be served by the runtime (e.g., images, client-side scripts, and other public files).
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
-
----
-## 📂 All Files
-
-| File | Type |
-| --- | --- |
-| [worker.js](./worker.js.md) | 📜 JavaScript |
-
-## Architecture Notes
-
-- A single top-level runtime module (worker.js) centralizes web-worker style utilities, HTTP route handlers, auth/token management, and external integration helpers.
-- Static assets are separated into a public directory to delineate server logic from client-facing resources.
-- Repository automation and CI workflows are kept under .github to isolate operational and deployment configuration from application code.
+- **Files Documented**: 1
+- **Directories**: 1
+- **Coverage**: 100%
+- **Eligible Source Files**: 1
+- **Last Updated**: 2026-12-30
 
 ---
 
-## Navigation
+## 🧭 How to Navigate
 
-**↑ Parent Directory:** [Go up](../README.md)
-**🔗 Related:** [.github](./.github/README.md) • [public](./public/README.md)
+> ℹ️ **INFO**
+> Each directory has its own README.md with detailed information about that section. Use the breadcrumb navigation at the top of each page to navigate back to parent directories.
+
+### Navigation Features
+
+- **Breadcrumbs** - At the top of each page, showing your current location
+- **Directory READMEs** - Each folder has a comprehensive overview
+- **File Documentation** - Click through to individual file documentation
+- **Search** - Use GitHub's search or your IDE's search functionality
 
 ---
 
-*Generated by Woden Docbot*
+## 🤖 About Woden DocBot
+
+This documentation is automatically generated and kept up-to-date by Woden DocBot, an AI-powered documentation assistant. DocBot analyzes code on every pull request and updates documentation to reflect changes.
+
+### Features
+
+- **Automatic Updates** - Documentation updates on every PR
+- **Comprehensive Coverage** - Files, functions, classes, and directories
+- **Smart Navigation** - Breadcrumbs, related files, and parent links
+- **AI-Powered** - Uses Azure GPT models for intelligent documentation generation
+
+---
+
+*Generated by Woden DocBot for Zmili*
