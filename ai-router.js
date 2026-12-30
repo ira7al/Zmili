@@ -13,6 +13,12 @@ function configured(env, provider) {
   return false;
 }
 
+export function billableTokens(result, reserve) {
+  if (result?.provider === "mock" || result?.provider === "unconfigured") return 0;
+  const total = Number(result?.usage?.total_tokens || 0);
+  return Number.isFinite(total) && total > 0 ? total : reserve;
+}
+
 export function canUseExternalTools(env = {}) {
   return env.AI_DATA_POLICY === "allow_external";
 }
