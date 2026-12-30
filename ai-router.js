@@ -17,6 +17,24 @@ export function canUseExternalTools(env = {}) {
   return env.AI_DATA_POLICY === "allow_external";
 }
 
+const TASK_PROVIDER_ORDER = {
+  coding: ["openai", "anthropic", "cloudflare", "huggingface"],
+  long_context: ["anthropic", "openai", "cloudflare", "huggingface"],
+  classification: ["huggingface", "cloudflare", "openai", "anthropic"],
+  reasoning: ["openai", "anthropic", "cloudflare", "huggingface"],
+  general: ["cloudflare", "openai", "anthropic", "huggingface"],
+};
+
+export function classifyTask(messages = []) {
+  const latest = [...messages].reverse().find((message) => message.role === "user");
+  const text = String(latest?.content || "").slice(0, 6000).toLowerCase();
+  if (/(\\b(code|coding|debug|bug|fix|refactor|javascript|typescript|python|sql|worker|api)\\b|كود|برمجة|صلح الكود|خطأ برمجي)/i.test(text)) return "coding";
+  if (/(summari[sz]e|document|research|long context|analy[sz]e this file|تلخيص|لخص|مستند|بحث معمق|ملف كامل)/i.test(text)) return "long_context";
+  if (/(classif|extract|categor|tagging|sentiment|تصنيف|استخرج|استخراج|وسم|كيانات|مشاعر)/i.test(text)) return "classification";
+  if (/(architect|system design|plan|strategy|compare|reason|math|معمارية|هندسة|خطة|قارن|حلل|استدلال|رياضيات)/i.test(text)) return "reasoning";
+  return "general";
+}
+
 export function getAIStatus(env = {}) {
   const mode = env.AI_ROUTER_MODE || "mock";
   const privacyMode = env.AI_DATA_POLICY || "deny";
@@ -174,11 +192,15 @@ async function callProvider(env, provider, messages, max) {
 
 export async function ask(env, messages, max = 2000) {
   const status = getAIStatus(env);
-  if (status.mode !== "live" || status.privacyMode !== "allow_external") return mockResult();
+  const task = classifyTask(messages);
+  if (status.mode !== "live" || status.privacyMode !== "allow_external") return { ...mockResult(), task };
 
-  const requested = (env.AI_PROVIDER_ORDER || env.AI_PRIMARY_PROVIDER || "cloudflare")
-    .split(",")
-    .map((item) => item.trim().toLowerCase());
+  const defaultOrder = TASK_PROVIDER_ORDER[task] || TASK_PROVIDER_ORDER.general;
+  const requested = env.AI_PROVIDER_ORDER
+    ? env.AI_PROVIDER_ORDER.split(",").map((item) => item.trim().toLowerCase())
+    : env.AI_PRIMARY_PROVIDER
+      ? [env.AI_PRIMARY_PROVIDER.trim().toLowerCase(), ...defaultOrder]
+      : defaultOrder;
   const candidates = unique([...requested, ...PROVIDERS])
     .filter((provider) => configured(env, provider));
 
@@ -187,12 +209,13 @@ export async function ask(env, messages, max = 2000) {
       response: "وضع التشغيل الفعلي مفعّل، لكن مفيش مزوّد جاهز. راجع إعدادات المفاتيح واسم النموذج.",
       provider: "unconfigured",
       usage: null,
+      task,
     };
   }
 
   for (const provider of candidates) {
     try {
-      return await callProvider(env, provider, messages, max);
+      return { ...(await callProvider(env, provider, messages, max)), task };
     } catch {
       // Provider failures are deliberately not logged with request content or credentials.
     }
