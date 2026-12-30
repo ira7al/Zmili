@@ -63,7 +63,7 @@ jobs:
       - name: Verify protected routes and GitHub App token setup
         run: |
           set -euo pipefail
-          for path in /memory/api /approvals/api "/repo/file?repo=ira7al%2FZmili&path=worker.js"; do
+          for path in /memory/api /approvals/api /admin/api "/repo/file?repo=ira7al%2FZmili&path=worker.js"; do
             code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
             test "$code" = "401" || { echo "Expected HTTP 401 for unauthenticated ${path}, got ${code}"; exit 1; }
           done
