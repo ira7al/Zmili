@@ -1,63 +1,16 @@
 # 📚 Zmili Documentation
 
-Welcome to the complete documentation for this repository. This documentation is automatically generated and maintained by Woden Docbot.
+Welcome to the documentation for this repository. This documentation is automatically generated and maintained by Woden Docbot.
 
-![Files Documented: 1](https://img.shields.io/badge/Files_Documented-1-blue) ![Coverage: 100%](https://img.shields.io/badge/Coverage-100%-green) ![Last Updated: 2026-12-30](https://img.shields.io/badge/Last_Updated-2026--12--30-gray)
+![Files Documented: 1](https://img.shields.io/badge/Files_Documented-1-blue) ![Coverage: 100%](https://img.shields.io/badge/Coverage-100%25-green) ![Last Updated: 2026-12-30](https://img.shields.io/badge/Last_Updated-2026--12--30-gray)
 
 
 
 ---
 
-> A JavaScript-based repository centered on a worker implementation (worker.js) with supporting configs and static assets.
+## Overview
 
-
-
-## 📖 Overview
-
-Zmili centers on a single runtime entry: worker.js, a collection of worker-side utilities and route handlers that integrate with external APIs, authentication, memory storage, and messaging. The repository README at the root indexes this worker and points developers to the main implementation.
-
-Top-level files and archives (README.md, wrangler.jsonc, zameely-checkpoint-v10.zip) and the .github and public subdirectories provide repository configuration, checkpoints/archives, CI/workflow support, and static/public assets that the worker can reference or serve. The project is built with JavaScript.
-
-
-### 🧩 Key Components
-
-| Component | Purpose | Technologies |
-| --- | --- | --- |
-| **worker.js** | Primary runtime module implementing worker-side utilities and route handlers that integrate with external APIs, authentication, memory storage, and messaging. | `JavaScript` |
-| **README.md** | Repository index that highlights worker.js and explains how the main worker relates to other top-level assets. | `JavaScript` |
-| **wrangler.jsonc** | Top-level configuration file present in the repository (used alongside the worker entry point). | `JavaScript` |
-| **zameely-checkpoint-v10.zip** | Repository-level archive/checkpoint stored at the root for reference or deployment alongside the worker. | `JavaScript` |
-| **.github** | Ancillary directory for repository workflows and CI-related assets. | `JavaScript` |
-| **public** | Ancillary directory for static/public assets the worker can reference or serve. | `JavaScript` |
-
-
-
-
-**Component Architecture:**
-
-```mermaid
-graph TD
-    C0[worker.js]
-    C1[README.md]
-    C2[wrangler.jsonc]
-    C3[zameely-checkpoint-v10.zip]
-    C4[.github]
-    C5[public]
-    C0 --> C1
-    C1 --> C2
-    C2 --> C3
-```
-
-### 🏗️ Architecture
-
-A single-worker runtime (worker.js) forms the runtime surface; repository-level configs, an archive, and .github/public folders provide supporting configuration and static assets.
-
-### 🔧 Technologies
-
-
-**Languages:** ![JavaScript: ](https://img.shields.io/badge/JavaScript--blue)
-
----
+**Languages and tools:** JavaScript
 
 ## 📑 Documentation Sections
 
@@ -85,7 +38,7 @@ A single-worker runtime (worker.js) forms the runtime surface; repository-level 
 ### Navigation Features
 
 - **Breadcrumbs** - At the top of each page, showing your current location
-- **Directory READMEs** - Each folder has a comprehensive overview
+- **Directory READMEs** - Each documented folder has its own page
 - **File Documentation** - Click through to individual file documentation
 - **Search** - Use GitHub's search or your IDE's search functionality
 
@@ -98,7 +51,7 @@ This documentation is automatically generated and kept up-to-date by Woden DocBo
 ### Features
 
 - **Automatic Updates** - Documentation updates on every PR
-- **Comprehensive Coverage** - Files, functions, classes, and directories
+- **Functions and Types** - Listed for Python, TypeScript, JavaScript, Java, C#, Go, Rust, Swift, Kotlin, Ruby, PHP, C, C++ and shell scripts. Other files are described from their text
 - **Smart Navigation** - Breadcrumbs, related files, and parent links
 - **AI-Powered** - Uses Azure GPT models for intelligent documentation generation
 
