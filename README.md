@@ -1,7 +1,7 @@
 # زميلي — ابدأ من هنا (نقطة حفظ 2026-12-30)
 
 العنوان: https://zmili.irahal.online · Worker: `smart-agent` · D1: `smart-db`
-المنشور هو **النسخة الخفيفة** (`lite/`). النسخة الكاملة (`src/`، شرحها في README-full.md) ما اتنشرتش.
+النسخة المنشورة الحالية هي Worker متعدد الوحدات من ملفات الجذر: `worker.js` كنقطة دخول، ويستورد `agent-core.js` و`agent-runtime.js` و`ai-router.js`. **تصحيح مصدر الكود:** مجلد `lite/` داخل `zameely-checkpoint-v10.zip` لقطة قديمة (legacy v10) وليست مصدر النسخة المنشورة الحالية؛ `lite/build.py` ينتج Worker أقدم لا يحتوي Agent Core. لا تنشر ناتج `lite/build.py` فوق الإنتاج. التفاصيل في [docs/SOURCE-OF-TRUTH.md](docs/SOURCE-OF-TRUTH.md).
 
 ## الحالة
 - [x] شات على Workers AI، وحصة يومية 20,000 توكن للمستخدم و200,000 للخدمة
