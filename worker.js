@@ -69,7 +69,7 @@ export default{async fetch(req,env,ctx){
   const r=await ask(env,[{role:"system",content:system},...messages],max);
   let left=null;
   if(user){const real=r.usage&&r.usage.total_tokens||reserve;await add(env,user.uid,real-reserve);await add(env,"*",real-reserve);left=Math.max(0,USER_LIMIT-await used(env,user.uid))}
-  return json({reply:r.response,left,provider:r.provider||"unknown",usage:r.usage||null});
+  return json({reply:r.response,left,provider:r.provider||"unknown",task:r.task||"general",usage:r.usage||null});
  }catch(e){if(user){await add(env,user.uid,-reserve);await add(env,"*",-reserve)}return json({error:"حصلت مشكلة في الرد"},500)}
 }};
 

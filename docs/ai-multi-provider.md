@@ -28,7 +28,7 @@ AI Router -- privacy gate -- provider order
        +-- Hugging Face Inference Providers
 ```
 
-The normalized adapter result is `{ response, provider, usage }`. The router sends the same bounded message list to one provider at a time, tries the configured order, retries transient HTTP failures once, and falls back to the next configured provider. Logs contain only provider and status metadata, never prompts or keys.
+The normalized adapter result is `{ response, provider, usage, task }`. A deterministic task classifier selects a default provider order: coding/reasoning prefers OpenAI then Anthropic; long-context synthesis prefers Anthropic then OpenAI; classification/extraction prefers Hugging Face; general chat prefers Cloudflare Workers AI. `AI_PRIMARY_PROVIDER` prepends a preferred provider, while `AI_PROVIDER_ORDER` fully overrides the order. The router sends the same bounded message list to one provider at a time, tries the configured order, retries transient HTTP failures once, and falls back to the next configured provider. Logs contain only provider and status metadata, never prompts or keys.
 
 ## Configuration
 
@@ -65,6 +65,31 @@ No keys or live provider settings are created by this change. With the current z
 - **Hugging Face:** open-weight/specialized models, classification, embeddings and tasks whose selected model/provider supports the required interface.
 
 These are routing heuristics, not claims that one provider always outperforms another. Select exact model IDs after checking current provider availability, data policy and price.
+
+
+## Model selection and cost reference (checked 2026-12-30)
+
+The Worker does not hardcode model IDs: set the model IDs you have actually enabled in each provider account. These are starting profiles, not guaranteed quality rankings.
+
+| Workload | Suggested profile | Notes |
+|---|---|---|
+| Fast/simple chat | Cloudflare Workers AI or OpenAI `gpt-6-luna` | Use the Cloudflare model only after checking the account allowance and data terms. |
+| Coding and structured reasoning | OpenAI `gpt-6.1-terra` | Escalate to `gpt-6.3-astra` only when evals justify the extra cost. |
+| Long-context synthesis and code review | Claude Sonnet 5.6 (`claude-sonnet-5-6`) | Escalate to Opus 5.6 for difficult long-running agentic work. |
+| High-volume extraction/classification | Claude Haiku 5.5 or a task-matched Hugging Face model | HF pricing depends on the model and serving provider; check the model's provider table before use. |
+
+Published base prices per 1M tokens (USD, standard input/output; verify again before enabling billing):
+
+| Model | Input | Output |
+|---|---:|---:|
+| OpenAI `gpt-6-luna` | $0.10 | $0.50 |
+| OpenAI `gpt-6.1-terra` | $1.00 | $5.00 |
+| OpenAI `gpt-6.3-astra` | $8.00 | $40.00 |
+| Claude Haiku 5.5 | from $0.10 | from $0.50 |
+| Claude Sonnet 5.6 | $2.00 | $10.00 |
+| Claude Opus 5.6 | $4.00 | $20.00 |
+
+Hugging Face Inference Providers pass through the selected provider's price with no HF markup; there is no single universal per-token rate. A Free HF account should not be treated as unlimited free production inference. These rates are references only and do not activate providers. With the current zero budget, keep the router in mock mode.
 
 ## MCP vs direct tool use
 
