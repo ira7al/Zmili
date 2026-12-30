@@ -26,12 +26,12 @@ export function parseAgentProposal(value){
  try{const p=JSON.parse(clean);if(p&&p.type==="tool_call"&&typeof p.tool==="string")return p;if(p&&p.type==="final"&&typeof p.content==="string")return p}catch{}
  return {type:"final",content:raw.slice(0,20000)||"معنديش رد واضح."};
 }
-export async function runSharedAgent({env,userId,channel="web",conversationId=null,messages=[],ask,max=1800}){
+export async function runSharedAgent({env,userId,channel="web",conversationId=null,messages=[],ask,max=1800,signal=null}){
  if(!env?.DB||!userId||typeof ask!=="function")throw new TypeError("DB, userId and ask are required");
  await init(env);const runId=crypto.randomUUID(),goal=String([...messages].reverse().find(x=>x?.role==="user")?.content||"مهمة جديدة").slice(0,4000),now=Date.now();
  await env.DB.prepare("INSERT INTO agent_runs(run_id,user_id,channel,conversation_id,goal,status,created_at,updated_at) VALUES(?,?,?,?,?,'running',?,?)").bind(runId,userId,channel,conversationId,goal,now,now).run();
  await env.DB.prepare("INSERT OR IGNORE INTO tool_grants(user_id,tool_name,scope,created_at) VALUES(?,?,?,?)").bind(userId,"memory.search","read:own_memory",now).run();
- const controller=new AbortController();active.set(runId,controller);let provider="unknown",task="general";const usage={prompt_tokens:0,completion_tokens:0,total_tokens:0};
+ const controller=new AbortController();if(signal?.aborted)controller.abort();else signal?.addEventListener("abort",()=>controller.abort(),{once:true});active.set(runId,controller);let provider="unknown",task="general";const usage={prompt_tokens:0,completion_tokens:0,total_tokens:0};
  const persist=async e=>{
   const details={};for(const k of ["step","tool","risk","reason","approvalId","status","attempt","idempotencyKey","answer","answerSummary","error","maxSteps","outputSummary"])if(e[k]!==undefined)details[k]=String(e[k]).slice(0,k==="answer"?4000:500);
   const j=JSON.stringify(details),at=e.at||Date.now();
@@ -88,8 +88,8 @@ export async function decideAgentApproval(env,userId,id,action){
  await env.DB.prepare("UPDATE agent_runs SET status='completed',answer='تم حفظ المعلومة بعد موافقتك.',updated_at=? WHERE run_id=? AND user_id=?").bind(Date.now(),row.run_id,userId).run();
  await env.DB.prepare("INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)").bind(userId,row.run_id,"approval.approved",JSON.stringify({tool:row.tool_name}),Date.now()).run();return{ok:true,status:"approved"};
 }
-export async function cancelAgentRun(env,userId,id){
- await init(env);const row=await env.DB.prepare("SELECT status FROM agent_runs WHERE run_id=? AND user_id=?").bind(id,userId).first();if(!row)return{ok:false,error:"المهمة غير موجودة"};
+export async function cancelAgentRun(env,userId,id="latest"){
+ await init(env);if(id==="latest"){const latest=await env.DB.prepare("SELECT run_id,status FROM agent_runs WHERE user_id=? AND status IN ('queued','running','waiting_approval') ORDER BY created_at DESC LIMIT 1").bind(userId).first();if(!latest)return{ok:false,error:"مفيش مهمة شغالة دلوقتي"};id=latest.run_id}const row=await env.DB.prepare("SELECT status FROM agent_runs WHERE run_id=? AND user_id=?").bind(id,userId).first();if(!row)return{ok:false,error:"المهمة غير موجودة"};
  if(!["queued","running","waiting_approval"].includes(row.status))return{ok:false,error:"المهمة انتهت بالفعل"};
  active.get(id)?.abort();await env.DB.prepare("UPDATE agent_runs SET cancel_requested=1,status='cancelled',updated_at=? WHERE run_id=? AND user_id=? AND status IN ('queued','running','waiting_approval')").bind(Date.now(),id,userId).run();
  await env.DB.prepare("INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)").bind(userId,id,"run.cancel_requested","{}",Date.now()).run();return{ok:true,status:"cancelled"};
