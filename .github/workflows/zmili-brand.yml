@@ -1,5 +1,5 @@
 name: ZMILI brand migration
-# Run after the workflow file is present on the default branch.
+# Retry after locating the generated Worker artifact.
 on:
   push:
     paths:
@@ -54,8 +54,14 @@ jobs:
             found=1
           done
           test "$found" -eq 1
-          test -s worker.js
-          cp worker.js "$GITHUB_WORKSPACE/worker.js"
+          worker_file="$(find "$src" -type f -name worker.js -not -path '*/node_modules/*' -print -quit)"
+          if [ -z "$worker_file" ]; then
+            echo "Build completed but no worker.js artifact was found."
+            find "$src" -maxdepth 3 -type f | sort | head -100
+            exit 1
+          fi
+          test -s "$worker_file"
+          cp "$worker_file" "$GITHUB_WORKSPACE/worker.js"
           cd "$GITHUB_WORKSPACE"
           python3 - <<'PY'
           from pathlib import Path
