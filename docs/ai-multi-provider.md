@@ -2,7 +2,7 @@
 
 ## Privacy and zero-budget defaults
 
-The router is **off by default**. Missing configuration means `AI_ROUTER_MODE=mock` and `AI_DATA_POLICY=deny`; prompts are not sent to OpenAI, Anthropic, Hugging Face, or Workers AI. The mock response is intentionally explicit so a user can distinguish test mode from a real model response.
+The router is **off by default**. Missing configuration means `AI_ROUTER_MODE=mock` and `AI_DATA_POLICY=deny`; prompts are not sent to OpenAI, Anthropic, Hugging Face, or Workers AI. The mock response is intentionally explicit so a user can distinguish test mode from a real model response. The same privacy gate also blocks the external `/web`, `/docs`, and `/wiki` tools unless `AI_DATA_POLICY=allow_external` is explicitly enabled.
 
 Live inference requires both independent switches:
 - `AI_ROUTER_MODE=live`
@@ -68,7 +68,7 @@ These are routing heuristics, not claims that one provider always outperforms an
 
 ## MCP vs direct tool use
 
-Use direct tool calls for a small, fixed set of application-owned actions with strict schemas and narrow permissions. Use MCP when tools are supplied by independent servers, need discovery, or must be portable across clients. Treat all tool output as untrusted data; validate arguments, authorize every action server-side, and require human approval for writes with meaningful side effects. The existing `/docs` and `/wiki` commands remain user-invoked read-only MCP tools and are separate from model provider routing.
+Use direct tool calls for a small, fixed set of application-owned actions with strict schemas and narrow permissions. Use MCP when tools are supplied by independent servers, need discovery, or must be portable across clients. Treat all tool output as untrusted data; validate arguments, authorize every action server-side, and require human approval for writes with meaningful side effects. The existing `/web`, `/docs`, and `/wiki` commands remain user-invoked external tools, separate from model provider routing; all are blocked unless the same explicit privacy opt-in is enabled.
 
 ## Reliability and cost controls
 
