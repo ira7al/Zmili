@@ -78,7 +78,10 @@ const b64url=u=>b64(u).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 async function githubAppToken(env){
  const appId=String(env.GITHUB_APP_ID||""),installationId=String(env.GITHUB_APP_INSTALLATION_ID||""),pem=String(env.GITHUB_APP_PRIVATE_KEY||"");
  if(!appId||!installationId||!pem)throw new Error("بيانات التطبيق ناقصة");
- const der=unb64(pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,""));
+ const raw=unb64(pem.replace(/-----BEGIN (?:RSA )?PRIVATE KEY-----|-----END (?:RSA )?PRIVATE KEY-----|\\s/g,""));
+ const tlv=(tag,value)=>{let n=value.length,len=[];if(n<128)len=[n];else{const a=[];while(n){a.unshift(n&255);n>>=8}len=[0x80|a.length,...a]}return new Uint8Array([tag,...len,...value])};
+ const join=(...parts)=>{const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){out.set(p,at);at+=p.length}return out};
+ const der=pem.includes("BEGIN RSA PRIVATE KEY")?tlv(0x30,join(Uint8Array.from([0x30,0x0d,0x06,0x09,0x2a,0x86,0x48,0x86,0xf7,0x0d,0x01,0x01,0x01,0x05,0x00]),tlv(0x04,raw))):raw;
  const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
  const now=Math.floor(Date.now()/1000),enc=o=>b64url(new TextEncoder().encode(JSON.stringify(o)));
  const unsigned=enc({alg:"RS256",typ:"JWT"})+"."+enc({iat:now-30,exp:now+540,iss:appId});
