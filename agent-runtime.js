@@ -17,10 +17,13 @@ async function init(env){
  for(const sql of schema)await env.DB.prepare(sql).run();
  const now=Date.now();
  for(const [name,risk,description] of [["memory.search","read","Search the current user's private notes"],["memory.save","write","Save a private note after explicit approval"]])
-  await env.DB.prepare("INSERT INTO tool_registry(name,risk,description,enabled,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET risk=excluded.risk,description=excluded.description,enabled=1,updated_at=excluded.updated_at").bind(name,risk,description,1,now).run();
+  await env.DB.prepare("INSERT INTO tool_registry(name,risk,description,enabled,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(name) DO NOTHING").bind(name,risk,description,1,now).run();
 }
 async function hash(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function safeNote(s){return typeof s==="string"&&s.trim().length>0&&s.trim().length<=300&&!SECRET.test(s)}
+export function isApprovalActionable({approvalStatus,runStatus,cancelRequested,expiresAt,now=Date.now()}={}) {
+ return approvalStatus==="pending" && runStatus==="waiting_approval" && Number(cancelRequested||0)===0 && Number(expiresAt)>=Number(now);
+}
 export function parseAgentProposal(value){
  const raw=String(value??"").trim(),clean=raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
  try{const p=JSON.parse(clean);if(p&&p.type==="tool_call"&&typeof p.tool==="string")return p;if(p&&p.type==="final"&&typeof p.content==="string")return p}catch{}
@@ -51,6 +54,8 @@ export async function runSharedAgent({env,userId,channel="web",conversationId=nu
  }}
  ];
  const authorize=async({tool,input})=>{
+  const registered=await env.DB.prepare("SELECT enabled FROM tool_registry WHERE name=?").bind(tool.name).first();
+  if(Number(registered?.enabled)!==1)return{allowed:false,reason:"tool_disabled"};
   if(tool.name==="memory.search"){const g=await env.DB.prepare("SELECT 1 ok FROM tool_grants WHERE user_id=? AND tool_name=? AND scope=? AND revoked_at IS NULL").bind(userId,tool.name,"read:own_memory").first();return g?{allowed:true}:{allowed:false,reason:"missing_scope"}}
   if(tool.name==="memory.save"&&safeNote(input.note)){
    const id=crypto.randomUUID(),payload=JSON.stringify({note:input.note.trim()}),created=Date.now();
@@ -76,22 +81,41 @@ export async function runSharedAgent({env,userId,channel="web",conversationId=nu
 }
 export async function decideAgentApproval(env,userId,id,action){
  await init(env);const row=await env.DB.prepare("SELECT * FROM agent_approvals WHERE approval_id=? AND user_id=?").bind(id,userId).first();if(!row)return{ok:false,error:"الموافقة غير موجودة"};
- if(row.status!=="pending")return{ok:false,error:"تم اتخاذ القرار بالفعل"};
- if(Number(row.expires_at)<Date.now()){await env.DB.prepare("UPDATE agent_approvals SET status='expired',decided_at=? WHERE approval_id=? AND user_id=?").bind(Date.now(),id,userId).run();return{ok:false,error:"انتهت صلاحية الموافقة"}}
- if(action==="deny"){await env.DB.prepare("UPDATE agent_approvals SET status='denied',decided_at=? WHERE approval_id=? AND user_id=? AND status='pending'").bind(Date.now(),id,userId).run();await env.DB.prepare("UPDATE agent_runs SET status='blocked',answer='تم رفض الإجراء.',updated_at=? WHERE run_id=? AND user_id=?").bind(Date.now(),row.run_id,userId).run();return{ok:true,status:"denied"}}
+ const run=await env.DB.prepare("SELECT status,cancel_requested FROM agent_runs WHERE run_id=? AND user_id=?").bind(row.run_id,userId).first();
+ if(!isApprovalActionable({approvalStatus:row.status,runStatus:run?.status,cancelRequested:run?.cancel_requested,expiresAt:row.expires_at,now:Date.now()})){
+  if(row.status==="pending"&&(run?.status==="cancelled"||Number(row.expires_at)<Date.now()))
+   await env.DB.prepare("UPDATE agent_approvals SET status=?,decided_at=? WHERE approval_id=? AND user_id=? AND status='pending'").bind(Number(row.expires_at)<Date.now()?"expired":"cancelled",Date.now(),id,userId).run();
+  return{ok:false,error:Number(row.expires_at)<Date.now()?"انتهت صلاحية الموافقة":"المهمة لم تعد تنتظر الموافقة"};
+ }
+ if(action==="deny"){
+  const now=Date.now();
+  const results=await env.DB.batch([
+   env.DB.prepare("UPDATE agent_approvals SET status='denied',decided_at=? WHERE approval_id=? AND user_id=? AND status='pending' AND expires_at>=? AND EXISTS(SELECT 1 FROM agent_runs WHERE run_id=? AND user_id=? AND status='waiting_approval' AND cancel_requested=0)").bind(now,id,userId,now,row.run_id,userId),
+   env.DB.prepare("UPDATE agent_runs SET status='blocked',answer='تم رفض الإجراء.',updated_at=? WHERE run_id=? AND user_id=? AND status='waiting_approval' AND cancel_requested=0 AND EXISTS(SELECT 1 FROM agent_approvals WHERE approval_id=? AND user_id=? AND status='denied')").bind(now,row.run_id,userId,id,userId)
+  ]);
+  return results?.[0]?.meta?.changes?{ok:true,status:"denied"}:{ok:false,error:"المهمة لم تعد تنتظر الموافقة"};
+ }
  if(action!=="approve")return{ok:false,error:"قرار غير صالح"};
  const payload=String(row.payload_json||"{}");if(await hash(payload)!==row.payload_hash||row.tool_name!=="memory.save")return{ok:false,error:"فشل التحقق من سلامة الإجراء"};
  let data;try{data=JSON.parse(payload)}catch{return{ok:false,error:"بيانات غير صالحة"}}if(!safeNote(data.note))return{ok:false,error:"الملاحظة غير صالحة"};
- const count=await env.DB.prepare("SELECT COUNT(*) n FROM memories WHERE uid=?").bind(userId).first();if(Number(count?.n||0)>=20)return{ok:false,error:"الذاكرة وصلت للحد الأقصى"};
- const changed=await env.DB.prepare("UPDATE agent_approvals SET status='approved',decided_at=? WHERE approval_id=? AND user_id=? AND status='pending' AND expires_at>=?").bind(Date.now(),id,userId,Date.now()).run();if(!changed.meta.changes)return{ok:false,error:"تم تغيير القرار بالفعل"};
- await env.DB.prepare("INSERT INTO memories(uid,text,at) VALUES(?,?,?)").bind(userId,data.note,Date.now()).run();
- await env.DB.prepare("UPDATE agent_runs SET status='completed',answer='تم حفظ المعلومة بعد موافقتك.',updated_at=? WHERE run_id=? AND user_id=?").bind(Date.now(),row.run_id,userId).run();
- await env.DB.prepare("INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)").bind(userId,row.run_id,"approval.approved",JSON.stringify({tool:row.tool_name}),Date.now()).run();return{ok:true,status:"approved"};
+ const now=Date.now();
+ const results=await env.DB.batch([
+  env.DB.prepare("UPDATE agent_approvals SET status='approved',decided_at=? WHERE approval_id=? AND user_id=? AND status='pending' AND expires_at>=? AND EXISTS(SELECT 1 FROM agent_runs WHERE run_id=? AND user_id=? AND status='waiting_approval' AND cancel_requested=0) AND (SELECT COUNT(*) FROM memories WHERE uid=?)<20").bind(now,id,userId,now,row.run_id,userId,userId),
+  env.DB.prepare("INSERT INTO memories(uid,text,at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM agent_approvals WHERE approval_id=? AND user_id=? AND status='approved') AND EXISTS(SELECT 1 FROM agent_runs WHERE run_id=? AND user_id=? AND status='waiting_approval' AND cancel_requested=0)").bind(userId,data.note,now,id,userId,row.run_id,userId),
+  env.DB.prepare("UPDATE agent_runs SET status='completed',answer='تم حفظ المعلومة بعد موافقتك.',updated_at=? WHERE run_id=? AND user_id=? AND status='waiting_approval' AND cancel_requested=0 AND EXISTS(SELECT 1 FROM agent_approvals WHERE approval_id=? AND user_id=? AND status='approved')").bind(now,row.run_id,userId,id,userId),
+  env.DB.prepare("INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM agent_approvals WHERE approval_id=? AND user_id=? AND status='approved')").bind(userId,row.run_id,"approval.approved",JSON.stringify({tool:row.tool_name}),now,id,userId)
+ ]);
+ if(!results?.[0]?.meta?.changes)return{ok:false,error:"الموافقة انتهت أو أُلغيت أو وصلت الذاكرة للحد الأقصى"};
+ if(!results?.[1]?.meta?.changes)return{ok:false,error:"تعذر حفظ المعلومة"};
+ return{ok:true,status:"approved"};
 }
 export async function cancelAgentRun(env,userId,id="latest"){
  await init(env);if(id==="latest"){const latest=await env.DB.prepare("SELECT run_id,status FROM agent_runs WHERE user_id=? AND status IN ('queued','running','waiting_approval') ORDER BY created_at DESC LIMIT 1").bind(userId).first();if(!latest)return{ok:false,error:"مفيش مهمة شغالة دلوقتي"};id=latest.run_id}const row=await env.DB.prepare("SELECT status FROM agent_runs WHERE run_id=? AND user_id=?").bind(id,userId).first();if(!row)return{ok:false,error:"المهمة غير موجودة"};
  if(!["queued","running","waiting_approval"].includes(row.status))return{ok:false,error:"المهمة انتهت بالفعل"};
- active.get(id)?.abort();await env.DB.prepare("UPDATE agent_runs SET cancel_requested=1,status='cancelled',updated_at=? WHERE run_id=? AND user_id=? AND status IN ('queued','running','waiting_approval')").bind(Date.now(),id,userId).run();
+ const changed=await env.DB.prepare("UPDATE agent_runs SET cancel_requested=1,status='cancelled',updated_at=? WHERE run_id=? AND user_id=? AND status IN ('queued','running','waiting_approval')").bind(Date.now(),id,userId).run();
+ if(!changed.meta.changes)return{ok:false,error:"المهمة انتهت بالفعل"};
+ active.get(id)?.abort();
+ await env.DB.prepare("UPDATE agent_approvals SET status='cancelled',decided_at=? WHERE run_id=? AND user_id=? AND status='pending'").bind(Date.now(),id,userId).run();
  await env.DB.prepare("INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)").bind(userId,id,"run.cancel_requested","{}",Date.now()).run();return{ok:true,status:"cancelled"};
 }
 export async function listAgentRuns(env,userId,id=null){
