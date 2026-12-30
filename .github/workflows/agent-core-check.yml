@@ -12,6 +12,7 @@ on:
       - ".github/workflows/agent-core-check.yml"
   pull_request:
     paths:
+      - "worker.js"
       - "agent-core.js"
       - "agent-runtime.js"
       - "tests/agent-runtime.test.mjs"
