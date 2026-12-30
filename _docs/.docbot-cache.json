@@ -1,48 +1,48 @@
 {
   "entries": {
-    "agent-core.js": {
+    "agent-runtime.js": {
       "description": {
         "classes": [],
         "extraction_quality": "structural",
-        "file_path": "agent-core.js",
+        "file_path": "agent-runtime.js",
         "functions": [
           {
             "class_name": null,
             "is_abstract": false,
-            "is_async": false,
-            "is_classmethod": false,
-            "is_method": false,
-            "is_property": false,
-            "is_staticmethod": false,
-            "line_end": 6,
-            "line_start": 4,
-            "name": "asText",
-            "qualified_name": "asText",
-            "response": {
-              "parameters_summary": null,
-              "purpose": "Converts the given value to a string (treating null/undefined as an empty string) and returns its first up to limit characters. The default limit is 1000 characters.\n",
-              "returns_summary": "Returns a string containing String(value ?? \"\") truncated to at most the specified limit characters."
-            },
-            "signature": "function asText(value, limit = 1000)"
-          },
-          {
-            "class_name": null,
-            "is_abstract": false,
-            "is_async": false,
+            "is_async": true,
             "is_classmethod": false,
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
             "line_end": 21,
-            "line_start": 8,
-            "name": "modelSafe",
-            "qualified_name": "modelSafe",
+            "line_start": 16,
+            "name": "init",
+            "qualified_name": "init",
+            "response": {
+              "parameters_summary": "env is an object providing a DB property with a prepare(sql).run() API; the function uses env.DB to execute SQL statements and perform the inserts.",
+              "purpose": "Runs each SQL statement from the schema array against env.DB (preparing and executing each), then inserts two rows into the tool_registry table for 'memory.search' and 'memory.save' with risk, description, enabled=1 and updated_at set to the current time, using ON CONFLICT DO NOTHING to avoid duplicates.\n",
+              "returns_summary": "An async function that returns a Promise which resolves once all schema statements and the two INSERT operations have completed."
+            },
+            "signature": "async function init(env)"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 22,
+            "line_start": 22,
+            "name": "hash",
+            "qualified_name": "hash",
             "response": {
               "parameters_summary": null,
-              "purpose": "This function takes an input value and ensures it is safe for use with a model by enforcing a maximum character length. If the value is a string it returns the string truncated to MAX_MODEL_RESULT_CHARS; otherwise it attempts to JSON.stringify the value and, depending on length or serializability, returns the original value, a truncated preview object, or an unavailable-reason object.\n",
-              "returns_summary": "Returns either the original value (if non-string and JSON string is within the limit), a truncated string (for string inputs), an object with truncated:true and a preview field when the JSON-encoded value exceeds the limit, or an object with unavailable:true and a reason when the value cannot be JSON-stringified."
+              "purpose": "Computes the SHA-256 hash of the provided input by encoding the string as UTF-8, computing the digest with the Web Crypto API, and converting the resulting bytes to a lowercase hexadecimal string.\n",
+              "returns_summary": "Resolves to a lowercase hexadecimal string representation of the SHA-256 digest of the input string."
             },
-            "signature": "function modelSafe(value)"
+            "signature": "async function hash(s)"
           },
           {
             "class_name": null,
@@ -52,16 +52,16 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 31,
+            "line_end": 23,
             "line_start": 23,
-            "name": "auditSummary",
-            "qualified_name": "auditSummary",
+            "name": "safeNote",
+            "qualified_name": "safeNote",
             "response": {
               "parameters_summary": null,
-              "purpose": "Takes an input and produces a short textual summary of it: if the input is undefined it returns null; if it's a string it returns the first 500 characters; otherwise it attempts to JSON-stringify the value and return the first 500 characters of that string, falling back to the literal \"[non-serializable]\" if stringification throws.\n",
-              "returns_summary": "Returns null for undefined input, a string of up to 500 characters for string inputs or the JSON-stringified form of other values (truncated to 500 chars), or the exact string \"[non-serializable]\" if JSON.stringify throws."
+              "purpose": "Checks whether the input s is a non-empty string (after trimming), has a trimmed length of at most 300 characters, and does not match the regular expression SECRET. All those conditions must be true for the function to return true.\n",
+              "returns_summary": "Returns a boolean: true if s meets all the conditions (is a string, trimmed length between 1 and 300 inclusive, and does not match SECRET), otherwise false."
             },
-            "signature": "function auditSummary(value)"
+            "signature": "function safeNote(s)"
           },
           {
             "class_name": null,
@@ -71,131 +71,209 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 35,
-            "line_start": 33,
-            "name": "isAbort",
-            "qualified_name": "isAbort",
+            "line_end": 26,
+            "line_start": 24,
+            "name": "isToolEnabled",
+            "qualified_name": "isToolEnabled",
             "response": {
-              "parameters_summary": null,
-              "purpose": "Returns a boolean indicating whether the provided object has a truthy 'aborted' property by safely accessing that property with optional chaining and coercing the result to a Boolean.\n",
-              "returns_summary": "A boolean: true if signal?.aborted is truthy, otherwise false."
+              "parameters_summary": "row is expected to be an object (or possibly undefined/null) that may have an enabled property; the function reads row?.enabled and converts it to a Number for comparison.",
+              "purpose": "Converts the row?.enabled value to a Number and returns true when that numeric value is exactly 1, otherwise returns false. It uses optional chaining to safely handle a missing row or enabled property.\n",
+              "returns_summary": "Returns a boolean: true if Number(row?.enabled) === 1, false otherwise."
             },
-            "signature": "function isAbort(signal)"
+            "signature": "function isToolEnabled(row)"
           },
           {
             "class_name": null,
             "is_abstract": false,
-            "is_async": true,
+            "is_async": false,
             "is_classmethod": false,
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 44,
-            "line_start": 37,
-            "name": "record",
-            "qualified_name": "record",
+            "line_end": 29,
+            "line_start": 27,
+            "name": "isApprovalActionable",
+            "qualified_name": "isApprovalActionable",
             "response": {
               "parameters_summary": null,
-              "purpose": "Calls the provided persist function with an object that includes the given runId and type, a timestamp (at) set to the current time, and any additional properties from the details object. It awaits the persist call before returning.\n",
+              "purpose": "Checks whether an approval action is currently actionable by verifying four conditions: approvalStatus equals \"pending\", runStatus equals \"waiting_approval\", cancelRequested coerced to a number is zero, and expiresAt coerced to a number is greater than or equal to the provided now timestamp. It returns true only if all four conditions are met and false otherwise.\n",
               "returns_summary": null
             },
-            "signature": "async function record(persist, runId, type, details = {})"
+            "signature": "function isApprovalActionable({approvalStatus,runStatus,cancelRequested,expiresAt,now=Date.now()} = {})"
           },
           {
             "class_name": null,
             "is_abstract": false,
-            "is_async": true,
+            "is_async": false,
             "is_classmethod": false,
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 247,
-            "line_start": 60,
-            "name": "runAgentLoop",
-            "qualified_name": "runAgentLoop",
-            "response": {
-              "parameters_summary": "The single options object must include runId, userId and a non-empty goal; model must be an async function producing either final answers or tool_call proposals, and tools is an array of tool descriptors (each with a unique name and execute function). Optional callbacks include authorize (for permission checks) and persist (for durable event recording); signal, maxSteps and maxRetries control loop behavior.",
-              "purpose": "Implements a provider- and storage-neutral agent execution loop that repeatedly asks a provided model for actions, validates and authorizes any tool calls, records lifecycle events via a persist callback, and finishes with a final answer, an approval wait, a block, cancellation, or failure. It enforces input validation for tools, limits steps and retries, and records run lifecycle events.\n",
-              "returns_summary": "Resolves to an object describing the run result (including runId, status, number of steps and any extra metadata recorded at finish)."
-            },
-            "signature": "async function runAgentLoop(options = {})"
-          },
-          {
-            "class_name": null,
-            "is_abstract": false,
-            "is_async": true,
-            "is_classmethod": false,
-            "is_method": false,
-            "is_property": false,
-            "is_staticmethod": false,
-            "line_end": 109,
-            "line_start": 106,
-            "name": "finish",
-            "qualified_name": "finish",
+            "line_end": 34,
+            "line_start": 30,
+            "name": "parseAgentProposal",
+            "qualified_name": "parseAgentProposal",
             "response": {
               "parameters_summary": null,
-              "purpose": "Asynchronously records a \"run.finished\" event using the provided status and any additional metadata, then returns an object summarizing the finished run including its runId, status, number of steps (from history.length), and any extra fields.\n",
+              "purpose": "Takes an input value, converts it to a trimmed string, strips surrounding ``` or ```json code fences, and attempts to JSON.parse the cleaned text. If the parsed object has type \"tool_call\" with a string \"tool\" property or type \"final\" with a string \"content\" property it returns that object; otherwise it returns a fallback object with type \"final\" and content set to the original raw string truncated to 20,000 characters (or an Arabic fallback message if the truncated string is empty).\n",
+              "returns_summary": "Returns either the parsed object when it matches the expected shapes ({type:'tool_call', tool:string} or {type:'final', content:string}) or a fallback {type:'final', content:...} object containing the original trimmed input (up to 20,000 chars) or a default Arabic message."
+            },
+            "signature": "function parseAgentProposal(value)"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 84,
+            "line_start": 35,
+            "name": "runSharedAgent",
+            "qualified_name": "runSharedAgent",
+            "response": {
+              "parameters_summary": "env must provide a DB connection and is required; userId and ask are required (ask must be a function). Optional parameters include channel (defaults to \"web\"), conversationId, messages (array), max (timeout/limit default 1800), and signal (an AbortSignal to cancel the run).",
+              "purpose": "Initializes and runs a shared agent execution for a given user: it validates required inputs, creates a new run record in the database, configures an AbortController tied to an optional external signal, registers/ensures tool grants, defines and exposes tool implementations (e.g. memory.search and memory.save), and records audit events and step records to the database as the agent progresses. It also enforces basic input validation and run status updates (including handling cancellation and awaiting approval) while tracking token usage and run metadata.\n",
               "returns_summary": null
             },
-            "signature": "async function finish(status, extra = {})"
+            "signature": "async function runSharedAgent({env,userId,channel=\"web\",conversationId=null,messages=[],ask,max=1800,signal=null})"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 114,
+            "line_start": 85,
+            "name": "decideAgentApproval",
+            "qualified_name": "decideAgentApproval",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Checks an agent approval record for a given user and approval id, verifies that the approval is actionable, and then either denies the approval (marking the approval and run as denied/blocked) or approves it (verifying payload integrity, validating the note, inserting a memory, updating the run and recording an audit event). It also handles automatic expiration or cancellation of pending approvals when the run is no longer waiting for approval or the approval has expired.\n",
+              "returns_summary": "Returns an object with an ok boolean and either a status field on success (e.g., 'approved' or 'denied') or an error string explaining why the action could not be completed."
+            },
+            "signature": "async function decideAgentApproval(env, userId, id, action)"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 123,
+            "line_start": 115,
+            "name": "cancelAgentRun",
+            "qualified_name": "cancelAgentRun",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Attempts to cancel an agent run for a given user. It initializes the environment, resolves a 'latest' run id if requested, verifies the run exists and is in a cancellable status, marks the run as cancelled and requests cancellation in the database, aborts any in-memory active run, cancels any pending approvals, and records an audit event.\n",
+              "returns_summary": "Returns an object indicating success or failure: on success {ok:true,status:'cancelled'}, and on failure {ok:false,error: <message>}."
+            },
+            "signature": "async function cancelAgentRun(env, userId, id = \"latest\")"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 127,
+            "line_start": 124,
+            "name": "listAgentRuns",
+            "qualified_name": "listAgentRuns",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Initializes the provided environment, then queries the agent_runs database table for runs belonging to the given user. If an id is provided it returns that single run (matching run_id and user_id); otherwise it returns up to 30 most recent runs for the user ordered by creation time.\n",
+              "returns_summary": "Returns either a single run object with fields runId, channel, goal, status, answer, createdAt, updatedAt when an id is supplied, or an array of such run objects (up to 30) when no id is provided; if the no-id query yields no rows it returns an empty array."
+            },
+            "signature": "async function listAgentRuns(env, userId, id = null)"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 130,
+            "line_start": 128,
+            "name": "listAgentApprovals",
+            "qualified_name": "listAgentApprovals",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Initializes the provided environment, runs a SQL query against env.DB to fetch up to 30 pending agent approval records for the given user ordered by creation time descending, and returns the query results. The selected columns are mapped to approvalId, runId, tool, status, createdAt, and expiresAt.\n",
+              "returns_summary": "Returns an array of approval objects from the query (or an empty array) extracted from r.results."
+            },
+            "signature": "async function listAgentApprovals(env, userId)"
           }
         ],
         "language": "javascript",
         "overview": {
           "key_responsibilities": [
-            "Convert values to strings with an optional character limit using asText.",
-            "Enforce model safety and maximum character lengths for values via modelSafe.",
-            "Generate concise audit summaries of inputs with auditSummary.",
-            "Detect aborted states in objects using isAbort.",
-            "Persist lifecycle events with record and orchestrate a model-driven execution flow with runAgentLoop."
+            "Apply a provided SQL schema to env.DB and seed tool_registry entries for memory.search and memory.save (init).",
+            "Compute SHA-256 hashes of input strings using the Web Crypto API and return lowercase hex digests (hash).",
+            "Validate short free-form notes against length and secret-pattern constraints (safeNote).",
+            "Assess run and approval state, including whether a tool row is enabled and whether an approval is actionable (isToolEnabled, isApprovalActionable).",
+            "Manage agent lifecycle operations: start shared agent runs, decide (approve/deny) approvals, cancel runs, and list runs and pending approvals (runSharedAgent, decideAgentApproval, cancelAgentRun, listAgentRuns, listAgentApprovals)."
           ],
           "notable_patterns": [
-            "Provides both synchronous utilities and asynchronous control flow functions.",
-            "Uses character-limiting/truncation consistently to keep outputs bounded for model usage and auditing.",
-            "Implements safe property access and type-aware handling (e.g., optional chaining and JSON.stringify fallbacks).",
-            "Records events and interactions through a pluggable persist callback to remain storage- and provider-neutral."
+            "Extensive use of async functions for I/O and long-running operations.",
+            "Direct SQL interaction via env.DB for schema application, seeding, querying and updating run/approval records.",
+            "Input validation and parsing strategies, including trimming, code-fence stripping, and JSON.parse for proposal payloads.",
+            "Use of the Web Crypto API for hashing and optional chaining/loose numeric coercion when inspecting database row fields.",
+            "Use of AbortController and external signals to manage cancellation of running operations."
           ],
-          "summary": "This module provides small, focused utilities and an asynchronous agent execution loop for handling text conversion, model-safe formatting, short audit summaries, abort detection, and lifecycle recording. Utility functions convert arbitrary values to trimmed strings, enforce a maximum model-safe character length, and produce brief summaries suitable for auditing or logging. A simple boolean helper detects an 'aborted' flag on objects using safe property access.\n\nThe module also contains two async functions that integrate persistence and model-driven interaction: a record function that timestamps and persists lifecycle events, and runAgentLoop, a provider- and storage-neutral agent loop that repeatedly requests actions from a model, validates and authorizes tool calls, records events through a provided persist callback, and returns a final answer. These pieces together support controlled, auditable execution of agent interactions with models and tools.\n"
+          "summary": "This module provides a collection of utility routines for initializing and managing long-running agent executions and their approvals, backed by a SQL database and some cryptographic utilities. It includes an initialization routine that applies a schema and seeds tool registry rows, a safe text-check helper, a SHA-256 hashing helper, helpers for interpreting database rows and approval state, and multiple async operations for running, deciding, cancelling, and listing agent runs and approvals.\n\nThe functions handle database initialization and queries, payload parsing and validation for proposed agent actions, and lifecycle operations for agent runs (creation, cancellation, approval/denial and listing). Several operations are asynchronous and interact with environment state (env.DB), external signals, and tool grant records; other utilities perform small, focused checks such as whether a tool is enabled or whether an approval is actionable.\n"
         },
         "schema_version": "2.0.0",
-        "tokens_input": 3870,
-        "tokens_output": 1962
+        "tokens_input": 6887,
+        "tokens_output": 3109
       },
       "extraction_quality": "structural",
-      "generated_at": "2026-12-30T21:51:09Z",
+      "generated_at": "2026-12-30T22:30:16Z",
       "model": "gpt-5-mini",
-      "source_sha": "2d7b28c598125dc3d92470e402fc372da986daeb"
+      "source_sha": "50075ad4b962b8fdef4f8d0b410d61ef8386d6a7"
     },
-    "tests/agent-core.test.mjs": {
+    "tests/agent-runtime.test.mjs": {
       "description": {
         "classes": [],
         "extraction_quality": "structural",
-        "file_path": "tests/agent-core.test.mjs",
+        "file_path": "tests/agent-runtime.test.mjs",
         "functions": [],
         "language": "javascript",
         "overview": {
           "key_responsibilities": [
-            "Invoke runAgentLoop with various simulated environments to validate control-flow outcomes like completed, waiting_approval, blocked, max_steps_reached, and error-rejection states.",
-            "Provide mock asynchronous model functions that return either tool_call proposals or final responses to drive different agent behaviors.",
-            "Supply tool descriptors (name, risk, idempotent, execute) and authorization stubs to test tool execution, idempotency, retry logic, and permission handling.",
-            "Collect and assert persisted event types and other side effects to ensure runAgentLoop emits expected lifecycle events and enforces idempotency keys."
+            "Validate that parseAgentProposal correctly parses a JSON string representing a final message into an object with type \"final\" and the provided content.",
+            "Validate that parseAgentProposal correctly parses a JSON string representing a tool call into an object with type \"tool_call\", the tool name, and the input payload.",
+            "Validate that parseAgentProposal falls back to producing a final-type object containing the original plain-text input when the input is not valid JSON.",
+            "Assert that isToolEnabled treats an object with enabled: 1 as true, enabled: 0 as false, and returns false for null or undefined tool registry entries.",
+            "Assert that isApprovalActionable returns true only for an approval in pending state with a run status of waiting_approval and no cancellation requested and a non-expired timestamp, and returns false when any of those conditions are violated."
           ],
           "notable_patterns": [
-            "Uses async/await extensively for models, tool executions, authorization, and persistence callbacks.",
-            "Employs isolated per-test mocking of model, tools, and authorize behaviors to simulate agent interactions.",
-            "Asserts results using node:assert/strict and organizes tests with node:test top-level test calls."
+            "Uses the node:test testing harness together with node:assert/strict for assertions",
+            "Imports specific utilities (parseAgentProposal, isApprovalActionable, isToolEnabled) from a local implementation file and tests their behavior with concrete input cases",
+            "Tests cover both happy-path JSON parsing and defensive fallback behavior for malformed input, as well as multiple boolean/branch conditions for status-checking helpers"
           ],
-          "summary": "This file is a test suite that exercises the runAgentLoop function imported from ../agent-core.js using the node:test framework and node:assert/strict assertions. It defines a series of top-level tests that call runAgentLoop with different configurations and simulated behaviors (mock model, tools, authorization, and persistence) to verify how the agent loop responds: completing with a direct model final response, executing an authorized tool and feeding its output back to the model, waiting for approval when authorization is pending, blocking on unknown tools or denied permissions, retrying retryable failures from idempotent tools, stopping when a configured maxSteps limit is reached, and rejecting incomplete inputs before starting.\n\nEach test constructs the minimal inputs required for the scenario: runId, userId, goal, and optional parameters such as model (an async function returning structured proposals), tools (tool descriptions with execute implementations), authorize (async function returning authorization decisions), persist (collector of event types), maxSteps, and assertions about the returned result object or side effects. Several tests also assert internal interactions, such as idempotencyKey values passed to tool.execute, the number of attempts performed for retryable errors, persisted event types, and that no tool executes when approval is required.\n"
+          "summary": "This file is a set of unit tests that exercise small pieces of behavior in the adjacent agent-runtime implementation. It imports the node:test harness and strict assertions, then runs a series of tests that verify how parseAgentProposal handles different input strings (valid final output, a tool call JSON, and malformed plain text) and how two predicate helpers \u2014 isToolEnabled and isApprovalActionable \u2014 respond to a variety of input shapes and field values. Each test invokes a function imported from ../agent-runtime.js and asserts the expected return value for the given input case.\n\nThe tests cover parsing outcomes for agent proposals and conditional logic around tool availability and approval actionability: they check successful JSON parsing into typed objects, safe fallback behavior for non-JSON strings, that numeric enabled flags are interpreted, and multiple branches of approval-related state (including run status, cancellation flags, approval state, and expiration).\n"
         },
         "schema_version": "2.0.0",
-        "tokens_input": 1766,
-        "tokens_output": 533
+        "tokens_input": 938,
+        "tokens_output": 471
       },
       "extraction_quality": "structural",
-      "generated_at": "2026-12-30T21:50:56Z",
+      "generated_at": "2026-12-30T22:29:53Z",
       "model": "gpt-5-mini",
-      "source_read": 4554,
-      "source_sha": "60955a0e1afa8bd357f85eb3a4841b3369ec7c63"
+      "source_read": 1599,
+      "source_sha": "42d8fe7c4026553d30ff7487bd53795e1b62a38c"
     }
   },
   "schema_version": "1.0.0"

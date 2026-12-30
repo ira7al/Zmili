@@ -4,11 +4,12 @@
 {
   "doc_type": "directory_index",
   "directory_path": "_docs/tests",
-  "directory_hash": "04189b7dd87b1c25120513dd7e5be477876611e95edac46dcec5b14f2209e716",
+  "directory_hash": "66ee8de4f15b1e53ab4de8b22175964869713f670bed86daab5ee6ff68d7be83",
   "layout": 2,
-  "file_count": 1,
+  "file_count": 2,
   "file_hashes": {
-    "agent-core.test.mjs": "a0c3d6306df0226e"
+    "agent-core.test.mjs": "a0c3d6306df0226e",
+    "agent-runtime.test.mjs": "b939ad0391325ca5"
   }
 }
 ```
@@ -21,9 +22,9 @@
 
 # 📁 tests
 
-> **Documented so far:** 1 of 2 source files in this folder and the folders inside it. The text below describes only those.
+> **Documented so far:** 2 of 3 source files in this folder and the folders inside it. The text below describes only those.
 
-> **Purpose:** Contains test suites that verify behavior of application components using Node's test framework and assertions.
+> **Purpose:** Contains Node.js test suites that validate specific behaviors of the agent runtime and core loop implementations using the node:test framework and assertions.
 > 
 
 ![Organization: Flat](https://img.shields.io/badge/Organization-Flat-blue)
@@ -40,20 +41,21 @@
 
 ## Overview
 
-This directory contains test code that validates runtime behavior. The listed file, agent-core.test.mjs, is a node:test-based suite that exercises a runAgentLoop function imported from ../agent-core.js and uses node:assert/strict for assertions.
+This directory includes two test files that focus on small, focused unit tests and a specific integration-style test of the agent loop.
 
-The files shown focus on executable tests written for Node's built-in test runner and are organized as individual test modules that exercise specific functionality described in their file-level purposes.
+agent-core.test.mjs is a test suite that exercises the runAgentLoop function imported from ../agent-core.js using the node:test framework and node:assert/strict assertions. agent-runtime.test.mjs contains unit tests that validate small pieces of behavior in the adjacent agent-runtime implementation.
 
 
 ### File Organization
 
-Test files are organized at the top level of this directory as individual test modules (one test suite per file). Each file targets a specific unit or behavior: for example, agent-core.test.mjs targets the runAgentLoop functionality. This layout makes it straightforward to run a single file with the node:test runner.
+Test files are placed at the directory root as individual .mjs suites, each targeting a specific area: one targeting the agent core loop and the other targeting agent-runtime behaviors. This flat layout makes it straightforward to run or add single-file test suites.
 
 ## 📂 All Files
 
 | File | Type |
 | --- | --- |
 | [agent-core.test.mjs](./agent-core.test.mjs.md) | 📄 MJS |
+| [agent-runtime.test.mjs](./agent-runtime.test.mjs.md) | 📄 MJS |
 
 ## Dependencies
 
@@ -61,19 +63,13 @@ Test files are organized at the top level of this directory as individual test m
 
 | Dependency | Usage |
 | --- | --- |
-| `node:test` | Used as the test framework to define and run test cases in agent-core.test.mjs. |
-| `node:assert/strict` | Used for making strict assertions inside the test suite. |
-
-### Internal Dependencies
-
-| Dependency | Usage |
-| --- | --- |
-| `../agent-core.js` | The test file imports runAgentLoop from this module to exercise its behavior. |
+| `node:test` | Used as the test framework in both test files (mentioned explicitly in agent-core.test.mjs). |
+| `node:assert/strict` | Used for assertions in agent-core.test.mjs as stated in its purpose. |
 
 ## Architecture Notes
 
-- Tests are written as standalone Node ES module test suites, each targeting a specific exported behavior or function.
-- Using node:test and node:assert/strict enables running tests without additional test framework dependencies.
+- Tests are organized as focused .mjs suites that target specific functionality rather than broad integration coverage.
+- One test file explicitly imports a function from ../agent-core.js, indicating a test that exercises the agent loop implementation.
 
 ---
 

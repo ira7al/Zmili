@@ -2,7 +2,7 @@
 
 Welcome to the documentation for this repository. This documentation is automatically generated and maintained by Woden Docbot.
 
-![Files Documented: 3](https://img.shields.io/badge/Files_Documented-3-blue) ![Coverage: 60%](https://img.shields.io/badge/Coverage-60%25-yellow) ![Last Updated: 2026-12-30](https://img.shields.io/badge/Last_Updated-2026--12--30-gray)
+![Files Documented: 5](https://img.shields.io/badge/Files_Documented-5-blue) ![Coverage: 62%](https://img.shields.io/badge/Coverage-62%25-yellow) ![Last Updated: 2026-12-30](https://img.shields.io/badge/Last_Updated-2026--12--30-gray)
 
 ## 🔗 Quick Links
 
@@ -11,26 +11,25 @@ Welcome to the documentation for this repository. This documentation is automati
 
 ---
 
-> A lightweight JavaScript-based chat agent and deployment bundle that routes conversations to multiple AI providers and runs as a Cloudflare Workers deployment with GitHub-integrated repo tools.
+> A lightweight, deployable chat agent runtime (lite) with a multi-provider AI router and test suites, packaged for Cloudflare Workers deployment.
 
 
 
 ## 📖 Overview
 
-Zmili is the repository for a "lite" chat application packaged for Cloudflare Workers. The code present centers on an AI routing engine (ai-router.js) that provides adapters for Workers AI and several external providers, a deployable worker entry (worker.js / wrangler.jsonc), and client features exposed under the lite/ subtree for repository and tool integrations.
+Zmili is the repository's lightweight (lite/) edition of a chat/agent runtime prepared for Cloudflare Workers deployment. The codebase includes a multi-provider AI router (ai-router.js) that provides adapters and ordering/fallback behavior for several AI providers and runs in a default mock/data-deny mode unless explicitly switched to live with secrets.
 
-The project includes test suites (tests/) that use Node's test runner to validate core agent logic. The README documents deployment via Cloudflare Builds, GitHub OAuth integration, a PWA mobile button, and a configurable AI_ROUTER_MODE and AI_DATA_POLICY for controlling provider use. The stack is JavaScript with Node-based tests and targets Cloudflare Workers for runtime.
+Major parts include a worker entry (worker.js) and configuration (wrangler.jsonc), a lite/ area with server and repository helpers, and a tests/ directory with node:test suites exercising the agent core and runtime. The stack is implemented in JavaScript with focused unit and integration tests using node:test and node:assert/strict; SQL is present in the tree but not detailed in the README.
 
 
 ### 🧩 Key Components
 
 | Component | Purpose | Technologies |
 | --- | --- | --- |
-| **ai-router.js** | Provides adapters for multiple AI providers, selects provider order and fallback behavior, and enforces data policy and mock/live modes. | `JavaScript` |
-| **worker.js** | The deployable Cloudflare Workers entry file referenced by the repository for publishing the lite site and chat runtime. | `JavaScript` |
-| **tests/** | Contains Node test suites that exercise runtime behavior and the agent loop (uses node:test and node:assert/strict). | `JavaScript`, `node:test`, `node:assert/strict` |
-| **lite/repo.js** | Part of the lite client functionality around the "My repositories" feature and GitHub interactions mentioned in the README. | `JavaScript` |
-| **wrangler.jsonc** | Configuration file used with the Cloudflare Workers deployment (listed as part of files published when deploying). | `JavaScript` |
+| **ai-router.js** | Provides adapters for multiple AI providers, ordering and fallback logic, and mode/policy controls (mock vs live, and external data policy). | `JavaScript` |
+| **worker.js** | Worker entry file that is published to Cloudflare Builds and is used for site deployment via wrangler; the file is listed as part of the deployable surface. | `JavaScript` |
+| **lite/** | Contains the lightweight runtime and helper files (e.g. repo.js, server.js, tools.js) used by the published lite edition and referenced as the starting point for builds and local testing. | `JavaScript` |
+| **tests/** | Node.js test suites that validate the agent runtime and core loop implementations using node:test and node:assert/strict. | `JavaScript`, `node:test`, `node:assert/strict` |
 
 
 
@@ -41,9 +40,8 @@ The project includes test suites (tests/) that use Node's test runner to validat
 graph TD
     C0[ai-router.js]
     C1[worker.js]
-    C2[tests/]
-    C3[lite/repo.js]
-    C4[wrangler.jsonc]
+    C2[lite/]
+    C3[tests/]
     C0 --> C1
     C1 --> C2
     C2 --> C3
@@ -51,14 +49,15 @@ graph TD
 
 ### 🏗️ Architecture
 
-A JavaScript codebase with a small deployable worker (worker.js + wrangler.jsonc), a multi-provider ai-router module, lite/ client tooling for repo features, and Node-based tests under tests/ — designed to run on Cloudflare Workers and validated with Node's test runner.
+A Cloudflare Workers–oriented JavaScript project: a deployable worker (worker.js + wrangler.jsonc), a lite/ runtime surface with server and repo helpers, a multi-provider ai-router.js, and a tests/ directory using node:test.
 
 ### 💡 Use Cases
 
-- ✦ Chat interface running on Cloudflare Workers with configurable AI provider routing
-- ✦ Editing or creating files in GitHub via a 'My repositories' flow and PR-based workflow
-- ✦ Local and automated testing of agent logic using Node's test framework
-- ✦ Progressive web app access (mobile PWA button) for the chat client
+- ✦ Chat interface running on Workers AI (lite deployment)
+- ✦ Routing AI calls through multiple providers with fallback and policy controls
+- ✦ Local and CI testing of agent core and runtime using node:test
+- ✦ Editing a public repository via branch + Pull Request workflow (repo features)
+- ✦ Progressive Web App download flow (mobile PWA button)
 
 
 
@@ -66,6 +65,8 @@ A JavaScript codebase with a small deployable worker (worker.js + wrangler.jsonc
 
 
 **Languages:** ![JavaScript](https://img.shields.io/badge/JavaScript-blue)
+
+**Databases:** ![SQL](https://img.shields.io/badge/SQL-blue)
 ![node:test](https://img.shields.io/badge/node%3Atest-blue) ![node:assert/strict](https://img.shields.io/badge/node%3Aassert%2Fstrict-blue)
 
 ---
@@ -73,26 +74,33 @@ A JavaScript codebase with a small deployable worker (worker.js + wrangler.jsonc
 ## 📑 Documentation Sections
 
 ### [tests](./tests/README.md)
-Contains test suites that verify behavior of application components using Node's test framework and assertions.
+Contains Node.js test suites that validate specific behaviors of the agent runtime and core loop implementations using the node:test framework and assertions.
 
 
-This directory contains test code that validates runtime behavior.
+This directory includes two test files that focus on small, focused unit tests and a specific integration-style test of the agent loop. agent-core.test.mjs is a test suite that exercises the runAgentLoop function imported from ../agent-core.js using the node:test framework and node:assert/strict assertions. agent-runtime.test.mjs contains unit tests that validate small pieces of behavior in the…
 
-**Documented so far:** 1 of 2 source files
+**Documented so far:** 2 of 3 source files
 
 ### Files at the repository root
 
 - [agent-core.js](./agent-core.js.md)
+- [agent-runtime.js](./agent-runtime.js.md)
 - [worker.js](./worker.js.md)
+
+### Not documented yet
+
+DocBot documents the files each pull request changes. These folders hold code it has not documented so far:
+
+- `migrations` (1 source file)
 
 ---
 
 ## 📊 Documentation Statistics
 
-- **Files Documented**: 3
+- **Files Documented**: 5
 - **Directories**: 2
-- **Coverage**: 60%
-- **Eligible Source Files**: 5
+- **Coverage**: 62%
+- **Eligible Source Files**: 8
 - **Last Updated**: 2026-12-30
 
 ---
