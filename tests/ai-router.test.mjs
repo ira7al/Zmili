@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ask, getAIStatus, canUseExternalTools } from "../ai-router.js";
+import { ask, getAIStatus, canUseExternalTools, classifyTask } from "../ai-router.js";
 
 test("defaults to safe mock mode and never calls a provider", async () => {
   let calls = 0;
@@ -78,4 +78,17 @@ test("external browser and MCP tools are disabled unless privacy opt-in is expli
   assert.equal(canUseExternalTools({}), false);
   assert.equal(canUseExternalTools({ AI_DATA_POLICY: "deny" }), false);
   assert.equal(canUseExternalTools({ AI_DATA_POLICY: "allow_external" }), true);
+});
+
+test("classifies coding, long-context, classification and general tasks", () => {
+  assert.equal(classifyTask([{ role: "user", content: "Fix this JavaScript bug" }]), "coding");
+  assert.equal(classifyTask([{ role: "user", content: "لخص المستند ده" }]), "long_context");
+  assert.equal(classifyTask([{ role: "user", content: "استخرج الكيانات من النص" }]), "classification");
+  assert.equal(classifyTask([{ role: "user", content: "اكتبلي رسالة ترحيب" }]), "general");
+});
+
+test("mock response includes a task label without contacting a provider", async () => {
+  const result = await ask({}, [{ role: "user", content: "Fix this API bug" }], 80);
+  assert.equal(result.task, "coding");
+  assert.equal(result.provider, "mock");
 });
