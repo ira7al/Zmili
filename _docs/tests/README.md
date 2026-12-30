@@ -4,11 +4,11 @@
 {
   "doc_type": "directory_index",
   "directory_path": "_docs/tests",
-  "directory_hash": "04189b7dd87b1c25120513dd7e5be477876611e95edac46dcec5b14f2209e716",
+  "directory_hash": "16639f69d6909e2d96fa9550e497f9f0574de2a59ec024227c4cef333d2d5385",
   "layout": 2,
   "file_count": 1,
   "file_hashes": {
-    "agent-core.test.mjs": "a0c3d6306df0226e"
+    "agent-core.test.mjs": "3bac361e0ad97f5c"
   }
 }
 ```
@@ -21,12 +21,12 @@
 
 # 📁 tests
 
-> **Documented so far:** 1 of 2 source files in this folder and the folders inside it. The text below describes only those.
+> **Documented so far:** 1 of 5 source files in this folder and the folders inside it. The text below describes only those.
 
-> **Purpose:** Contains test suites that verify behavior of application components using Node's test framework and assertions.
+> **Purpose:** Contains test suites that validate behavior of agent-core functionality, focusing on exercising the runAgentLoop behavior through test code.
 > 
 
-![Organization: Flat](https://img.shields.io/badge/Organization-Flat-blue)
+![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
 
 ## 📑 Table of Contents
 
@@ -40,14 +40,14 @@
 
 ## Overview
 
-This directory contains test code that validates runtime behavior. The listed file, agent-core.test.mjs, is a node:test-based suite that exercises a runAgentLoop function imported from ../agent-core.js and uses node:assert/strict for assertions.
+This directory (as seen) contains a test suite file named agent-core.test.mjs. The test file specifically exercises the behavior of the runAgentLoop function and imports that function from ../agent-core.js. The visible file is intended to verify the runAgentLoop logic through automated tests and serves as an entry point for running those tests locally or in CI.
 
-The files shown focus on executable tests written for Node's built-in test runner and are organized as individual test modules that exercise specific functionality described in their file-level purposes.
+Only one test file is listed here: agent-core.test.mjs, which targets runAgentLoop behavior by importing from a module in the parent directory. Additional files or subdirectories may exist but are not described here.
 
 
 ### File Organization
 
-Test files are organized at the top level of this directory as individual test modules (one test suite per file). Each file targets a specific unit or behavior: for example, agent-core.test.mjs targets the runAgentLoop functionality. This layout makes it straightforward to run a single file with the node:test runner.
+Tests are organized as dedicated test files (one visible here) that target specific units or functions. The visible test file is located at the directory root and references code in the parent directory (../agent-core.js) for the unit under test.
 
 ## 📂 All Files
 
@@ -57,23 +57,16 @@ Test files are organized at the top level of this directory as individual test m
 
 ## Dependencies
 
-### External Dependencies
-
-| Dependency | Usage |
-| --- | --- |
-| `node:test` | Used as the test framework to define and run test cases in agent-core.test.mjs. |
-| `node:assert/strict` | Used for making strict assertions inside the test suite. |
-
 ### Internal Dependencies
 
 | Dependency | Usage |
 | --- | --- |
-| `../agent-core.js` | The test file imports runAgentLoop from this module to exercise its behavior. |
+| `../agent-core.js` | Provides the runAgentLoop function that agent-core.test.mjs imports and validates in tests. |
 
 ## Architecture Notes
 
-- Tests are written as standalone Node ES module test suites, each targeting a specific exported behavior or function.
-- Using node:test and node:assert/strict enables running tests without additional test framework dependencies.
+- Tests are written as dedicated files that import the unit under test from the codebase (example: agent-core.test.mjs imports ../agent-core.js).
+- The visible test file focuses on a single unit (runAgentLoop), suggesting unit-level tests are colocated with other test files in this directory.
 
 ---
 
