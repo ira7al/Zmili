@@ -57,6 +57,8 @@ jobs:
 
       - name: Test development launchpad module
         run: node --test tests/upgrade-page.test.mjs
+      - name: Test PWA offline fallback and cache isolation
+        run: node --test tests/pwa-offline.test.mjs
 
       - name: Smoke-test public production pages
         run: |
