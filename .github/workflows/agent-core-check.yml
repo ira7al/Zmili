@@ -3,6 +3,7 @@ name: Agent core checks
 on:
   push:
     paths:
+      - "worker.js"
       - "agent-core.js"
       - "agent-runtime.js"
       - "tests/agent-runtime.test.mjs"
