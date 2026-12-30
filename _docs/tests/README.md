@@ -4,11 +4,12 @@
 {
   "doc_type": "directory_index",
   "directory_path": "_docs/tests",
-  "directory_hash": "04189b7dd87b1c25120513dd7e5be477876611e95edac46dcec5b14f2209e716",
+  "directory_hash": "7244e93572b6c7d7a6ccb5e55cf12cd77bb2fc7272f06cfdbee08c7a59f3c9ef",
   "layout": 2,
-  "file_count": 1,
+  "file_count": 2,
   "file_hashes": {
-    "agent-core.test.mjs": "a0c3d6306df0226e"
+    "agent-core.test.mjs": "a0c3d6306df0226e",
+    "agent-runtime-isolation.test.mjs": "663ff0b2d4182568"
   }
 }
 ```
@@ -21,9 +22,9 @@
 
 # 📁 tests
 
-> **Documented so far:** 1 of 2 source files in this folder and the folders inside it. The text below describes only those.
+> **Documented so far:** 2 of 4 source files in this folder and the folders inside it. The text below describes only those.
 
-> **Purpose:** Contains test suites that verify behavior of application components using Node's test framework and assertions.
+> **Purpose:** Contains test suites and test helpers for validating runtime behavior and components referenced by the project using Node.js test files.
 > 
 
 ![Organization: Flat](https://img.shields.io/badge/Organization-Flat-blue)
@@ -33,47 +34,32 @@
 
 - [Overview](#overview)
 - [All Files](#-all-files)
-- [Dependencies](#dependencies)
 - [Architecture Notes](#architecture-notes)
 
 ---
 
 ## Overview
 
-This directory contains test code that validates runtime behavior. The listed file, agent-core.test.mjs, is a node:test-based suite that exercises a runAgentLoop function imported from ../agent-core.js and uses node:assert/strict for assertions.
+This directory includes test code that verifies runtime behavior and provides lightweight test utilities. agent-core.test.mjs is a test suite that exercises the runAgentLoop function using the node:test framework and node:assert/strict assertions. agent-runtime-isolation.test.mjs defines a single helper function that implements a lightweight in-memory mock database for tests that require isolated runtime state.
 
-The files shown focus on executable tests written for Node's built-in test runner and are organized as individual test modules that exercise specific functionality described in their file-level purposes.
+Both files are JavaScript modules (.mjs) intended for execution in a Node.js testing environment; one is a concrete test suite and the other supplies an in-memory mock helper for test cases that need isolated storage behavior.
 
 
 ### File Organization
 
-Test files are organized at the top level of this directory as individual test modules (one test suite per file). Each file targets a specific unit or behavior: for example, agent-core.test.mjs targets the runAgentLoop functionality. This layout makes it straightforward to run a single file with the node:test runner.
+Files are organized at the directory root as individual test modules: a functional test suite (agent-core.test.mjs) and a test helper module (agent-runtime-isolation.test.mjs). This flat layout keeps each test-related concern in its own file for clarity.
 
 ## 📂 All Files
 
 | File | Type |
 | --- | --- |
 | [agent-core.test.mjs](./agent-core.test.mjs.md) | 📄 MJS |
-
-## Dependencies
-
-### External Dependencies
-
-| Dependency | Usage |
-| --- | --- |
-| `node:test` | Used as the test framework to define and run test cases in agent-core.test.mjs. |
-| `node:assert/strict` | Used for making strict assertions inside the test suite. |
-
-### Internal Dependencies
-
-| Dependency | Usage |
-| --- | --- |
-| `../agent-core.js` | The test file imports runAgentLoop from this module to exercise its behavior. |
+| [agent-runtime-isolation.test.mjs](./agent-runtime-isolation.test.mjs.md) | 📄 MJS |
 
 ## Architecture Notes
 
-- Tests are written as standalone Node ES module test suites, each targeting a specific exported behavior or function.
-- Using node:test and node:assert/strict enables running tests without additional test framework dependencies.
+- Tests use Node.js test modules (.mjs) and rely on node:test and node:assert/strict as indicated by the agent-core.test.mjs purpose.
+- A dedicated helper file implements an in-memory mock database to support tests that require isolation from external storage.
 
 ---
 
