@@ -1,0 +1,57 @@
+const PAGE = `<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f2e9"><title>صلاحيات الأدوات · زميلي</title>
+<style>
+:root{color-scheme:light;--bg:#f7f2e9;--paper:#fffaf2;--ink:#342d28;--muted:#81766c;--line:#e8d9c8;--accent:#a94e35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:28px 18px 60px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+a{color:var(--accent)}h1{margin:0;font-size:26px}p{color:var(--muted)}.list{display:grid;gap:12px}
+article{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:8px}
+h2{font-size:18px;margin:0}.meta{color:var(--muted);font-size:13px}.grant{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+button{border:1px solid var(--line);background:transparent;border-radius:10px;padding:7px 11px;color:var(--ink);font:inherit;cursor:pointer}
+button.danger{border-color:#b65a43;color:#9b3f2c}button:disabled{opacity:.55;cursor:wait}
+#message{min-height:24px;color:var(--muted)}@media(max-width:560px){main{padding:18px 12px 40px}header{align-items:flex-start;flex-direction:column}.grant{align-items:flex-start;flex-direction:column}}
+</style></head><body><main>
+<header><div><a href="/">← الرجوع لزميلي</a><h1>صلاحيات الأدوات</h1><p>تقدر تلغي منح الأدوات الخاصة بحسابك. إلغاء الصلاحية يمنع استخدامها في المهام الجديدة.</p></div><button id="refresh">تحديث</button></header>
+<p id="message" role="status">بنحمّل الصلاحيات…</p><section id="list" class="list" aria-live="polite"></section>
+</main><script>
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const n=document.createElement(tag);n.className=cls||"";n.textContent=text||"";return n}
+async function load(){
+ $("message").textContent="بنحمّل الصلاحيات…";$("list").replaceChildren();
+ try{
+  const r=await fetch("/agent/tools",{credentials:"same-origin",cache:"no-store"}),d=await r.json();
+  if(!r.ok)throw new Error(d.error||"تعذر تحميل الصلاحيات");
+  for(const tool of d.items||[]){
+   const card=el("article"),title=el("h2","",tool.name),meta=el("div","meta",tool.description+" · مستوى الخطورة: "+tool.risk+" · "+(tool.enabled?"الأداة مفعّلة على مستوى الخدمة":"الأداة معطّلة على مستوى الخدمة"));
+   card.append(title,meta);
+   if(!(tool.grants||[]).length)card.append(el("div","meta","لا توجد صلاحيات شخصية مسجلة لهذه الأداة."));
+   for(const grant of tool.grants||[]){
+    const row=el("div","grant"),scope=el("span","",grant.scope+(grant.active?" — نشطة":" — ملغاة"));
+    row.append(scope);
+    if(grant.active){
+     const button=el("button","danger","إلغاء الصلاحية");
+     button.addEventListener("click",async()=>{
+      button.disabled=true;
+      try{
+       const response=await fetch("/agent/tools/"+encodeURIComponent(tool.name)+"/revoke",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({scope:grant.scope})});
+       const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"تعذر إلغاء الصلاحية");
+       await load();
+      }catch(e){$("message").textContent=e.message;button.disabled=false}
+     });
+     row.append(button);
+    }
+    card.append(row);
+   }
+   $("list").append(card);
+  }
+  $("message").textContent="تم تحميل "+(d.items||[]).length+" أداة. إلغاء المنح لا يحذف بياناتك.";
+ }catch(e){$("message").textContent=e.message}
+}
+$("refresh").addEventListener("click",load);load();
+</script></body></html>`;
+
+export function permissionsPage() {
+ return new Response(PAGE,{headers:{"content-type":"text/html;charset=utf-8","cache-control":"no-store","x-frame-options":"DENY"}});
+}
