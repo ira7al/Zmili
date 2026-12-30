@@ -202,12 +202,15 @@ export async function ask(env, messages, max = 2000) {
   if (status.mode !== "live" || status.privacyMode !== "allow_external") return { ...mockResult(), task };
 
   const defaultOrder = TASK_PROVIDER_ORDER[task] || TASK_PROVIDER_ORDER.general;
+  // An explicit provider order is an allow-list as well as a priority list.
+  // Do not silently append other providers: doing so could send private prompts
+  // to a provider the operator intentionally excluded.
   const requested = env.AI_PROVIDER_ORDER
     ? env.AI_PROVIDER_ORDER.split(",").map((item) => item.trim().toLowerCase())
     : env.AI_PRIMARY_PROVIDER
       ? [env.AI_PRIMARY_PROVIDER.trim().toLowerCase(), ...defaultOrder]
       : defaultOrder;
-  const candidates = unique([...requested, ...PROVIDERS])
+  const candidates = unique(requested)
     .filter((provider) => configured(env, provider));
 
   if (!candidates.length) {
