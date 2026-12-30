@@ -1,97 +1,112 @@
-<details><summary>Directory Metadata (for smart change detection)</summary>
+# 📚 Zmili Documentation
 
-```json
-{
-  "doc_type": "directory_index",
-  "directory_path": "_docs",
-  "directory_hash": "fbf6c39640d9d711dd546cf04ca43d3fd5b981ce0b53219c5bdefe5c1e94dc27",
-  "file_count": 1,
-  "file_hashes": {
-    "worker.js": "2efd3309611b4a06"
-  }
-}
+Welcome to the complete documentation for this repository. This documentation is automatically generated and maintained by Woden Docbot.
+
+![Files Documented: 1](https://img.shields.io/badge/Files_Documented-1-blue) ![Coverage: 100%](https://img.shields.io/badge/Coverage-100%-green) ![Last Updated: 2026-12-30](https://img.shields.io/badge/Last_Updated-2026--12--30-gray)
+
+
+
+---
+
+> A JavaScript-based repository centered on a worker implementation and bundled static assets for request handling and utility functions.
+
+
+
+## 📖 Overview
+
+Zmili is a repository that centers on a primary worker implementation: worker.js implements a collection of utility and request-handling functions intended to run inside a worker process. The root README serves as the navigational hub and points developers to the worker entry point and supporting artifacts.
+
+The repository root also contains metadata files (README.md, wrangler.jsonc, and an archived checkpoint) and two subdirectories (.github and public). public/ holds bundled static assets delivered alongside the worker code, while .github contains repository workflow and CI configuration files. The codebase is authored in JavaScript.
+
+
+### 🧩 Key Components
+
+| Component | Purpose | Technologies |
+| --- | --- | --- |
+| **worker.js** | Primary JavaScript module implementing utility and request-handling functions to be executed by a worker process. | `JavaScript` |
+| **public/** | Directory containing bundled static assets that are delivered alongside the worker code. | `JavaScript` |
+| **.github/** | Repository workflow and CI configuration files for maintaining the project. | `JavaScript` |
+| **README.md** | Repository-level README that serves as the navigational index and explains available root-level modules and where to find worker utilities and public assets. | `JavaScript` |
+| **wrangler.jsonc** | Repository-level configuration file present at the root for repository metadata or tooling configuration. | `JavaScript` |
+
+
+
+
+**Component Architecture:**
+
+```mermaid
+graph TD
+    C0[worker.js]
+    C1[public/]
+    C2[.github/]
+    C3[README.md]
+    C4[wrangler.jsonc]
+    C0 --> C1
+    C1 --> C2
+    C2 --> C3
 ```
 
-</details>
+### 🏗️ Architecture
 
-[Documentation Home](README.md)
+Flat repository with a single root-level worker implementation (worker.js), repository metadata and config files, plus two supporting directories: public/ for static assets and .github/ for CI/workflow files.
 
----
+### 💡 Use Cases
 
-# 📁 _docs
-
-> **Purpose:** Index and navigational README for the repository root that explains available root-level modules and points developers to the worker utilities and public assets.
-> 
-
-![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
-
-## 📑 Table of Contents
+- ✦ Implementing and running request-handling and utility functions inside a worker process
+- ✦ Serving or bundling static assets alongside the worker code
 
 
-- [Overview](#overview)
-- [Subdirectories](#subdirectories)
-- [All Files](#all-files)
-- [Dependencies](#dependencies)
-- [Architecture Notes](#architecture-notes)
+
+### 🔧 Technologies
+
+
+**Languages:** ![JavaScript: ](https://img.shields.io/badge/JavaScript--blue)
 
 ---
 
-## Overview
+## 📑 Documentation Sections
 
-The repository root contains the primary worker implementation and supporting repository artifacts. At root there is a key JavaScript module, worker.js, which implements a collection of utility and request-handling functions intended to be executed by a worker process. In addition to worker.js, there are repository-level files (README.md, wrangler.jsonc, and an archived checkpoint) and two subdirectories (.github and public) present at the root; those entries are listed here for discoverability but their internal contents are not described in this index.
+### Files at the repository root
 
-This directory README serves as the navigational hub: it highlights worker.js as the central entry point for request handling and utilities for the worker, points to the public/ subdirectory for bundled static assets, and notes the .github/ directory for repository workflow and CI configuration files. Together these components form the runnable surface (worker.js plus repository metadata and public assets) that developers will inspect and modify when working on request handling, utility functions, or static content delivered alongside the worker code.
-
-
-### File Organization
-
-Root-level code centers on a single worker module (worker.js) that contains utility and request-handling functions. Repository-level metadata and assets are kept at the root alongside worker.js. Supporting artifacts and workflows are grouped into subdirectories (.github and public) to separate operational/configuration files and static assets from executable worker code.
-
-## 📂 Subdirectories
-
-This directory contains the following subdirectories:
-
-### [📁 .github](./.github/README.md)
-
-**Purpose:** []
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
+- [worker.js](./worker.js.md)
 
 ---
 
-### [📁 public](./public/README.md)
+## 📊 Documentation Statistics
 
-**Purpose:** []
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
-
----
-## 📂 All Files
-
-| File | Type |
-| --- | --- |
-| [worker.js](./worker.js.md) | 📜 JavaScript |
-
-## Dependencies
-
-### Internal Dependencies
-
-| Dependency | Usage |
-| --- | --- |
-| `worker process` | Runtime context for the utilities and request-handling functions implemented in worker.js. |
-
-## Architecture Notes
-
-- The worker.js file centralizes utility and request-handling logic so that executable behavior is easy to find and modify.
-- Repository-level assets and operational configuration are separated into subdirectories to keep runtime code focused and reduce coupling with CI/static asset concerns.
+- **Files Documented**: 1
+- **Directories**: 1
+- **Coverage**: 100%
+- **Eligible Source Files**: 1
+- **Last Updated**: 2026-12-30
 
 ---
 
-## Navigation
+## 🧭 How to Navigate
 
-**↑ Parent Directory:** [Go up](../README.md)
-**🔗 Related:** [.github](./.github/README.md) • [public](./public/README.md)
+> ℹ️ **INFO**
+> Each directory has its own README.md with detailed information about that section. Use the breadcrumb navigation at the top of each page to navigate back to parent directories.
+
+### Navigation Features
+
+- **Breadcrumbs** - At the top of each page, showing your current location
+- **Directory READMEs** - Each folder has a comprehensive overview
+- **File Documentation** - Click through to individual file documentation
+- **Search** - Use GitHub's search or your IDE's search functionality
 
 ---
 
-*Generated by Woden Docbot*
+## 🤖 About Woden DocBot
+
+This documentation is automatically generated and kept up-to-date by Woden DocBot, an AI-powered documentation assistant. DocBot analyzes code on every pull request and updates documentation to reflect changes.
+
+### Features
+
+- **Automatic Updates** - Documentation updates on every PR
+- **Comprehensive Coverage** - Files, functions, classes, and directories
+- **Smart Navigation** - Breadcrumbs, related files, and parent links
+- **AI-Powered** - Uses Azure GPT models for intelligent documentation generation
+
+---
+
+*Generated by Woden DocBot for Zmili*
