@@ -3,12 +3,20 @@ name: Agent core checks
 on:
   push:
     paths:
+      - "worker.js"
       - "agent-core.js"
+      - "agent-runtime.js"
+      - "tests/agent-runtime.test.mjs"
+      - "migrations/0002_agent_runtime.sql"
       - "tests/agent-core.test.mjs"
       - ".github/workflows/agent-core-check.yml"
   pull_request:
     paths:
+      - "worker.js"
       - "agent-core.js"
+      - "agent-runtime.js"
+      - "tests/agent-runtime.test.mjs"
+      - "migrations/0002_agent_runtime.sql"
       - "tests/agent-core.test.mjs"
       - ".github/workflows/agent-core-check.yml"
 
@@ -24,6 +32,6 @@ jobs:
         with:
           node-version: "22"
       - name: Syntax check
-        run: node --check agent-core.js
+        run: node --check agent-core.js && node --check agent-runtime.js && node --check worker.js
       - name: Agent loop tests
-        run: node --test tests/agent-core.test.mjs
+        run: node --test tests/*.test.mjs
