@@ -28,7 +28,7 @@ async function oauth(req,env,url,name,back){
  await env.DB.prepare("DELETE FROM sessions WHERE expires<?").bind(Date.now()).run();
  if(env.TOKEN_KEY)await env.DB.prepare("DELETE FROM tokens WHERE hash NOT IN (SELECT hash FROM sessions)").run();
  return go("/",[setC("zs",s,2592000),setC("zo","",0)])}
-export default{async fetch(req,env){
+export default{async fetch(req,env,ctx){
  const url=new URL(req.url),path=url.pathname;
  const app=pwaRoute(path);if(app)return app;
  if(path==="/")return new Response(HTML,{headers:{"content-type":"text/html;charset=utf-8","x-frame-options":"DENY"}});
@@ -39,6 +39,7 @@ export default{async fetch(req,env){
  if(path==="/memory"||path.startsWith("/memory/"))return memoryRoute(req,env,url);
  if(path==="/approvals"||path.startsWith("/approvals/"))return approvalRoute(req,env,url);
  if(path==="/admin"||path.startsWith("/admin/"))return adminRoute(req,env,url);
+ if(path.startsWith("/telegram/"))return telegramRoute(req,env,url,ctx);
  if(path==="/me"){const u=await session(req,env);return json(u?{name:u.name,repo:!!env.TOKEN_KEY,left:Math.max(0,USER_LIMIT-await used(env,u.uid))}:{})}
  if(path!=="/chat"||req.method!=="POST")return json({error:"not found"},404);
  const origin=req.headers.get("origin");if(origin&&origin!==url.origin)return json({error:"مرفوض"},403);
@@ -206,6 +207,33 @@ async function adminRoute(req,env,url){
  await apInit(env);await memInit(env);
  const n=async(q,...a)=>(await env.DB.prepare(q).bind(...a).first()).n;
  return json({"توكنات النهارده":await n("SELECT COALESCE(SUM(used),0) n FROM usage WHERE uid='*' AND day=?",day()),"جلسات شغالة":await n("SELECT COUNT(*) n FROM sessions WHERE expires>?",Date.now()),"موافقات مستنية":await n("SELECT COUNT(*) n FROM approvals WHERE status='pending' AND at>=?",Date.now()-864e5),"أحداث آخر 24 ساعة":await n("SELECT COUNT(*) n FROM events WHERE at>=?",Date.now()-864e5)})}
+// بوت تليجرام: محادثات خاصة بس، بحصة لكل شخص، من غير أدوات ولا تنفيذ
+const tgKey=async env=>(await sha("tg-webhook:"+env.TELEGRAM_BOT_TOKEN)).slice(0,48);
+const tg=async(env,method,body)=>(await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})).json();
+async function tgReply(env,chat,text){
+ const id="tg:"+chat,say=t=>tg(env,"sendMessage",{chat_id:chat,text:t});
+ if(text==="/start")return say("أهلاً، أنا زميلي. ابعتلي سؤالك. (كل رسالة لوحدها، لسه من غير ذاكرة محادثة)");
+ const max=1500,reserve=max+Math.ceil(text.length/2)+200;
+ if(!await take(env,id,reserve,USER_LIMIT))return say("حصتك النهارده خلصت");
+ if(!await take(env,"*",reserve,ALL_LIMIT)){await add(env,id,-reserve);return say("الخدمة وصلت حدها اليومي")}
+ let r;try{r=await ask(env,[{role:"system",content:"اسمك «زميلي»، مساعد ومهندس برمجيات. رد بلغة المستخدم باختصار ومن غير Markdown. ما تقدرش تنفذ أفعال من تليجرام وما تدعيش إنك نفذت."},{role:"user",content:text}],max)}
+ catch(e){await add(env,id,-reserve);await add(env,"*",-reserve);return say("حصلت مشكلة في الرد")}
+ const real=r.usage&&r.usage.total_tokens||reserve;await add(env,id,real-reserve);await add(env,"*",real-reserve);
+ return say(String(r.response||"معنديش رد").slice(0,4000))}
+async function telegramRoute(req,env,url,ctx){
+ if(!env.TELEGRAM_BOT_TOKEN)return json({error:"تليجرام لسه ما اتفعلش"},503);
+ // آمن يتنادى من أي حد: بيسجل عنوان الخدمة نفسها بس
+ if(url.pathname==="/telegram/setup"){const r=await tg(env,"setWebhook",{url:url.origin+"/telegram/webhook",secret_token:await tgKey(env),allowed_updates:["message"]});const me=r.ok?await tg(env,"getMe",{}):{};return json({ok:!!r.ok,bot:me.result&&me.result.username,error:r.ok?undefined:r.description},r.ok?200:502)}
+ if(url.pathname!=="/telegram/webhook"||req.method!=="POST")return json({error:"not found"},404);
+ if(req.headers.get("x-telegram-bot-api-secret-token")!==await tgKey(env))return json({error:"مرفوض"},401);
+ let u;try{u=await req.json()}catch(e){return json({error:"طلب غير صالح"},400)}
+ const m=u&&u.message;if(!m||!m.chat||m.chat.type!=="private"||typeof m.text!=="string")return json({ok:true});
+ // تليجرام ممكن يعيد نفس التحديث: يتنفذ مرة واحدة
+ const fresh=await env.DB.prepare("INSERT OR IGNORE INTO usage(uid,day,used) VALUES(?,?,0)").bind("tgu:"+Number(u.update_id),day()).run();
+ if(!fresh.meta.changes)return json({ok:true});
+ const work=tgReply(env,m.chat.id,m.text.slice(0,4000)).catch(e=>console.error("tg",e.message));
+ if(ctx&&ctx.waitUntil)ctx.waitUntil(work);else await work;
+ return json({ok:true})}
 
 // مزود AI إضافي (اختياري، متوافق مع OpenAI). لو فشل نرجع لـ Workers AI.
 async function ask(env,messages,max){
