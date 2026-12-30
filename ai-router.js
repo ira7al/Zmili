@@ -13,6 +13,10 @@ function configured(env, provider) {
   return false;
 }
 
+export function canUseExternalTools(env = {}) {
+  return env.AI_DATA_POLICY === "allow_external";
+}
+
 export function getAIStatus(env = {}) {
   const mode = env.AI_ROUTER_MODE || "mock";
   const privacyMode = env.AI_DATA_POLICY || "deny";
