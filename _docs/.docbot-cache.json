@@ -1,10 +1,10 @@
 {
   "entries": {
-    "agent-core.js": {
+    "tests/agent-memory-isolation.test.mjs": {
       "description": {
         "classes": [],
         "extraction_quality": "structural",
-        "file_path": "agent-core.js",
+        "file_path": "tests/agent-memory-isolation.test.mjs",
         "functions": [
           {
             "class_name": null,
@@ -14,73 +14,16 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 6,
-            "line_start": 4,
-            "name": "asText",
-            "qualified_name": "asText",
+            "line_end": 38,
+            "line_start": 5,
+            "name": "makeDb",
+            "qualified_name": "makeDb",
             "response": {
               "parameters_summary": null,
-              "purpose": "Converts the given value to a string (treating null/undefined as an empty string) and returns its first up to limit characters. The default limit is 1000 characters.\n",
-              "returns_summary": "Returns a string containing String(value ?? \"\") truncated to at most the specified limit characters."
+              "purpose": "Creates a lightweight in-memory mock database object for tests that records executed calls and provides a prepare(...) method returning a statement-like object. The returned statement object supports bind(...), run(), first(), and all() and simulates query responses based on the provided memories and grants arrays (including specific handling for queries that check cancel_requested, tool enabled, tool grants, memory counts, and searching memories).\n",
+              "returns_summary": "Returns an object with a calls array that collects recorded calls and a prepare(sql) function which returns a statement object implementing bind, run, first, and all with the simulated behaviors described."
             },
-            "signature": "function asText(value, limit = 1000)"
-          },
-          {
-            "class_name": null,
-            "is_abstract": false,
-            "is_async": false,
-            "is_classmethod": false,
-            "is_method": false,
-            "is_property": false,
-            "is_staticmethod": false,
-            "line_end": 21,
-            "line_start": 8,
-            "name": "modelSafe",
-            "qualified_name": "modelSafe",
-            "response": {
-              "parameters_summary": null,
-              "purpose": "This function takes an input value and ensures it is safe for use with a model by enforcing a maximum character length. If the value is a string it returns the string truncated to MAX_MODEL_RESULT_CHARS; otherwise it attempts to JSON.stringify the value and, depending on length or serializability, returns the original value, a truncated preview object, or an unavailable-reason object.\n",
-              "returns_summary": "Returns either the original value (if non-string and JSON string is within the limit), a truncated string (for string inputs), an object with truncated:true and a preview field when the JSON-encoded value exceeds the limit, or an object with unavailable:true and a reason when the value cannot be JSON-stringified."
-            },
-            "signature": "function modelSafe(value)"
-          },
-          {
-            "class_name": null,
-            "is_abstract": false,
-            "is_async": false,
-            "is_classmethod": false,
-            "is_method": false,
-            "is_property": false,
-            "is_staticmethod": false,
-            "line_end": 31,
-            "line_start": 23,
-            "name": "auditSummary",
-            "qualified_name": "auditSummary",
-            "response": {
-              "parameters_summary": null,
-              "purpose": "Takes an input and produces a short textual summary of it: if the input is undefined it returns null; if it's a string it returns the first 500 characters; otherwise it attempts to JSON-stringify the value and return the first 500 characters of that string, falling back to the literal \"[non-serializable]\" if stringification throws.\n",
-              "returns_summary": "Returns null for undefined input, a string of up to 500 characters for string inputs or the JSON-stringified form of other values (truncated to 500 chars), or the exact string \"[non-serializable]\" if JSON.stringify throws."
-            },
-            "signature": "function auditSummary(value)"
-          },
-          {
-            "class_name": null,
-            "is_abstract": false,
-            "is_async": false,
-            "is_classmethod": false,
-            "is_method": false,
-            "is_property": false,
-            "is_staticmethod": false,
-            "line_end": 35,
-            "line_start": 33,
-            "name": "isAbort",
-            "qualified_name": "isAbort",
-            "response": {
-              "parameters_summary": null,
-              "purpose": "Returns a boolean indicating whether the provided object has a truthy 'aborted' property by safely accessing that property with optional chaining and coercing the result to a Boolean.\n",
-              "returns_summary": "A boolean: true if signal?.aborted is truthy, otherwise false."
-            },
-            "signature": "function isAbort(signal)"
+            "signature": "function makeDb(memories, grants)"
           },
           {
             "class_name": null,
@@ -90,112 +33,40 @@
             "is_method": false,
             "is_property": false,
             "is_staticmethod": false,
-            "line_end": 44,
-            "line_start": 37,
-            "name": "record",
-            "qualified_name": "record",
+            "line_end": 58,
+            "line_start": 40,
+            "name": "searchAs",
+            "qualified_name": "searchAs",
             "response": {
               "parameters_summary": null,
-              "purpose": "Calls the provided persist function with an object that includes the given runId and type, a timestamp (at) set to the current time, and any additional properties from the details object. It awaits the persist call before returning.\n",
-              "returns_summary": null
+              "purpose": "Runs a shared agent simulation for a given DB and userId: it invokes runSharedAgent with a single Arabic user message and a custom ask handler that first simulates a tool call for memory.search and on the subsequent invocation captures the system message from the agent messages. After the agent completes, it asserts completion and returns the captured system message content.\n",
+              "returns_summary": "Returns the captured system message string (observedSystem) that was recorded from messages[0].content during the second ask invocation."
             },
-            "signature": "async function record(persist, runId, type, details = {})"
-          },
-          {
-            "class_name": null,
-            "is_abstract": false,
-            "is_async": true,
-            "is_classmethod": false,
-            "is_method": false,
-            "is_property": false,
-            "is_staticmethod": false,
-            "line_end": 247,
-            "line_start": 60,
-            "name": "runAgentLoop",
-            "qualified_name": "runAgentLoop",
-            "response": {
-              "parameters_summary": "The single options object must include runId, userId and a non-empty goal; model must be an async function producing either final answers or tool_call proposals, and tools is an array of tool descriptors (each with a unique name and execute function). Optional callbacks include authorize (for permission checks) and persist (for durable event recording); signal, maxSteps and maxRetries control loop behavior.",
-              "purpose": "Implements a provider- and storage-neutral agent execution loop that repeatedly asks a provided model for actions, validates and authorizes any tool calls, records lifecycle events via a persist callback, and finishes with a final answer, an approval wait, a block, cancellation, or failure. It enforces input validation for tools, limits steps and retries, and records run lifecycle events.\n",
-              "returns_summary": "Resolves to an object describing the run result (including runId, status, number of steps and any extra metadata recorded at finish)."
-            },
-            "signature": "async function runAgentLoop(options = {})"
-          },
-          {
-            "class_name": null,
-            "is_abstract": false,
-            "is_async": true,
-            "is_classmethod": false,
-            "is_method": false,
-            "is_property": false,
-            "is_staticmethod": false,
-            "line_end": 109,
-            "line_start": 106,
-            "name": "finish",
-            "qualified_name": "finish",
-            "response": {
-              "parameters_summary": null,
-              "purpose": "Asynchronously records a \"run.finished\" event using the provided status and any additional metadata, then returns an object summarizing the finished run including its runId, status, number of steps (from history.length), and any extra fields.\n",
-              "returns_summary": null
-            },
-            "signature": "async function finish(status, extra = {})"
+            "signature": "async function searchAs(DB, userId)"
           }
         ],
         "language": "javascript",
         "overview": {
           "key_responsibilities": [
-            "Convert values to strings with an optional character limit using asText.",
-            "Enforce model safety and maximum character lengths for values via modelSafe.",
-            "Generate concise audit summaries of inputs with auditSummary.",
-            "Detect aborted states in objects using isAbort.",
-            "Persist lifecycle events with record and orchestrate a model-driven execution flow with runAgentLoop."
+            "Provide a lightweight in-memory mock database implementation that records executed statements and exposes a prepare(...) method returning a statement-like API (bind, run, first, all).",
+            "Run a shared agent simulation for a given database and userId, sending a single Arabic user message and exercising a custom ask handler.",
+            "Simulate a tool call for memory.search on the first handler invocation and capture the subsequent invocation for inspection within tests."
           ],
           "notable_patterns": [
-            "Provides both synchronous utilities and asynchronous control flow functions.",
-            "Uses character-limiting/truncation consistently to keep outputs bounded for model usage and auditing.",
-            "Implements safe property access and type-aware handling (e.g., optional chaining and JSON.stringify fallbacks).",
-            "Records events and interactions through a pluggable persist callback to remain storage- and provider-neutral."
+            "Defines an async test helper (searchAs) to drive asynchronous agent interactions.",
+            "Uses a mock object pattern for the database with statement-like return values.",
+            "Integrates with a shared agent runner (runSharedAgent) to exercise agent behavior in tests."
           ],
-          "summary": "This module provides small, focused utilities and an asynchronous agent execution loop for handling text conversion, model-safe formatting, short audit summaries, abort detection, and lifecycle recording. Utility functions convert arbitrary values to trimmed strings, enforce a maximum model-safe character length, and produce brief summaries suitable for auditing or logging. A simple boolean helper detects an 'aborted' flag on objects using safe property access.\n\nThe module also contains two async functions that integrate persistence and model-driven interaction: a record function that timestamps and persists lifecycle events, and runAgentLoop, a provider- and storage-neutral agent loop that repeatedly requests actions from a model, validates and authorizes tool calls, records events through a provided persist callback, and returns a final answer. These pieces together support controlled, auditable execution of agent interactions with models and tools.\n"
+          "summary": "This test file provides utilities used in tests that simulate an agent interacting with a lightweight in-memory mock database and running a shared agent scenario. It defines makeDb, which creates a small mock database object that records executed calls and exposes a prepare(...) method returning a statement-like object with bind(...), run(), first(), and all() methods. It also defines an async helper searchAs that runs a shared agent simulation for a given DB and userId: it calls runSharedAgent with a single Arabic user message and a custom ask handler that first simulates a memory.search tool call and then captures the subsequent invocation to examine behavior.\n"
         },
         "schema_version": "2.0.0",
-        "tokens_input": 3870,
-        "tokens_output": 1962
+        "tokens_input": 1639,
+        "tokens_output": 1018
       },
       "extraction_quality": "structural",
-      "generated_at": "2026-12-30T21:51:09Z",
+      "generated_at": "2026-12-30T23:10:13Z",
       "model": "gpt-5-mini",
-      "source_sha": "2d7b28c598125dc3d92470e402fc372da986daeb"
-    },
-    "tests/agent-core.test.mjs": {
-      "description": {
-        "classes": [],
-        "extraction_quality": "structural",
-        "file_path": "tests/agent-core.test.mjs",
-        "functions": [],
-        "language": "javascript",
-        "overview": {
-          "key_responsibilities": [
-            "Invoke runAgentLoop with various simulated environments to validate control-flow outcomes like completed, waiting_approval, blocked, max_steps_reached, and error-rejection states.",
-            "Provide mock asynchronous model functions that return either tool_call proposals or final responses to drive different agent behaviors.",
-            "Supply tool descriptors (name, risk, idempotent, execute) and authorization stubs to test tool execution, idempotency, retry logic, and permission handling.",
-            "Collect and assert persisted event types and other side effects to ensure runAgentLoop emits expected lifecycle events and enforces idempotency keys."
-          ],
-          "notable_patterns": [
-            "Uses async/await extensively for models, tool executions, authorization, and persistence callbacks.",
-            "Employs isolated per-test mocking of model, tools, and authorize behaviors to simulate agent interactions.",
-            "Asserts results using node:assert/strict and organizes tests with node:test top-level test calls."
-          ],
-          "summary": "This file is a test suite that exercises the runAgentLoop function imported from ../agent-core.js using the node:test framework and node:assert/strict assertions. It defines a series of top-level tests that call runAgentLoop with different configurations and simulated behaviors (mock model, tools, authorization, and persistence) to verify how the agent loop responds: completing with a direct model final response, executing an authorized tool and feeding its output back to the model, waiting for approval when authorization is pending, blocking on unknown tools or denied permissions, retrying retryable failures from idempotent tools, stopping when a configured maxSteps limit is reached, and rejecting incomplete inputs before starting.\n\nEach test constructs the minimal inputs required for the scenario: runId, userId, goal, and optional parameters such as model (an async function returning structured proposals), tools (tool descriptions with execute implementations), authorize (async function returning authorization decisions), persist (collector of event types), maxSteps, and assertions about the returned result object or side effects. Several tests also assert internal interactions, such as idempotencyKey values passed to tool.execute, the number of attempts performed for retryable errors, persisted event types, and that no tool executes when approval is required.\n"
-        },
-        "schema_version": "2.0.0",
-        "tokens_input": 1766,
-        "tokens_output": 533
-      },
-      "extraction_quality": "structural",
-      "generated_at": "2026-12-30T21:50:56Z",
-      "model": "gpt-5-mini",
-      "source_read": 4554,
-      "source_sha": "60955a0e1afa8bd357f85eb3a4841b3369ec7c63"
+      "source_sha": "fff3d65e5abe27d17d09c4fabcc08add87e67a9f"
     }
   },
   "schema_version": "1.0.0"

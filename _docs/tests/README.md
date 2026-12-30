@@ -4,11 +4,12 @@
 {
   "doc_type": "directory_index",
   "directory_path": "_docs/tests",
-  "directory_hash": "04189b7dd87b1c25120513dd7e5be477876611e95edac46dcec5b14f2209e716",
+  "directory_hash": "bc42e6a7da96be2f09669373e8a40ede6909b941f33e08d576d276297566e6a8",
   "layout": 2,
-  "file_count": 1,
+  "file_count": 2,
   "file_hashes": {
-    "agent-core.test.mjs": "a0c3d6306df0226e"
+    "agent-core.test.mjs": "a0c3d6306df0226e",
+    "agent-memory-isolation.test.mjs": "25c7192a5e30a824"
   }
 }
 ```
@@ -21,12 +22,12 @@
 
 # 📁 tests
 
-> **Documented so far:** 1 of 2 source files in this folder and the folders inside it. The text below describes only those.
+> **Documented so far:** 2 of 7 source files in this folder and the folders inside it. The text below describes only those.
 
-> **Purpose:** Contains test suites that verify behavior of application components using Node's test framework and assertions.
+> **Purpose:** Holds test suites and test utilities that exercise agent runtime behavior and simulate agent interactions with an in-memory mock database.
 > 
 
-![Organization: Flat](https://img.shields.io/badge/Organization-Flat-blue)
+![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
 
 ## 📑 Table of Contents
 
@@ -40,20 +41,21 @@
 
 ## Overview
 
-This directory contains test code that validates runtime behavior. The listed file, agent-core.test.mjs, is a node:test-based suite that exercises a runAgentLoop function imported from ../agent-core.js and uses node:assert/strict for assertions.
+This directory contains test code that validates agent runtime behavior and provides utilities for simulating agent interactions. The agent-core.test.mjs suite exercises the runAgentLoop function using the node:test framework and node:assert/strict assertions to verify expected runtime behavior.
 
-The files shown focus on executable tests written for Node's built-in test runner and are organized as individual test modules that exercise specific functionality described in their file-level purposes.
+The agent-memory-isolation.test.mjs file provides utilities used in tests to simulate an agent interacting with a lightweight in-memory mock database and to run a shared agent scenario; these utilities help construct and isolate test scenarios for agent interactions.
 
 
 ### File Organization
 
-Test files are organized at the top level of this directory as individual test modules (one test suite per file). Each file targets a specific unit or behavior: for example, agent-core.test.mjs targets the runAgentLoop functionality. This layout makes it straightforward to run a single file with the node:test runner.
+Test files are organized by purpose: one test suite that targets the agent loop behavior and one file that provides in-memory simulation utilities for test scenarios. This separation groups executable test cases from test support utilities.
 
 ## 📂 All Files
 
 | File | Type |
 | --- | --- |
 | [agent-core.test.mjs](./agent-core.test.mjs.md) | 📄 MJS |
+| [agent-memory-isolation.test.mjs](./agent-memory-isolation.test.mjs.md) | 📄 MJS |
 
 ## Dependencies
 
@@ -61,19 +63,19 @@ Test files are organized at the top level of this directory as individual test m
 
 | Dependency | Usage |
 | --- | --- |
-| `node:test` | Used as the test framework to define and run test cases in agent-core.test.mjs. |
-| `node:assert/strict` | Used for making strict assertions inside the test suite. |
+| `node:test` | Used by agent-core.test.mjs to define and run test cases. |
+| `node:assert/strict` | Used by agent-core.test.mjs for assertions within test cases. |
 
 ### Internal Dependencies
 
 | Dependency | Usage |
 | --- | --- |
-| `../agent-core.js` | The test file imports runAgentLoop from this module to exercise its behavior. |
+| `lightweight in-memory mock database (test utility)` | Simulated by utilities in agent-memory-isolation.test.mjs to create isolated agent interaction scenarios. |
 
 ## Architecture Notes
 
-- Tests are written as standalone Node ES module test suites, each targeting a specific exported behavior or function.
-- Using node:test and node:assert/strict enables running tests without additional test framework dependencies.
+- Tests are split between an executable test suite (agent-core.test.mjs) and a utilities file (agent-memory-isolation.test.mjs) to separate assertions from test scenario construction.
+- agent-core.test.mjs explicitly exercises a function (runAgentLoop) imported from an adjacent module (../agent-core.js), demonstrating tests target specific runtime functions.
 
 ---
 
