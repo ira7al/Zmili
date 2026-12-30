@@ -28,7 +28,7 @@ function makeDb(memories, grants) {
           calls.push({ method: "all", sql, params });
           if (sql.includes("SELECT text,at FROM memories WHERE uid=?")) {
             const query = String(params[1] || "").replace(/^%|%$/g, "");
-            return { results: memories.filter((m) => m.uid === params[0] && m.text.includes(query)).map((m) => ({ text: m.text, at: m.at })) };
+            return { results: memories.filter((m) => m.uid === params[0] && m.text.toLowerCase().includes(query.toLowerCase())).map((m) => ({ text: m.text, at: m.at })) };
           }
           return { results: [] };
         },
