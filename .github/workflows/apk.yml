@@ -1,5 +1,5 @@
-# يبني zameely.apk (WebView للموقع) ويحطه في public/ عشان يتحمل من الموقع
-name: Build APK
+# يبني zmili.apk (WebView للموقع) ويحطه في public/ عشان يتحمل من الموقع
+name: Build ZMILI APK
 on:
   workflow_dispatch:
   push:
@@ -22,7 +22,7 @@ jobs:
           cat > app/AndroidManifest.xml <<'XML'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="online.irahal.zmili">
             <uses-permission android:name="android.permission.INTERNET"/>
-            <application android:label="زميلي" android:icon="@drawable/icon" android:allowBackup="false" android:supportsRtl="true"
+            <application android:label="ZMILI" android:icon="@drawable/icon" android:allowBackup="false" android:supportsRtl="true"
                 android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
               <activity android:name=".Main" android:exported="true" android:windowSoftInputMode="adjustResize"
                   android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode">
@@ -64,7 +64,7 @@ jobs:
                   s.setJavaScriptEnabled(true);
                   s.setDomStorageEnabled(true);
                   s.setAllowFileAccess(false);
-                  s.setUserAgentString(s.getUserAgentString() + " ZameelyApp");
+                  s.setUserAgentString(s.getUserAgentString() + " ZMILIApp");
                   web.setWebViewClient(new WebViewClient() {
                       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                           Uri u = r.getUrl();
@@ -120,16 +120,16 @@ jobs:
           (cd out && zip -j base.apk classes.dex)
           $BT/zipalign -f 4 out/base.apk out/aligned.apk
           [ -f ~/zk/key.jks ] || keytool -genkeypair -keystore ~/zk/key.jks -storepass zameely -keypass zameely -alias z \
-            -keyalg RSA -keysize 2048 -validity 10000 -dname CN=Zameely
-          $BT/apksigner sign --ks ~/zk/key.jks --ks-pass pass:zameely --v4-signing-enabled false --out public/zameely.apk out/aligned.apk
-          $BT/apksigner verify public/zameely.apk
+            -keyalg RSA -keysize 2048 -validity 10000 -dname CN=ZMILI
+          $BT/apksigner sign --ks ~/zk/key.jks --ks-pass pass:zameely --v4-signing-enabled false --out public/zmili.apk out/aligned.apk
+          $BT/apksigner verify public/zmili.apk
       - name: Publish on the site
         run: |
           grep -q '"assets"' wrangler.jsonc || sed -i 's/^\( *\)"name": "smart-agent",/&\n\1"assets": { "directory": "public" },/' wrangler.jsonc
           grep -q '"assets"' wrangler.jsonc
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add public/zameely.apk wrangler.jsonc
+          git add public/zmili.apk wrangler.jsonc
           git commit -m "APK build ${{ github.run_number }}"
           git pull --rebase
           git push
