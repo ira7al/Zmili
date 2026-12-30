@@ -43,7 +43,8 @@ jobs:
             '/approvals/api',
             '/telegram/webhook',
             '/manifest.webmanifest',
-            '/integrations/api'
+            '/integrations/api',
+            '/agent/tools'
           ];
           const missing = required.filter(route => !source.includes(route));
           if (missing.length) {
