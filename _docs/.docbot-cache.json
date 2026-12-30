@@ -1,0 +1,589 @@
+{
+  "entries": {
+    "worker.js": {
+      "description": {
+        "classes": [],
+        "extraction_quality": "structural",
+        "file_path": "worker.js",
+        "functions": [
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 4,
+            "line_start": 4,
+            "name": "json",
+            "qualified_name": "json",
+            "response": {
+              "parameters_summary": "d is the data payload to be serialized into JSON; s is an optional numeric status value (defaults to 200), commonly used as an HTTP status code.",
+              "purpose": "Create and return a JSON-formatted response using the provided payload and an optional status value. The function accepts data to be serialized as JSON and an optional numeric status defaulting to 200.\n",
+              "returns_summary": null
+            },
+            "signature": "def json(d, s=200):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 5,
+            "line_start": 5,
+            "name": "day",
+            "qualified_name": "day",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "The extracted data does not include a docstring or implementation details for the function day, so its specific behavior cannot be determined from the available information. It is a parameterless function defined in worker.js named day.\n",
+              "returns_summary": null
+            },
+            "signature": "def day():"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 6,
+            "line_start": 6,
+            "name": "cookie",
+            "qualified_name": "cookie",
+            "response": {
+              "parameters_summary": "req is the incoming request object that carries cookies; n is the name (or key) of the cookie to retrieve from that request.",
+              "purpose": "Reads a cookie from an incoming request object and returns its value. The function looks up a cookie identified by the second argument within the provided request.\n",
+              "returns_summary": "Returns the value of the requested cookie (or null/undefined if the cookie is not present)."
+            },
+            "signature": "def cookie(req, n):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 7,
+            "line_start": 7,
+            "name": "setC",
+            "qualified_name": "setC",
+            "response": {
+              "parameters_summary": "n is the key or name for the entry, v is the value to store, and age is an optional lifetime/expiry indicator for that entry (e.g., duration or timestamp).",
+              "purpose": "Sets an entry identified by n to the value v, optionally with an age parameter that controls how long the value should remain valid.\n",
+              "returns_summary": "No explicit return value is indicated (likely returns undefined)."
+            },
+            "signature": "def setC(n, v, age):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 9,
+            "line_start": 9,
+            "name": "go",
+            "qualified_name": "go",
+            "response": {
+              "parameters_summary": "to is the primary target or destination for the operation. cookies is an optional array (defaults to an empty array) supplying cookie values or objects to be used with the operation.",
+              "purpose": "go is a function that performs an operation directed at the provided target identified by the parameter 'to'. It accepts an optional list of cookies to include with that operation.\n",
+              "returns_summary": null
+            },
+            "signature": "def go(to, cookies=[]):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 12,
+            "line_start": 12,
+            "name": "session",
+            "qualified_name": "session",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "An asynchronous handler named session that processes an incoming request (req) within a provided environment (env). It likely performs session-related work such as validating, creating, or updating session state in the context of a worker.js runtime.\n",
+              "returns_summary": null
+            },
+            "signature": "async def session(req, env):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 13,
+            "line_start": 13,
+            "name": "used",
+            "qualified_name": "used",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Asynchronously performs an operation named 'used' that involves the provided environment object and an identifier. It runs asynchronously and is intended to be invoked when some usage-related action involving env and id is required.\n",
+              "returns_summary": null
+            },
+            "signature": "async def used(env, id):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 14,
+            "line_start": 14,
+            "name": "take",
+            "qualified_name": "take",
+            "response": {
+              "parameters_summary": "env represents the execution or resource environment in which the take occurs; id selects the target resource or stream; n is the number of units/items to request; limit is an optional cap that constrains how many may actually be taken.",
+              "purpose": "Asynchronously performs a 'take' operation in the given environment for the entity identified by id, requesting n units/items and respecting an optional limit. It coordinates or retrieves up to n items/units based on the provided limit within the provided env context.\n",
+              "returns_summary": "Returns a Promise that resolves with the result of the take operation (for example the items taken or an operation status)."
+            },
+            "signature": "async def take(env, id, n, limit):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 15,
+            "line_start": 15,
+            "name": "add",
+            "qualified_name": "add",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Adds the numeric value n to an entry identified by id within the provided env context, updating the environment or store accordingly. The function performs an in-place update to the env state for the given identifier.\n",
+              "returns_summary": null
+            },
+            "signature": "def add(env, id, n):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 30,
+            "line_start": 16,
+            "name": "oauth",
+            "qualified_name": "oauth",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Handles an OAuth-related operation inside worker.js, performing asynchronous processing using the incoming request, environment, and URL information while associating the operation with a given name and a back parameter. It coordinates OAuth flow steps or token exchange logic based on the provided inputs.\n",
+              "returns_summary": null
+            },
+            "signature": "async def oauth(req, env, url, name, back):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 72,
+            "line_start": 70,
+            "name": "saveToken",
+            "qualified_name": "saveToken",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Asynchronously persists a token under a given hash using the provided environment. It associates the token with the hash in whatever storage or bindings the env provides so the token can be retrieved later.\n",
+              "returns_summary": "Returns a Promise that resolves when the save operation has completed (no specific value returned)."
+            },
+            "signature": "async def saveToken(env, hash, token):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 74,
+            "line_start": 73,
+            "name": "loadToken",
+            "qualified_name": "loadToken",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Asynchronously load a token identified by the provided hash using the given environment/context. It performs an async retrieval operation that obtains the token data associated with that hash.\n",
+              "returns_summary": "Returns a Promise that resolves to the token data corresponding to the supplied hash (or rejects if the token cannot be retrieved)."
+            },
+            "signature": "async def loadToken(env, hash):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 76,
+            "line_start": 75,
+            "name": "gh",
+            "qualified_name": "gh",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Asynchronously performs an HTTP operation identified by the given path using the provided authorization token. The HTTP method defaults to GET and an optional request body can be supplied for methods like POST or PUT.\n",
+              "returns_summary": null
+            },
+            "signature": "async def gh(token, path, method=\"GET\", body):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 136,
+            "line_start": 104,
+            "name": "repoRoute",
+            "qualified_name": "repoRoute",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Asynchronously handles requests routed to a repository endpoint: it inspects the incoming Request, examines the provided URL and environment bindings, enforces or checks the approved flag, and produces an appropriate response for that repo route. It implements the logic for serving or proxying repository-related operations within worker.js.\n",
+              "returns_summary": "Returns a Promise resolving to an HTTP Response representing the outcome of handling the repository route."
+            },
+            "signature": "async def repoRoute(req, env, url, approved):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 142,
+            "line_start": 139,
+            "name": "memInit",
+            "qualified_name": "memInit",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Asynchronously perform initialization of memory-related resources or state using the provided environment. The function prepares whatever memory setup is required by the worker context (e.g., allocating, mapping, or configuring memory) before further operations proceed.\n",
+              "returns_summary": null
+            },
+            "signature": "async def memInit(env):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 145,
+            "line_start": 145,
+            "name": "logEvent",
+            "qualified_name": "logEvent",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Asynchronously record or transmit an event associated with a specific user in a given environment. It takes an environment context, a user identifier, an event kind, and additional event information and processes that event (e.g., persisting or dispatching it).\n",
+              "returns_summary": null
+            },
+            "signature": "async def logEvent(env, uid, kind, info):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 147,
+            "line_start": 146,
+            "name": "recall",
+            "qualified_name": "recall",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "An asynchronous function named recall that performs a recall operation using the provided environment and a unique identifier. It coordinates work related to the given env and uid, likely fetching or restoring data associated with that uid.\n",
+              "returns_summary": null
+            },
+            "signature": "async def recall(env, uid):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 172,
+            "line_start": 159,
+            "name": "memoryRoute",
+            "qualified_name": "memoryRoute",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Handles incoming requests for the memory-related route in a web worker environment, performing whatever routing, data access, or response construction is required for requests to that endpoint. It is an asynchronous handler that inspects the request and URL and uses the environment bindings to fulfill the request.\n",
+              "returns_summary": null
+            },
+            "signature": "async def memoryRoute(req, env, url):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 175,
+            "line_start": 175,
+            "name": "apInit",
+            "qualified_name": "apInit",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Asynchronously performs initialization for the module or worker using the provided environment. It prepares any runtime state, resources, or registrations needed before the worker begins normal operation.\n",
+              "returns_summary": null
+            },
+            "signature": "async def apInit(env):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 179,
+            "line_start": 176,
+            "name": "queuePR",
+            "qualified_name": "queuePR",
+            "response": {
+              "parameters_summary": "env is the execution environment or context used for enqueueing (e.g., clients, configuration, or connections), uid identifies the user or entity associated with the PR, and payload contains the data for the job (such as PR metadata or instructions) to be queued.",
+              "purpose": "Asynchronously queues a pull-request-related job or task for processing using the provided environment, user identifier, and payload. It schedules or enqueues the work so that downstream workers can pick it up and handle the PR-related processing.\n",
+              "returns_summary": "Returns a Promise that resolves when the enqueue operation completes (or rejects on failure)."
+            },
+            "signature": "async def queuePR(env, uid, payload):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 180,
+            "line_start": 180,
+            "name": "htmlPage",
+            "qualified_name": "htmlPage",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Builds a complete HTML document using the provided title, body, and script content. It assembles those pieces into a single HTML string that can be served or written out by worker.js.\n",
+              "returns_summary": "Returns the composed HTML document as a string."
+            },
+            "signature": "def htmlPage(title, body, script):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 199,
+            "line_start": 184,
+            "name": "approvalRoute",
+            "qualified_name": "approvalRoute",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Handles an approval-related HTTP route within worker.js. It processes an incoming request (req) in the given environment (env) and using the provided URL to perform whatever approval logic and produce an HTTP response.\n",
+              "returns_summary": null
+            },
+            "signature": "async def approvalRoute(req, env, url):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 208,
+            "line_start": 202,
+            "name": "adminRoute",
+            "qualified_name": "adminRoute",
+            "response": {
+              "parameters_summary": "req is the incoming Request object, env provides environment bindings (durable objects, KV, secrets, etc.), and url is the parsed URL for the request used to determine subroutes or query parameters.",
+              "purpose": "Handles incoming HTTP requests for the administrative route within the worker. It inspects the request, environment bindings, and URL to perform admin-specific logic such as authentication, routing, or management actions and produces an appropriate response.\n",
+              "returns_summary": "Returns a Promise that resolves to an HTTP Response representing the result of the admin operation."
+            },
+            "signature": "async def adminRoute(req, env, url):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 216,
+            "line_start": 211,
+            "name": "ask",
+            "qualified_name": "ask",
+            "response": {
+              "parameters_summary": "env represents the execution environment or context used by the operation, messages is the list/array of message objects to be processed or sent, and max is a numeric limit (for example a maximum number of tokens, attempts, or items) that constrains the operation.",
+              "purpose": "Asynchronously performs an 'ask' operation using the provided environment, a sequence of messages, and a numeric limit. It coordinates these inputs to produce an asynchronous result based on the given parameters.\n",
+              "returns_summary": "Returns a Promise that resolves with the result of the asynchronous ask operation."
+            },
+            "signature": "async def ask(env, messages, max):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 220,
+            "line_start": 220,
+            "name": "toolErr",
+            "qualified_name": "toolErr",
+            "response": {
+              "parameters_summary": "m is the error message or payload to be used; s is an optional numeric status code with a default value of 400.",
+              "purpose": "Constructs or emits an error result using the provided message and an optional status code. It centralizes error handling for the module, defaulting to a 400 status when no status is supplied.\n",
+              "returns_summary": null
+            },
+            "signature": "def toolErr(m, s=400):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 239,
+            "line_start": 222,
+            "name": "mcp",
+            "qualified_name": "mcp",
+            "response": {
+              "parameters_summary": "server is the target server or connection to interact with; pick is a selector or function used to choose or extract the item(s) to operate on; makeArgs is a helper that builds or returns the arguments needed for the operation.",
+              "purpose": "Asynchronously performs an operation that coordinates with a server, using a selector and an argument-construction helper to prepare and execute the work. It likely orchestrates a request or task on the provided server by choosing items via pick and creating call arguments via makeArgs.\n",
+              "returns_summary": null
+            },
+            "signature": "async def mcp(server, pick, makeArgs):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 241,
+            "line_start": 240,
+            "name": "webUrl",
+            "qualified_name": "webUrl",
+            "response": {
+              "parameters_summary": "s is the single input parameter and is expected to be the value to process into a web URL (typically a string containing or describing a URL).",
+              "purpose": "Processes an input value related to web URLs; given its name, webUrl likely takes the provided input and produces or normalizes a web URL representation from it.\n",
+              "returns_summary": "Returns a value representing the resulting web URL, most likely a string containing the processed or normalized URL."
+            },
+            "signature": "def webUrl(s):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": true,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 257,
+            "line_start": 243,
+            "name": "useTool",
+            "qualified_name": "useTool",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Asynchronously invokes or uses a tool within a given execution environment on behalf of a specified user, passing along the provided content. It coordinates the interaction between environment, user context, and the content payload to perform the tool operation.\n",
+              "returns_summary": "Returns a Promise that resolves with the result of the tool operation (e.g., output or response produced by using the tool) or rejects if the operation fails."
+            },
+            "signature": "async def useTool(env, user, content):"
+          },
+          {
+            "class_name": null,
+            "is_abstract": false,
+            "is_async": false,
+            "is_classmethod": false,
+            "is_method": false,
+            "is_property": false,
+            "is_staticmethod": false,
+            "line_end": 269,
+            "line_start": 265,
+            "name": "pwaRoute",
+            "qualified_name": "pwaRoute",
+            "response": {
+              "parameters_summary": null,
+              "purpose": "Sets up or registers a Progressive Web App (PWA) route for the given path. The function is responsible for handling or configuring routing behavior associated with the provided path within worker.js.\n",
+              "returns_summary": "Returns a value related to the route setup (for example a route handler or configuration), exact return type/details are not specified by the signature."
+            },
+            "signature": "def pwaRoute(path):"
+          }
+        ],
+        "language": "javascript",
+        "overview": {
+          "key_responsibilities": [
+            "Provide utility helpers for HTTP responses, cookies, and simple page rendering (json, cookie, htmlPage, webUrl).",
+            "Manage user sessions, token storage, and OAuth flows including persisting and loading tokens (session, oauth, saveToken, loadToken).",
+            "Expose asynchronous route handlers and initialization routines for memory, application, and PWA features (memInit, apInit, memoryRoute, pwaRoute).",
+            "Integrate with GitHub and queue pull-request related work and repository routing (gh, repoRoute, queuePR).",
+            "Support administrative, approval, and tool interactions along with event logging and recall capabilities (adminRoute, approvalRoute, logEvent, recall, useTool, toolErr)."
+          ],
+          "notable_patterns": [
+            "Extensive use of asynchronous functions for IO-bound operations and route handlers (many functions marked async).",
+            "Separation between small synchronous utilities (json, day, cookie) and larger async workflows (oauth, gh, memInit).",
+            "Explicit token and session lifecycle management split across load/save functions and session helpers.",
+            "Naming convention grouping related behaviors: routes (Route suffix), initialization (Init suffix), and external integrations (oauth, gh)."
+          ],
+          "summary": "This module exposes a collection of top-level functions that implement a set of web-worker style utilities, HTTP route handlers, authentication/token management, and integration helpers for external services. It includes small helpers for formatting and control (json, day, cookie, setC, go, htmlPage, webUrl), session and cookie management (session, take, used), OAuth and token persistence (oauth, saveToken, loadToken), and GitHub-specific operations (gh, repoRoute, queuePR). The file also provides memory and application initialization and routes (memInit, memoryRoute, apInit, pwaRoute), administrative and approval endpoints (adminRoute, approvalRoute), and tooling/error helpers (useTool, toolErr, mcp, ask).\n"
+        },
+        "schema_version": "2.0.0",
+        "tokens_input": 5995,
+        "tokens_output": 7170
+      },
+      "extraction_quality": "structural",
+      "generated_at": "2026-12-30T01:39:20Z",
+      "model": "gpt-5-mini",
+      "source_sha": "e569d14a5fd59cc52f0c077198205c92bcd921d2"
+    }
+  },
+  "schema_version": "1.0.0"
+}
