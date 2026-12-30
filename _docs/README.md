@@ -8,27 +8,27 @@ Welcome to the complete documentation for this repository. This documentation is
 
 ---
 
-> A root-level index and developer guide for worker utilities that implement HTTP and background tasks and integrate with GitHub, Telegram, and an internal memory/approval service.
+> A JavaScript-based repository centered on a worker implementation (worker.js) with supporting configs and static assets.
 
 
 
 ## 📖 Overview
 
-Zmili is an index and developer guide for the repository's root-level worker utilities. At the root it exposes a key implementation file, worker.js, which implements HTTP handling and background worker logic and integrates with GitHub, Telegram, and an internal memory/approval service. The README.md, wrangler.jsonc, and zmili-checkpoint-v6.zip are listed at the root as supporting artifacts.
+Zmili centers on a single runtime entry: worker.js, a collection of worker-side utilities and route handlers that integrate with external APIs, authentication, memory storage, and messaging. The repository README at the root indexes this worker and points developers to the main implementation.
 
-Two subdirectories (.github and public) are present and included in the index so developers know they exist; their contents are not detailed here. Together, the root worker implementation and these repository artifacts form the operational surface of the service, with worker.js as the runtime entry point and the other files providing metadata, deployment configuration, or static assets.
+Top-level files and archives (README.md, wrangler.jsonc, zameely-checkpoint-v10.zip) and the .github and public subdirectories provide repository configuration, checkpoints/archives, CI/workflow support, and static/public assets that the worker can reference or serve. The project is built with JavaScript.
 
 
 ### 🧩 Key Components
 
 | Component | Purpose | Technologies |
 | --- | --- | --- |
-| **worker.js** | Runtime entry point implementing HTTP handlers and background worker utilities; integrates with GitHub, Telegram, and the internal memory/approval service. | `JavaScript` |
-| **README.md** | Repository index and developer guide pointing to the root worker implementation and supporting artifacts. | N/A |
-| **wrangler.jsonc** | Repository-level deployment/configuration artifact listed at the root. | N/A |
-| **zmili-checkpoint-v6.zip** | A root-level repository artifact included in the index; contents are not documented here. | N/A |
-| **.github** | Repository subdirectory present in the project; contents are acknowledged but not detailed in this index. | N/A |
-| **public** | Subdirectory for static or public assets; included in the index but not described in detail. | N/A |
+| **worker.js** | Primary runtime module implementing worker-side utilities and route handlers that integrate with external APIs, authentication, memory storage, and messaging. | `JavaScript` |
+| **README.md** | Repository index that highlights worker.js and explains how the main worker relates to other top-level assets. | `JavaScript` |
+| **wrangler.jsonc** | Top-level configuration file present in the repository (used alongside the worker entry point). | `JavaScript` |
+| **zameely-checkpoint-v10.zip** | Repository-level archive/checkpoint stored at the root for reference or deployment alongside the worker. | `JavaScript` |
+| **.github** | Ancillary directory for repository workflows and CI-related assets. | `JavaScript` |
+| **public** | Ancillary directory for static/public assets the worker can reference or serve. | `JavaScript` |
 
 
 
@@ -40,7 +40,7 @@ graph TD
     C0[worker.js]
     C1[README.md]
     C2[wrangler.jsonc]
-    C3[zmili-checkpoint-v6.zip]
+    C3[zameely-checkpoint-v10.zip]
     C4[.github]
     C5[public]
     C0 --> C1
@@ -50,15 +50,7 @@ graph TD
 
 ### 🏗️ Architecture
 
-Flat repository with a single runtime file (worker.js) at the root, accompanied by README and configuration artifacts, plus .github and public subdirectories for metadata and static assets.
-
-### 💡 Use Cases
-
-- ✦ Locating the runtime entry point (worker.js) for HTTP and background worker utilities
-- ✦ Understanding integration points with GitHub, Telegram, and the internal memory/approval service
-- ✦ Referencing repository artifacts and deployment configuration (README.md, wrangler.jsonc) and static/public assets
-
-
+A single-worker runtime (worker.js) forms the runtime surface; repository-level configs, an archive, and .github/public folders provide supporting configuration and static assets.
 
 ### 🔧 Technologies
 
