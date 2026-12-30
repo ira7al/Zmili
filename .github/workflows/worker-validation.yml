@@ -60,6 +60,28 @@ jobs:
       - name: Test PWA offline fallback and cache isolation
         run: node --test tests/pwa-offline.test.mjs
 
+      - name: Check mobile SEO and accessible controls
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const source = readFileSync('worker.js', 'utf8');
+          const required = [
+            'meta name=\\"description',
+            'property=\\"og:description',
+            'aria-label=\\"إرفاق',
+          ];
+          const missing = required.filter((marker) => !source.includes(marker));
+          if (missing.length) {
+            console.error('Missing accessibility/SEO markers:', missing.join(', '));
+            process.exit(1);
+          }
+          if (source.includes('else fetch(\\"/zameely.apk')) {
+            console.error('A missing APK must not be probed on every page load.');
+            process.exit(1);
+          }
+          console.log('Mobile SEO metadata and attachment label are present; missing APK probe is absent.');
+          NODE
+
       - name: Smoke-test public production pages
         run: |
           set -euo pipefail
