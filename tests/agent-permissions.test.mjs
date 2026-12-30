@@ -6,9 +6,19 @@ function makeDb({ tools = [], grants = [], revokeChanges = 1 } = {}) {
  const calls=[];
  return {
   calls,
+  async batch(statements) {
+   const out=[];
+   for(const statement of statements){
+    calls.push({method:"batch",sql:statement.sql,params:statement.params});
+    out.push({meta:{changes:statement.sql.includes("UPDATE tool_grants")?revokeChanges:statement.sql.includes("INSERT INTO audit_events")&&revokeChanges?1:0}});
+   }
+   return out;
+  },
   prepare(sql) {
    let params=[];
    return {
+    get sql(){return sql;},
+    get params(){return params;},
     bind(...values){params=values;return this;},
     async run(){calls.push({method:"run",sql,params});return{meta:{changes:sql.includes("UPDATE tool_grants")?revokeChanges:0}};},
     async first(){
@@ -47,10 +57,10 @@ test("revocation is scoped to the authenticated user and exact grant",async()=>{
  const DB=makeDb({tools,grants});
  const result=await revokeAgentToolGrant({DB},"alice","memory.search","read:own_memory");
  assert.deepEqual(result,{ok:true,status:"revoked"});
- const q=DB.calls.find(x=>x.sql.includes("UPDATE tool_grants"));
+ const q=DB.calls.find(x=>x.method==="batch"&&x.sql.includes("UPDATE tool_grants"));
  assert.match(q.sql,/user_id=\?/);
  assert.deepEqual(q.params.slice(1),["alice","memory.search","read:own_memory"]);
- assert.ok(DB.calls.some(x=>x.params.includes("tool.grant_revoked")));
+ assert.ok(DB.calls.some(x=>x.method==="batch"&&x.params.includes("tool.grant_revoked")));
 });
 
 test("revoking a grant owned by another user changes nothing",async()=>{
