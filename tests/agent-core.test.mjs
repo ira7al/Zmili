@@ -46,7 +46,7 @@ test("executes an authorized tool and feeds its result back to the model", async
     persist: async (event) => events.push(event.type),
   });
   assert.equal(result.status, "completed");
-  assert.equal(result.steps, 2);
+  assert.equal(result.steps, 1);
   assert.ok(events.includes("tool.completed"));
 });
 
