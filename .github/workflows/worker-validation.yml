@@ -44,6 +44,7 @@ jobs:
             '/telegram/webhook',
             '/manifest.webmanifest',
             '/integrations/api',
+            '/upgrade',
             '/agent/tools'
           ];
           const missing = required.filter(route => !source.includes(route));
@@ -53,6 +54,9 @@ jobs:
           }
           console.log('Required route markers found.');
           NODE
+
+      - name: Test development launchpad module
+        run: node --test tests/upgrade-page.test.mjs
 
       - name: Smoke-test public production pages
         run: |
