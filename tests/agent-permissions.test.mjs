@@ -50,7 +50,7 @@ test("revocation is scoped to the authenticated user and exact grant",async()=>{
  const q=DB.calls.find(x=>x.sql.includes("UPDATE tool_grants"));
  assert.match(q.sql,/user_id=\?/);
  assert.deepEqual(q.params.slice(1),["alice","memory.search","read:own_memory"]);
- assert.ok(DB.calls.some(x=>x.sql.includes("tool.grant_revoked")));
+ assert.ok(DB.calls.some(x=>x.params.includes("tool.grant_revoked")));
 });
 
 test("revoking a grant owned by another user changes nothing",async()=>{
