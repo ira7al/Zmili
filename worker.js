@@ -8,7 +8,7 @@ const setC=(n,v,age)=>n+"="+v+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 const go=(to,cookies=[])=>{const h=new Headers({location:to});cookies.forEach(c=>h.append("set-cookie",c));return new Response(null,{status:302,headers:h})};
 const P={
- github:{id:"GITHUB_CLIENT_ID",secret:"GITHUB_CLIENT_SECRET",auth:"https://github.com/login/oauth/authorize",token:"https://github.com/login/oauth/access_token",user:"https://api.github.com/user",scope:"read:user"}};
+ github:{id:"GITHUB_CLIENT_ID",secret:"GITHUB_CLIENT_SECRET",auth:"https://github.com/login/oauth/authorize",token:"https://github.com/login/oauth/access_token",user:"https://api.github.com/user",scope:"read:user repo"}};
 async function session(req,env){const s=cookie(req,"zs");if(!s)return null;return env.DB.prepare("SELECT uid,name FROM sessions WHERE hash=? AND expires>? AND uid LIKE 'github:%'").bind(await sha(s),Date.now()).first()}
 async function used(env,id){const r=await env.DB.prepare("SELECT used FROM usage WHERE uid=? AND day=?").bind(id,day()).first();return r?r.used:0}
 async function take(env,id,n,limit){await env.DB.prepare("INSERT OR IGNORE INTO usage(uid,day,used) VALUES(?,?,0)").bind(id,day()).run();const r=await env.DB.prepare("UPDATE usage SET used=used+? WHERE uid=? AND day=? AND used+?<=?").bind(n,id,day(),n,limit).run();return r.meta.changes>0}
