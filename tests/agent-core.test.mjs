@@ -146,3 +146,9 @@ test("returns cancelled when the model aborts during a step",async()=>{
  const result=await runAgentLoop({runId:"cancel-1",userId:"u1",goal:"cancel",signal:controller.signal,model:async()=>{controller.abort();throw new Error("aborted")}});
  assert.equal(result.status,"cancelled");
 });
+
+test("cancels when the request signal aborts during a successful model call", async () => {
+ const controller=new AbortController();
+ const result=await runAgentLoop({runId:"cancel-success-1",userId:"user-1",goal:"cancel",signal:controller.signal,model:async()=>{controller.abort();return{type:"final",content:"must not complete"}}});
+ assert.equal(result.status,"cancelled");
+});
