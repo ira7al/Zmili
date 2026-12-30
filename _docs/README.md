@@ -1,88 +1,115 @@
-<details><summary>Directory Metadata (for smart change detection)</summary>
+# 📚 Zmili Documentation
 
-```json
-{
-  "doc_type": "directory_index",
-  "directory_path": "_docs",
-  "directory_hash": "b76b1d391993d719f064d904060e62c857786c05f24abf29811c938a4fa876b0",
-  "file_count": 1,
-  "file_hashes": {
-    "worker.js": "861abed07e880893"
-  }
-}
+Welcome to the complete documentation for this repository. This documentation is automatically generated and maintained by Woden Docbot.
+
+![Files Documented: 1](https://img.shields.io/badge/Files_Documented-1-blue) ![Coverage: 100%](https://img.shields.io/badge/Coverage-100%-green) ![Last Updated: 2026-12-30](https://img.shields.io/badge/Last_Updated-2026--12--30-gray)
+
+
+
+---
+
+> Repository index and developer-facing guide for a JavaScript worker module that implements HTTP route handlers and runtime coordination.
+
+
+
+## 📖 Overview
+
+Zmili is an index and developer-facing guide for a repository whose runtime surface is a primary JavaScript worker module. At the root the project exposes worker.js, which implements a collection of worker-level routines and HTTP route handlers responsible for coordinating authentication, external API integrations, memory and session management, and various tooling tasks.
+
+The repository also lists top-level artifacts (README.md, wrangler.jsonc, zameely-checkpoint-v10.zip) and includes .github and public subdirectories as navigational pointers for CI/issue templates and static/public assets respectively. The codebase is built with JavaScript.
+
+
+### 🧩 Key Components
+
+| Component | Purpose | Technologies |
+| --- | --- | --- |
+| **worker.js** | Primary runtime module implementing worker-level routines and HTTP route handlers for authentication, external API integrations, memory/session management, and tooling tasks. | `JavaScript` |
+| **.github** | Repository-level location for CI and issue/PR templates (included as a navigational pointer). | `JavaScript` |
+| **public** | Directory for static or public assets referenced by the project (listed for navigation). | `JavaScript` |
+| **README.md** | Top-level documentation file present at the repository root (listed for discovery). | `JavaScript` |
+| **wrangler.jsonc** | Top-level configuration/deployment artifact present at the repository root (listed for discovery). | `JavaScript` |
+| **zameely-checkpoint-v10.zip** | Root-level archive present in the repository (listed for discovery; specific purpose not documented here). | `JavaScript` |
+
+
+
+
+**Component Architecture:**
+
+```mermaid
+graph TD
+    C0[worker.js]
+    C1[.github]
+    C2[public]
+    C3[README.md]
+    C4[wrangler.jsonc]
+    C5[zameely-checkpoint-v10.zip]
+    C0 --> C1
+    C1 --> C2
+    C2 --> C3
 ```
 
-</details>
+### 🏗️ Architecture
 
-[Documentation Home](README.md)
+Root-centered layout: a single JavaScript worker module (worker.js) provides runtime and route-level coordination, supported by top-level artifacts and two subdirectories (.github and public) for CI/templates and static assets.
 
----
+### 💡 Use Cases
 
-# 📁 _docs
-
-> **Purpose:** Index and developer-facing guide for the repository root, summarizing key runtime worker code and listing top-level assets and subdirectories for navigation.
-> 
-
-![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
-
-## 📑 Table of Contents
+- ✦ Implementing worker-level routines and HTTP route handlers
+- ✦ Coordinating authentication and external API integrations
+- ✦ Managing memory and session state and other tooling tasks
 
 
-- [Overview](#overview)
-- [Subdirectories](#subdirectories)
-- [All Files](#all-files)
-- [Architecture Notes](#architecture-notes)
+
+### 🔧 Technologies
+
+
+**Languages:** ![JavaScript: ](https://img.shields.io/badge/JavaScript--blue)
 
 ---
 
-## Overview
+## 📑 Documentation Sections
 
-This directory aggregates high-level information about the repository root. At the root level there is a primary JavaScript module, worker.js, which implements a collection of worker-level routines and HTTP route handlers responsible for coordinating authentication, external API integrations, memory and session management, and various tooling tasks. In addition to worker.js, there are other root-level artifacts present (README.md, wrangler.jsonc, zameely-checkpoint-v10.zip) whose specific purposes are not documented here but are listed to aid discovery.
+### Files at the repository root
 
-The repository also contains the subdirectories .github and public. Their specific contents or roles are not documented in the provided file descriptions; they are included here as navigational pointers so developers know where to look for CI/issue templates or static/public assets respectively. Together, the root worker module and these top-level directories form the operational surface: worker.js handles runtime and route-level coordination while the subdirectories and other root artifacts hold supporting files and deployment/configuration assets referenced by the project at large.
-
-
-### File Organization
-
-The root contains the primary runtime module worker.js alongside repository-level artifacts (README.md, wrangler.jsonc, zameely-checkpoint-v10.zip). Supporting resources are grouped into top-level subdirectories (.github, public). This layout centralizes runtime logic in worker.js at the root while keeping non-runtime assets and configuration in dedicated folders for discoverability.
-
-## 📂 Subdirectories
-
-This directory contains the following subdirectories:
-
-### [📁 .github](./.github/README.md)
-
-**Purpose:** Top-level repository support files (specific contents not documented here).
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
+- [worker.js](./worker.js.md)
 
 ---
 
-### [📁 public](./public/README.md)
+## 📊 Documentation Statistics
 
-**Purpose:** Public/static asset directory (specific contents not documented here).
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
-
----
-## 📂 All Files
-
-| File | Type |
-| --- | --- |
-| [worker.js](./worker.js.md) | 📜 JavaScript |
-
-## Architecture Notes
-
-- The directory centers around a single worker runtime module (worker.js) that consolidates authentication, external API orchestration, memory/session management, and tooling — indicating a worker-centric runtime approach.
-- Supporting assets and repository-level configuration are placed in top-level folders (.github, public) and root artifacts to separate runtime code from static and configuration resources.
+- **Files Documented**: 1
+- **Directories**: 1
+- **Coverage**: 100%
+- **Eligible Source Files**: 1
+- **Last Updated**: 2026-12-30
 
 ---
 
-## Navigation
+## 🧭 How to Navigate
 
-**↑ Parent Directory:** [Go up](../README.md)
-**🔗 Related:** [.github](./.github/README.md) • [public](./public/README.md)
+> ℹ️ **INFO**
+> Each directory has its own README.md with detailed information about that section. Use the breadcrumb navigation at the top of each page to navigate back to parent directories.
+
+### Navigation Features
+
+- **Breadcrumbs** - At the top of each page, showing your current location
+- **Directory READMEs** - Each folder has a comprehensive overview
+- **File Documentation** - Click through to individual file documentation
+- **Search** - Use GitHub's search or your IDE's search functionality
 
 ---
 
-*Generated by Woden Docbot*
+## 🤖 About Woden DocBot
+
+This documentation is automatically generated and kept up-to-date by Woden DocBot, an AI-powered documentation assistant. DocBot analyzes code on every pull request and updates documentation to reflect changes.
+
+### Features
+
+- **Automatic Updates** - Documentation updates on every PR
+- **Comprehensive Coverage** - Files, functions, classes, and directories
+- **Smart Navigation** - Breadcrumbs, related files, and parent links
+- **AI-Powered** - Uses Azure GPT models for intelligent documentation generation
+
+---
+
+*Generated by Woden DocBot for Zmili*
