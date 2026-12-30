@@ -157,9 +157,9 @@ test("approval batch makes memory insertion and follow-up effects single-use", a
   assert.equal(result.ok, true);
   const batch = DB.calls.find((call) => call.method === "batch");
   assert.equal(batch.statements.length, 4);
-  assert.match(batch.statements[1].sql, /INSERT INTO memories.*WHERE changes\\(\\)=1/);
-  assert.match(batch.statements[2].sql, /UPDATE agent_runs.*AND changes\\(\\)=1/);
-  assert.match(batch.statements[3].sql, /INSERT INTO audit_events.*WHERE changes\\(\\)=1/);
+  assert.match(batch.statements[1].sql, /INSERT INTO memories.*WHERE changes\(\)=1/);
+  assert.match(batch.statements[2].sql, /UPDATE agent_runs.*AND changes\(\)=1/);
+  assert.match(batch.statements[3].sql, /INSERT INTO audit_events.*WHERE changes\(\)=1/);
 
   const replayDb = makeDb({ runs, approvals, batchChanges: [0, 0, 0, 0] });
   const replay = await decideAgentApproval({ DB: replayDb }, "alice", "approval-save", "approve");
