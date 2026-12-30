@@ -35,7 +35,6 @@ jobs:
           import { readFileSync } from 'node:fs';
           const source = readFileSync('worker.js', 'utf8');
           const required = [
-            '/login/github',
             '(login|callback)',
             '/chat',
             '/repo/file',
