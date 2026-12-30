@@ -10,5 +10,19 @@
   "browser": { "binding": "BROWSER" },
   "d1_databases": [
     { "binding": "DB", "database_name": "smart-db", "database_id": "d030bc3a-8113-45eb-92b6-20c3dd519f49" }
-  ]
+  ],
+  "observability": {
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1,
+      "persist": true
+    }
+  }
 }
