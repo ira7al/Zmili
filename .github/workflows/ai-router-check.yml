@@ -1,0 +1,33 @@
+name: AI router checks
+
+on:
+  push:
+    paths:
+      - "worker.js"
+      - "ai-router.js"
+      - "tests/ai-router.test.mjs"
+      - ".github/workflows/ai-router-check.yml"
+  pull_request:
+    paths:
+      - "worker.js"
+      - "ai-router.js"
+      - "tests/ai-router.test.mjs"
+      - ".github/workflows/ai-router-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax checks
+        run: |
+          node --check worker.js
+          node --check ai-router.js
+      - name: Privacy and adapter tests
+        run: node --test tests/ai-router.test.mjs

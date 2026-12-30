@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { ask, getAIStatus } from "../ai-router.js";
+
+test("defaults to safe mock mode and never calls a provider", async () => {
+  let calls = 0;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { calls += 1; throw new Error("should_not_run"); };
+  try {
+    const result = await ask({ OPENAI_API_KEY: "not-a-real-key", OPENAI_MODEL: "example" }, [{ role: "user", content: "private" }], 100);
+    assert.equal(result.provider, "mock");
+    assert.equal(calls, 0);
+    assert.equal(getAIStatus({}).canSendData, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("live mode still refuses to send data without explicit privacy opt-in", async () => {
+  let calls = 0;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { calls += 1; throw new Error("should_not_run"); };
+  try {
+    const result = await ask({
+      AI_ROUTER_MODE: "live",
+      AI_DATA_POLICY: "deny",
+      OPENAI_API_KEY: "not-a-real-key",
+      OPENAI_MODEL: "example",
+    }, [{ role: "user", content: "private" }], 100);
+    assert.equal(result.provider, "mock");
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("OpenAI Responses adapter normalizes the result after explicit opt-in", async () => {
+  const originalFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (url, init) => {
+    captured = { url: String(url), body: JSON.parse(init.body) };
+    return new Response(JSON.stringify({
+      output_text: "adapter-ok",
+      usage: { input_tokens: 12, output_tokens: 7, total_tokens: 19 },
+    }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const result = await ask({
+      AI_ROUTER_MODE: "live",
+      AI_DATA_POLICY: "allow_external",
+      AI_PRIMARY_PROVIDER: "openai",
+      OPENAI_API_KEY: "test-key",
+      OPENAI_MODEL: "test-model",
+    }, [{ role: "system", content: "system rules" }, { role: "user", content: "hello" }], 64);
+    assert.equal(result.response, "adapter-ok");
+    assert.equal(result.provider, "openai");
+    assert.equal(result.usage.total_tokens, 19);
+    assert.equal(captured.url, "https://api.openai.com/v1/responses");
+    assert.equal(captured.body.instructions, "system rules");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("provider status exposes only configuration booleans", () => {
+  const status = getAIStatus({
+    AI_ROUTER_MODE: "live",
+    AI_DATA_POLICY: "allow_external",
+    OPENAI_API_KEY: "secret-value",
+    OPENAI_MODEL: "model-name",
+  });
+  assert.equal(status.canSendData, true);
+  assert.deepEqual(status.providers.find((item) => item.name === "openai"), { name: "openai", configured: true });
+  assert.equal(JSON.stringify(status).includes("secret-value"), false);
+});

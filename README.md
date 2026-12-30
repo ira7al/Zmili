@@ -65,3 +65,14 @@ python3 lite/build.py
 for t in lite/*test.mjs; do node $t || break; done
 ```
 التعديل في `lite/server.js` و `repo.js` و `page.html`، مش في `worker.js` (بيتولد).
+
+
+## Multi-provider AI (2026-12-30)
+- [x] Added a provider adapter for Cloudflare Workers AI, OpenAI Responses, Anthropic Messages, and Hugging Face Inference Providers.
+- [x] Default mode is privacy-safe mock: no model provider receives prompts until both `AI_ROUTER_MODE=live` and `AI_DATA_POLICY=allow_external` are set.
+- [x] Added authenticated `GET /ai/status`; it reports provider configuration booleans only and never returns credentials.
+- [x] Added redacted provider logging, bounded retries/timeouts, fallback order, and normalized token usage.
+- [x] Added mocked adapter tests and setup/security documentation.
+- [ ] Live provider smoke test: intentionally blocked until the owner chooses a provider, approves its data-processing terms, and supplies a secret. No paid calls were made in this release.
+
+See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
