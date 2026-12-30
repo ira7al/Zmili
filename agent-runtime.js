@@ -128,3 +128,40 @@ export async function listAgentRuns(env,userId,id=null){
 export async function listAgentApprovals(env,userId){
  await init(env);const r=await env.DB.prepare("SELECT approval_id AS approvalId,run_id AS runId,tool_name AS tool,status,created_at AS createdAt,expires_at AS expiresAt FROM agent_approvals WHERE user_id=? AND status='pending' ORDER BY created_at DESC LIMIT 30").bind(userId).all();return r.results||[];
 }
+
+
+export async function listAgentTools(env, userId) {
+ await init(env);
+ const [tools, grants] = await Promise.all([
+  env.DB.prepare("SELECT name,risk,description,enabled FROM tool_registry ORDER BY name").all(),
+  env.DB.prepare("SELECT tool_name,scope,revoked_at FROM tool_grants WHERE user_id=? ORDER BY tool_name,scope").bind(userId).all()
+ ]);
+ const byTool = new Map();
+ for (const grant of grants.results || []) {
+  const items = byTool.get(grant.tool_name) || [];
+  items.push({ scope: grant.scope, active: grant.revoked_at == null, revokedAt: grant.revoked_at ?? null });
+  byTool.set(grant.tool_name, items);
+ }
+ return (tools.results || []).map((tool) => ({
+  name: tool.name,
+  risk: tool.risk,
+  description: tool.description,
+  enabled: Number(tool.enabled) === 1,
+  grants: byTool.get(tool.name) || [],
+ }));
+}
+
+export async function revokeAgentToolGrant(env, userId, toolName, scope) {
+ await init(env);
+ if (typeof toolName !== "string" || !/^[a-z0-9_.-]{1,100}$/i.test(toolName) ||
+     typeof scope !== "string" || !/^[a-z0-9:_-]{1,120}$/i.test(scope)) {
+  return { ok: false, error: "صلاحية غير صالحة" };
+ }
+ const tool = await env.DB.prepare("SELECT name FROM tool_registry WHERE name=?").bind(toolName).first();
+ if (!tool) return { ok: false, error: "الأداة غير موجودة" };
+ const now = Date.now();
+ const result = await env.DB.prepare("UPDATE tool_grants SET revoked_at=? WHERE user_id=? AND tool_name=? AND scope=? AND revoked_at IS NULL").bind(now,userId,toolName,scope).run();
+ if (!result?.meta?.changes) return { ok: false, error: "الصلاحية غير موجودة أو تم إلغاؤها بالفعل" };
+ await env.DB.prepare("INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)").bind(userId,"permissions","tool.grant_revoked",JSON.stringify({tool:toolName,scope}),now).run();
+ return { ok: true, status: "revoked" };
+}
