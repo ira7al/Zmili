@@ -131,6 +131,8 @@ export async function runAgentLoop(options = {}) {
       return finish("failed", { reason: "model_error", error: asText(error?.message || "model_failed", 200) });
     }
 
+    if (isAbort(signal)) return finish("cancelled", { reason: "aborted" });
+
     if (proposal?.type === "final") {
       const answer = asText(proposal.content, 20000);
       if (!answer.trim()) return finish("failed", { reason: "empty_final_response" });
