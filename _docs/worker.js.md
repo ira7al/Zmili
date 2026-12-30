@@ -1,4 +1,4 @@
-<!-- METADATA: {"source_path": "worker.js", "source_sha": "a9b0beff02b95f6584ddab1b0164730a57808fd5", "extraction_quality": "structural", "model": "gpt-5-mini", "generated_at": "2026-12-30T17:30:29Z", "doc_type": "file"} -->
+<!-- METADATA: {"source_path": "worker.js", "source_sha": "830930247e63d8ae89990be4709156ca002d1809", "extraction_quality": "structural", "model": "gpt-5-mini", "generated_at": "2026-12-30T17:55:11Z", "doc_type": "file"} -->
 <details>
 <summary>Documentation Metadata (click to expand)</summary>
 
@@ -6,10 +6,10 @@
 {
   "doc_type": "file_overview",
   "file_path": "worker.js",
-  "source_hash": "2d1861ce750adcc16abd07c3ff08f44ef824c8b98f8625eb3f1e3387a2c1101f",
-  "last_updated": "2026-12-30T17:30:29.546585+00:00",
-  "git_sha": "a9b0beff02b95f6584ddab1b0164730a57808fd5",
-  "tokens_used": 27495,
+  "source_hash": "c663afaa82eb7a446d91a29e8fa7fe516ff21d48abe0ba932c94fa63e769d5ec",
+  "last_updated": "2026-12-30T17:55:11.113235+00:00",
+  "git_sha": "830930247e63d8ae89990be4709156ca002d1809",
+  "tokens_used": 27315,
   "complexity_score": 6,
   "estimated_review_time_minutes": 18,
   "external_dependencies": []
@@ -41,7 +41,9 @@
 
 ## Overview
 
-This file implements a collection of utility routines and HTTP route handlers for web service functionality, centered on session management, persistence, and integrations. It contains helpers for constructing HTTP Responses (json, go, htmlPage), cookie handling, and date utilities, together with higher-level async routines that interact with a SQLite database for sessions, usage tracking, memories, approvals, and tokens. The module also provides integration helpers for OAuth flows, GitHub App authentication and API requests, Telegram webhook handling, and an AI chat completion proxy, plus encryption helpers for storing and loading tokens.
+This JavaScript module implements a collection of HTTP helpers, authentication/session management, rate-limiting and usage tracking, and integrations with external services such as GitHub and Telegram. It provides utilities for creating JSON and HTML HTTP Responses, reading and setting cookies, performing redirects, and wrapping OAuth flows. The file also contains functions for persisting and retrieving encrypted tokens, generating GitHub App installation tokens, and performing authenticated GitHub API requests.
+
+Beyond transport and auth helpers, the module manages per-user usage accounting (reading and updating daily usage rows), initializes and interacts with several SQLite-backed feature areas (memories, approvals, token storage), and implements higher-level routes and handlers: repository file access, memory storing/recall, approvals processing, admin endpoints, Telegram webhook handling, and AI/chat interactions (ask, mcp). Many operations are implemented as async functions that combine DB queries, external HTTP calls, cryptography, and application-level business logic such as rate limits, approval queues, and event logging.
 
 ## Dependencies
 
@@ -53,18 +55,19 @@ This file is at the root of the repository. View the [directory index](./README.
 
 ## Architecture Notes
 
-- Extensive use of async functions for I/O-bound operations (database access, network requests).
-- Centralized database interactions using a SQLite DB referenced via env.DB and schema-initialization guards (e.g., memInit, apInit).
-- Integration-focused helpers that perform cryptographic operations (AES-GCM) and token lifecycle management (saveToken, loadToken, githubAppToken).
-- Route handler functions that combine request validation, session enforcement, rate-limiting, and database updates to implement UI and API endpoints.
+- Extensive use of async functions for IO-bound operations (database access, external HTTP calls, crypto).
+- Centralized SQLite database interactions and schema initialization helpers for multiple feature areas.
+- Separation of small HTTP helper utilities (json, htmlPage, cookie, setC, go) from higher-level route handlers.
+- Use of cryptography for token encryption/decryption and JWT creation for GitHub App authentication.
+- Integration points for external services (GitHub API, Telegram, AI completion endpoint) with dedicated helper functions.
 
 ## What This File Does
 
-- Create and return HTTP Responses for JSON payloads, redirects, and complete HTML pages.
-- Manage user session lookup from cookies and the database and enforce per-user usage quotas via used, take, and add operations.
-- Initialize and operate on application-specific SQLite schemas for memories, events, approvals, and tokens (memInit, apInit, saveToken, loadToken).
-- Coordinate external integrations including OAuth flows, GitHub App token exchange and API requests, Telegram webhook and bot command handling, and sending chat completion requests to an AI provider.
-- Implement application routes for repository operations, memory UI/API, approvals UI/API, admin endpoints, and Telegram setup/webhook handling which enforce authentication, rate limits, and action workflows.
+- Create and return HTTP Responses for JSON and HTML content, manage cookie parsing and cookie-setting headers, and perform HTTP redirects.
+- Manage user sessions by validating session cookies against stored session hashes in the database and enforcing session constraints.
+- Track and enforce per-user daily usage quotas via database queries and conditional updates (used, take, add).
+- Handle OAuth flows, encrypt and persist tokens, generate GitHub App installation tokens, and make authenticated GitHub API requests.
+- Initialize and operate SQLite-backed features: memory storage and recall, approvals queueing and processing, event logging, repository file access, Telegram webhook handling, and AI/chat integrations (ask, mcp).
 
 
 ---
@@ -84,12 +87,14 @@ function json(d, s = 200)
 
 #### Description
 
-Creates an HTTP Response whose body is the JSON serialization of the provided data and sets the response status and cache-control header.
+Creates an HTTP Response by serializing the given data as JSON and setting the response status and a no-store cache-control header.
 
-It calls Response.json with the given data, a status code (default 200), and a cache-control header of "no-store".
+It calls Response.json with the provided data and options to produce the response.
 
 
-Returns the Response object produced by Response.json configured with the provided data, the specified status code, and the "cache-control: no-store" header.
+d is the value to be serialized into the JSON response body; s is an optional HTTP status code defaulting to 200.
+
+Returns the Response object produced by Response.json with the provided data, status, and headers.
 
 #### Parameters
 
@@ -118,9 +123,12 @@ function day()
 
 #### Description
 
-Creates a new Date, converts it to an ISO-formatted string, and returns the first 10 characters which represent the date portion in YYYY-MM-DD format.
+Creates a new Date for the current time, converts it to an ISO 8601 string, and returns the first 10 characters of that string.
 
-Returns a string in the 'YYYY-MM-DD' format for the current date (taken from the Date's toISOString output, i.e., in UTC).
+The returned value is the current date in YYYY-MM-DD format.
+
+
+Returns a string containing the current date in ISO format truncated to YYYY-MM-DD (e.g., "2026-12-30").
 
 #### Complexity
 
@@ -142,12 +150,12 @@ function cookie(req, n)
 
 #### Description
 
-Reads the Cookie header from the provided request object, searches for a cookie with the name given by n using a regular expression, and returns the cookie's value if found.
+Reads the Cookie header from the given request object, searches for a cookie with the name provided by n, and returns that cookie's value.
 
-It uses req.headers.get("cookie") or an empty string, matches the pattern (?:^|; )name=([^;]*), and returns the first capture group.
+It builds a regular expression that matches the cookie name at the start or after a "; " separator and captures the value up to the next semicolon.
 
 
-Returns the cookie's value as a string if a matching cookie is found, or undefined if no match exists.
+Returns the matched cookie value as a string, or undefined if the cookie is not present.
 
 #### Parameters
 
@@ -176,14 +184,12 @@ function setC(n, v, age)
 
 #### Description
 
-Returns a single string suitable for a Set-Cookie header that sets a cookie with the given name and value and includes cookie attributes Path=/, HttpOnly, Secure, SameSite=Lax and a Max-Age set from the age parameter.
+Constructs and returns a single string representing an HTTP cookie setting with the given name, value, and maximum age.
 
-The function constructs the string by concatenating the inputs and the fixed attributes.
+The string includes Path=/, HttpOnly, Secure, SameSite=Lax, and Max-Age set to the provided age.
 
 
-n is the cookie name, v is the cookie value, and age is used as the Max-Age attribute (typically seconds).
-
-Returns the constructed cookie string (e.g. "name=value; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=age").
+Returns a string in the format "name=value; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=age" where name, value, and age are taken from the n, v, and age arguments.
 
 #### Parameters
 
@@ -213,12 +219,14 @@ function go(to, cookies = [])
 
 #### Description
 
-Creates an HTTP redirect Response that points to the URL provided in the 'to' argument.
+Creates an HTTP redirect Response with a Location header set to the provided 'to' value and optional Set-Cookie headers.
 
-It sets a Location header with that URL and appends any provided cookie strings as Set-Cookie headers on the response, using HTTP status 302.
+For each string in the cookies array it appends a 'set-cookie' header, and returns a Response with status 302 and no body.
 
 
-Returns a Response object with status 302 and headers containing the Location header set to the 'to' value and one or more Set-Cookie headers for each entry in the cookies array.
+to is the target URL or location value placed into the Location header; cookies is an array of strings each appended as a separate 'set-cookie' header.
+
+Returns a Response object with a null body, HTTP status 302, and headers containing Location and any provided Set-Cookie entries.
 
 #### Parameters
 
@@ -247,14 +255,14 @@ async function session(req, env)
 
 #### Description
 
-Reads a cookie named "zs" from the incoming request, and if present computes its SHA and queries the provided database for a session row whose hash matches the SHA, whose expiration is in the future, and whose uid starts with "github:".
+Reads a cookie named "zs" from the incoming request, and if present queries the provided DB for a session whose stored hash matches the SHA of that cookie, has not expired, and whose uid begins with "github:".
 
-If the cookie is missing the function immediately returns null; otherwise it returns the first matching session record from the database.
+If the cookie is missing the function immediately returns null.
 
 
-req is the incoming request object used to read cookies; env is an environment object that must provide a DB interface with a prepare(...).bind(...).first() chain and a sha function is awaited on the cookie value.
+req is the incoming request object used to read a cookie; env is an environment object expected to provide DB (with prepare(...).bind(...).first()) and a sha function used to hash the cookie value.
 
-Returns the first matching session row (with uid and name) from the sessions table, or null if the cookie is missing (or no row is found depending on the DB behavior).
+Returns the first matching session row (uid and name) from the database, or null/undefined if no cookie is present or no matching session is found.
 
 #### Parameters
 
@@ -283,11 +291,14 @@ async function used(env, id)
 
 #### Description
 
-Queries the database for the 'used' value in the 'usage' table for the given uid and the current day, and returns that value or 0 if no matching row exists.
+This async function queries the environment's database for the "used" value in the "usage" table for the current day and the provided id, and returns that value or 0 if no row was found.
 
-env is an execution environment object that provides a DB property with a prepare(...) method; id is the uid value used to bind to the query's first parameter.
+It prepares the SQL SELECT, binds the id and the result of day(), executes .first(), and extracts the used field.
 
-Returns the retrieved 'used' field (typically a number) for the matching row, or 0 if no row was found.
+
+env is expected to provide a DB object with a prepare method; id is the uid value used to filter the usage table. No other parameters are used.
+
+Returns the numeric r.used field from the found row, or 0 if no row was returned.
 
 #### Parameters
 
@@ -316,14 +327,11 @@ async function take(env, id, n, limit)
 
 #### Description
 
-Ensures there is a usage row for the given id and current day, then atomically attempts to increase the stored used value by n only if the new value would not exceed limit.
+Ensures there is a usage row for the given id and current day, then attempts to add n to the used value for that id/day only if the new used would not exceed limit; it returns whether the update actually applied.
 
-It returns true when the update actually increments the stored value and false otherwise.
+env is an object providing a DB property used to run prepared statements; id is the uid used in the usage table; n is the amount to add to the used column; limit is the maximum allowed used value for the day.
 
-
-env is an object providing a DB with prepare/run methods; id is the uid used in the usage table; n is the amount to add to used; limit is the maximum allowed value for used after the addition.
-
-Returns a boolean: true if the UPDATE changed a row (the increment succeeded), false if no change was made (the increment would have exceeded the limit or the row did not match).
+Returns a boolean: true if the UPDATE incremented the used value (i.e., the addition stayed within the limit), false otherwise.
 
 #### Parameters
 
@@ -354,12 +362,12 @@ function add(env, id, n)
 
 #### Description
 
-Prepares and executes an SQL UPDATE that increments the used column for a usage row matching uid and the current day.
+Prepares and executes an SQL UPDATE on env.DB to increment the used column in the usage table by n for the row matching uid=id and the current day (obtained by calling day()).
 
-The update sets used to MAX(0, used + n) to ensure the stored value does not go below zero, binding the provided values and running the statement against env.DB.
+The new used value is constrained to be at least 0 via MAX(0, used + ?).
 
 
-Returns the result of env.DB.prepare(...).bind(...).run() (the value returned by the database driver's run() call).
+Returns the result of running the prepared statement (the value returned by .run() on the bound statement).
 
 #### Parameters
 
@@ -389,12 +397,11 @@ async function oauth(req, env, url, name, back)
 
 #### Description
 
-Handles an OAuth login flow for a specified provider name: if initial call (back falsy) it constructs the provider authorization URL, sets a state cookie, and redirects the user to start authorization.
+Handles an OAuth login flow for a named provider: if called without the 'back' flag it initiates authorization by redirecting the client to the provider's auth URL with a generated state stored in a cookie; if called as a callback (back truthy) it validates the state, exchanges the authorization code for an access token, fetches the user info, creates a server session record (and optionally stores the provider token), cleans up expired sessions/tokens, and returns redirects or error responses according to success or failure.
 
-On callback (back truthy) it validates the state, exchanges the code for an access token, fetches the user, creates a session row in the DB, optionally saves the provider token, cleans up expired sessions/tokens, and sets session cookies before redirecting to the site root or an error page on failure.
+All parameters are positional: req is the incoming request, env holds environment/config values (including provider credentials, DB, and optional TOKEN_KEY), url is the current URL object, name selects the configured provider, and back is a flag indicating whether this invocation is the OAuth callback step.
 
-
-Returns Response objects produced by helper go(...) calls or an immediate HTTP Response on missing provider configuration; effectively it issues redirects or error responses for the OAuth flow.
+Returns a Response (usually a redirect via go(...) or an error Response) to drive the client through the OAuth flow or report failures.
 
 #### Parameters
 
@@ -426,9 +433,11 @@ async function saveToken(env, hash, token)
 
 #### Description
 
-Generates a 12-byte random IV, encrypts the provided token with AES-GCM using a key obtained from aes(env), and stores the base64-encoded IV and ciphertext in a SQLite table named "tokens" under the given hash.
+Generates a random 12-byte AES-GCM IV, encrypts the provided token string with an AES key obtained from aes(env), and stores the resulting ciphertext and IV (both base64-encoded) together with the given hash into a SQLite table named tokens (creating the table if it does not exist).
 
-The function also ensures the tokens table exists before inserting the record.
+env is used to obtain the AES key (via aes(env)) and to access the database (env.DB). hash is stored as the primary key for the row, and token is the plaintext string that is encrypted before storage.
+
+As an async function with no explicit return, it resolves when the insert completes and does not return a value (undefined).
 
 #### Parameters
 
@@ -458,14 +467,12 @@ async function loadToken(env, hash)
 
 #### Description
 
-Queries env.DB for a row in the tokens table matching the provided hash, and if found decrypts the stored data using AES-GCM with the stored IV and a key obtained from aes(env), then decodes and returns the resulting plaintext string.
+Fetches a row from env.DB by the provided hash, and if found decrypts the stored data using AES-GCM with the stored IV and an AES key obtained from aes(env).
 
-If no row is found for the hash, it returns null.
+The decrypted bytes are decoded as UTF-8 text and returned; if no row is found, the function returns null.
 
 
-env is an execution environment object used to access env.DB and passed to aes(env) to obtain the decryption key; hash is the lookup value used in the SQL WHERE clause.
-
-Returns the decrypted plaintext as a string, or null if no matching token row is found.
+Asynchronously returns the decrypted UTF-8 string when a matching row exists, or null if no row was found.
 
 #### Parameters
 
@@ -494,14 +501,14 @@ async function githubAppToken(env)
 
 #### Description
 
-Constructs a GitHub App JWT from environment values (app id, installation id, and private key), signs it with the provided private key, exchanges the JWT for an installation access token via the GitHub API, and returns that token.
+Generates a GitHub App installation access token by reading required values from the provided env object, constructing a JWT signed with the app's private key, calling GitHub's Installations API, and returning the issued installation token.
 
-It validates required env values, handles PEM parsing (including PKCS#1 to PKCS#8 wrapping for RSA keys), and throws errors when data is missing or the token request fails.
+It also handles both PKCS#8 and PEM-encoded RSA private key formats when importing the signing key and validates presence of required environment values.
 
 
-env is an object expected to contain GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, and GITHUB_APP_PRIVATE_KEY as strings; these are read from env to build and sign the JWT.
+env should provide GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, and GITHUB_APP_PRIVATE_KEY (PEM or PKCS#8 base64) as strings; the function throws an error if any are missing.
 
-Resolves to the installation access token string returned by GitHub on success.
+Returns a Promise that resolves to the GitHub installation access token string obtained from the API.
 
 #### Parameters
 
@@ -529,11 +536,14 @@ function tlv(tag, value)
 
 #### Description
 
-Constructs a TLV encoded byte sequence by producing a new Uint8Array containing the tag byte, the length encoded in short or long form, and the raw value bytes.
+Builds a TLV-encoded byte sequence by prefixing a provided tag byte with the length of the value (using short form if length < 128, otherwise long form with leading 0x80|numLengthBytes) and then the value bytes.
 
-Length is encoded as a single byte if value.length < 128, otherwise in BER long-form with a leading byte 0x80|numLengthBytes followed by the length bytes in big-endian order.
+It returns a new Uint8Array containing [tag, length bytes..., value bytes...].
 
-Returns a Uint8Array containing [tag, length bytes..., value bytes...] representing the TLV encoding.
+
+tag is expected to be a numeric tag byte; value is an array-like object with a length property and iterable byte elements (e.g., Uint8Array).
+
+Returns a Uint8Array that concatenates the tag byte, the encoded length bytes, and the bytes from value.
 
 #### Parameters
 
@@ -562,11 +572,11 @@ function join(...parts)
 
 #### Description
 
-Takes any number of array-like byte chunks, allocates a new Uint8Array sized to the total length of all chunks, copies each chunk into that buffer in order, and returns the concatenated result.
+Creates a new Uint8Array whose length is the sum of the lengths of all provided parts, copies each input part into that buffer in order, and returns the resulting concatenated Uint8Array.
 
-parts is a variadic list of input chunks (objects with length and compatible with Uint8Array.prototype.set, typically Uint8Array instances) which will be concatenated in the order provided.
+parts is a variadic list of array-like objects that have a length property and can be copied into a Uint8Array (e.g., Uint8Array or other typed arrays).
 
-Returns a new Uint8Array containing the bytes of all input parts concatenated sequentially.
+Returns a single Uint8Array containing the bytes of each input part concatenated in the same order as provided.
 
 #### Parameters
 
@@ -594,12 +604,12 @@ async function gh(token, path, method = "GET", body)
 
 #### Description
 
-Sends an authenticated HTTP request to the GitHub API at https://api.github.com plus the given path using fetch, with the provided HTTP method, Bearer token, JSON body (if any), and specific headers.
+Performs an authenticated HTTP request to the GitHub API by calling fetch on https://api.github.com plus the provided path, sending the given HTTP method, authorization Bearer token, a fixed user-agent, and JSON body when provided.
 
-It throws an Error when the response is not ok and otherwise returns null for 204 No Content responses or the parsed JSON body for other successful responses.
+If the response status is not OK it throws an Error containing the HTTP status (message text is in Arabic).
 
 
-Returns null when the response status is 204, otherwise returns the response body parsed as JSON; if the response is not ok it throws an Error object that includes a status property.
+Returns null when the response status is 204, otherwise returns the response body parsed as JSON; on non-ok responses it throws an Error with a status property.
 
 #### Parameters
 
@@ -630,12 +640,14 @@ async function repoRoute(req, env, url, approved)
 
 #### Description
 
-Handles repository-related HTTP routes for a GitHub App-backed web service: serves an HTML page at /repo, enforces GitHub App configuration and user session, rate-limits per-user repo requests, reads or modifies files in the specified repository (restricted to ira7al/Zmili), can fetch a file's contents, queue or create a branch and open a pull request with one or multiple file changes, and returns JSON error or result objects for each outcome.
+Handles HTTP requests for reading and updating files in a specific GitHub repository (ira7al/Zmili).
 
-It validates inputs, checks origins for POSTs, enforces size and path restrictions, creates a branch and commits files when approving a PR, and cleans up the branch if the PR creation fails.
+It verifies GitHub App credentials and user session, rate-limits per-user repo requests, serves a repository HTML page, returns file contents, and either queues multi-file pull request submissions for approval or creates a branch and PR directly using the GitHub App token, handling various validation and error cases.
 
 
-Asynchronously returns HTTP Responses encoded as JSON objects or HTML Responses (for the /repo page), containing either error information, file content, pending/approval URLs, or the created pull request URL.
+req is the incoming Request, env holds environment bindings (including GitHub App credentials and helper bindings), url is the request URL object used for routing and origin checks, and approved is a boolean that determines whether multi-file changes should be queued for approval (when false) or applied immediately by creating a branch and PR (when true).
+
+Asynchronously returns HTTP Responses (JSON or HTML) indicating success or detailed error states: file content payloads, pending-approval notices, PR URLs, or error messages with appropriate status codes.
 
 #### Parameters
 
@@ -666,14 +678,9 @@ async function memInit(env)
 
 #### Description
 
-Asynchronously ensures that two SQLite tables exist on the provided database: a 'memories' table and an 'events' table.
+Initializes database schema for a provided environment DB: if the DB has not been initialized (checked via ready.has(env.DB)), it executes two CREATE TABLE IF NOT EXISTS statements to ensure a 'memories' table (id, uid, text, at) and an 'events' table (id, uid, kind, info, at) exist, awaiting each prepared statement, and then marks the DB as ready by adding it to the ready set.
 
-It first skips work if the database is already marked ready, otherwise it runs two CREATE TABLE IF NOT EXISTS statements and then marks the database as ready.
-
-
-env is expected to be an object containing a DB property that exposes a prepare(query).run() API for executing SQL statements; the function uses env.DB to prepare and run the table-creation queries.
-
-As an async function it returns a Promise that resolves when the table creation and ready marking are complete (no explicit return value, i.e. resolves to undefined).
+env is an object expected to expose a DB property used to prepare and run SQL statements; the function uses env.DB in its initialization logic.
 
 #### Parameters
 
@@ -701,9 +708,9 @@ async function logEvent(env, uid, kind, info)
 
 #### Description
 
-Initializes memory for the given env, then attempts to insert a new row into env.DB's events table with columns uid, kind, info, and at.
+Initializes memory for the given env, then inserts a new row into the events table with the provided uid, kind, a stringified and truncated info value (up to 300 characters), and the current timestamp (Date.now()).
 
-The info value is converted to a string and truncated to 300 characters, at is set to the current timestamp, and any errors are caught and logged to the console.
+If any error occurs during initialization or insertion, it logs the error message to the console prefixed with "log".
 
 #### Parameters
 
@@ -734,12 +741,12 @@ async function recall(env, uid)
 
 #### Description
 
-This async function initializes memory with memInit(env), queries up to 20 most recent rows' text for the given uid from a memories table, and if any rows are returned builds and returns a single string consisting of a fixed Arabic prefix plus a JSON array of the texts (truncated to 3000 characters).
+Initializes memory access for the given environment, queries up to 20 most recent rows from a 'memories' table for the provided uid, extracts their text fields, and returns a single string that prefixes an Arabic label and then a JSON array of those text values truncated to 3000 characters.
 
 If no rows are found or an error occurs, it returns an empty string.
 
 
-Returns a string: either the Arabic prefix followed by a JSON-stringified array of the retrieved text values (truncated to 3000 chars) or an empty string on no results or error.
+Returns a string containing an Arabic label followed by a JSON-stringified array of the retrieved text values truncated to 3000 characters, or an empty string when there are no results or on error.
 
 #### Parameters
 
@@ -768,12 +775,9 @@ async function memoryRoute(req, env, url)
 
 #### Description
 
-Handles HTTP requests for the /memory UI and the /memory/api endpoint.
+Handles requests for two routes: "/memory" and "/memory/api".
 
-It serves an HTML page for GET /memory, enforces session and origin checks, initializes memory storage, and implements GET to list a user's memories and recent events, POST to add a new memory with length and content validations and rate limits, and DELETE to remove a memory belonging to the user.
-
-
-Returns HTTP Responses (either the raw HTML Response for /memory or JSON-style responses created via a json(...) helper) appropriate to the request path and result.
+It serves an HTML page for "/memory", and for "/memory/api" it enforces authentication, optional origin checks for non-GET methods, initializes memory storage, and implements GET (list memories and recent events), POST (validate and insert a new memory with limits and content checks), and DELETE (remove a memory) behaviors, returning JSON error or success responses.
 
 #### Parameters
 
@@ -803,12 +807,12 @@ async function apInit(env)
 
 #### Description
 
-Initializes a database schema for approvals on the provided environment's DB.
+Ensures a SQLite (or compatible) approvals table exists for the provided database and records that the database has been initialized to avoid repeating the setup.
 
-If the environment's DB has not already been initialized (tracked by apReady), it runs a CREATE TABLE IF NOT EXISTS statement to ensure an approvals table with columns id, uid, payload, status, and at exists, then marks that DB as initialized in apReady.
+If the database has already been initialized (tracked via apReady), the function returns immediately; otherwise it creates the approvals table with the specified columns and marks the DB as ready in apReady.
 
 
-env is expected to be an object that exposes a DB property implementing prepare(sql).run() (i.e., a prepared-statement API); the function uses env.DB as the key checked in the apReady set.
+env is an object expected to contain a DB property that provides a prepare(sql).run() interface (a database connection).
 
 #### Parameters
 
@@ -836,12 +840,12 @@ async function queuePR(env, uid, payload)
 
 #### Description
 
-Initializes the environment, removes approval records older than 24 hours, checks how many pending approvals the given uid has, and if fewer than 5 inserts a new pending approval record with the provided payload and current timestamp.
+Initializes the environment, purges approvals older than 24 hours, checks how many pending approvals exist for the given uid, and if fewer than 5 inserts a new pending approval row with the provided payload and current timestamp.
 
-If the uid already has 5 or more pending approvals the function does not insert and returns false; otherwise it inserts and returns true.
+If the user already has 5 or more pending approvals the function does not insert and returns false.
 
 
-Returns a boolean: false if the uid already has 5 or more pending approvals and no new record was inserted; true if a new pending approval record was inserted.
+Returns true when a new pending approval row was inserted, or false when the insertion was skipped because the user already has 5 or more pending approvals.
 
 #### Parameters
 
@@ -871,12 +875,14 @@ function htmlPage(title, body, script)
 
 #### Description
 
-Constructs and returns an HTTP Response whose body is a full HTML document.
+Constructs and returns an HTTP Response whose body is a complete HTML document (doctype, html element with lang="ar" and dir="rtl").
 
-The HTML document is configured for Arabic (rtl) layout, includes provided title and body content, inlines CSS, a return link and heading, an empty <p id="e"> and <div id="l">, and embeds a small script that exposes helper functions and then injects the provided script code.
+The generated page includes the provided title (used in the <title> and an <h2>), the provided body HTML inserted into the document, a small embedded stylesheet, an anchor back link, placeholder elements (a <p id="e"> and a <div id="l">), and an inline <script> that defines simple DOM helper functions and then inserts the provided script code.
 
 
-Returns a new Response object containing the generated HTML string and headers setting content-type to text/html;charset=utf-8 and x-frame-options to DENY.
+All three parameters are string values: title is inserted into the document <title> and displayed in an <h2>, body is placed into the page HTML where the content should appear, and script is appended inside the page's inline <script> after helper function definitions.
+
+Returns a new Response object whose body is the generated HTML string and whose headers include content-type set to text/html;charset=utf-8 and x-frame-options set to DENY.
 
 #### Parameters
 
@@ -906,12 +912,9 @@ async function approvalRoute(req, env, url)
 
 #### Description
 
-Handles HTTP requests for the approvals UI and API.
+Handles HTTP requests for the approvals endpoint.
 
-For /approvals it returns an HTML page; for /approvals/api it authenticates the user, lists pending approvals on GET, and on POST atomically claims and either rejects or executes an approval (calling repoRoute to perform the approved action) while updating the approvals database and returning the appropriate JSON/response.
-
-
-Returns HTTP responses (JSON error or data responses or an HTML page) produced by helper functions or the repoRoute call; when approving, it returns the response from repoRoute and updates the approval status accordingly.
+It serves an HTML page at /approvals, exposes a JSON API at /approvals/api that lists pending approvals for the authenticated user (GET), and processes approval or rejection actions (POST) by claiming a pending approval, invoking a repoRoute to perform the approval, updating the approvals status, and returning appropriate JSON errors or results.
 
 #### Parameters
 
@@ -941,12 +944,12 @@ async function adminRoute(req, env, url)
 
 #### Description
 
-Handles HTTP requests to two admin-related paths.
+Handles incoming admin-related HTTP requests.
 
-If the URL path is "/admin" it returns an HTML admin page with a password input and embedded ADM_JS; if the path is "/admin/api" it enforces an API key from env and then initializes application and memory state and returns a JSON object with several administrative statistics queried from the database.
+If the request path is "/admin" it returns an HTML admin page with a password form and embedded ADM_JS; if the path is "/admin/api" it enforces an API key header, initializes application and memory state, queries several aggregated counts from the database, and returns those counts as a JSON object; for other paths it returns a 404 JSON error and if the API key is missing or incorrect it returns a 401 JSON error.
 
 
-Returns HTTP responses produced by helper functions: an HTML page for "/admin", a 404 JSON error for other non-API paths, a 401 JSON error when the x-api-key is missing or incorrect, or a JSON object with numeric stats when the API key is valid.
+Returns either an HTML page or JSON responses: a 404 JSON error for unknown paths, a 401 JSON error for missing/invalid API key on the API endpoint, or a JSON object with several database-derived numeric metrics when the /admin/api request is authorized.
 
 #### Parameters
 
@@ -976,9 +979,9 @@ async function tgReply(env, chat, text)
 
 #### Description
 
-Handles an incoming Telegram chat message: parses the text (splitting multiline input to dispatch supported commands line-by-line), implements command handling for /start, /remember and /memory, enforces simple content and quota checks, consults and uses stored memories and recent chat history, invokes external tools and a completion service to generate a reply, records the exchange in a database, and sends the reply back to the Telegram chat.
+Handles an incoming Telegram chat reply: it prepares and sends a response via Telegram, processes special commands (/start, /remember, /memory and other tool-related commands), manages per-user memory notes and conversation history, enriches the user text with tools, enforces token/quota limits, queries an assistant (ask) for a reply, logs events and persists the exchange to a database.
 
-It also logs events and updates usage counters and local history entries.
+The function also splits multi-line pasted input to dispatch supported commands line-by-line, validates and stores short notes, and returns localized Arabic user-facing messages for status and errors.
 
 #### Parameters
 
@@ -1008,12 +1011,12 @@ async function telegramRoute(req, env, url, ctx)
 
 #### Description
 
-This async route handler enforces that a Telegram bot token is configured, exposes a /telegram/setup endpoint to register a webhook with Telegram, and handles POSTs to /telegram/webhook.
+Handles incoming HTTP requests related to a Telegram bot: it provides a setup endpoint to register a webhook with Telegram, validates and processes webhook POSTs from Telegram for private chat text messages, de-duplicates updates using a DB insert, and dispatches message handling asynchronously.
 
-It verifies the telegram secret token header, parses incoming update JSON, ignores non-private or non-text messages, prevents duplicate processing using a DB INSERT OR IGNORE keyed by update_id, and dispatches an asynchronous reply via tgReply (using ctx.waitUntil when available). It returns appropriate JSON error or success responses and logs or reports failures when webhook setup or processing fails.
+It also enforces a secret token check and returns appropriate JSON error or success responses.
 
 
-The function returns JSON responses (via a json(...) helper) with HTTP status codes for success or various error conditions, typically objects like {ok:true} or {error:...}.
+Returns JSON HTTP responses with appropriate status codes (e.g., 200/502/503/404/401/400) describing success or specific error conditions.
 
 #### Parameters
 
@@ -1044,12 +1047,12 @@ async function ask(env, messages, max)
 
 #### Description
 
-This asynchronous function sends a chat completion request using credentials in env: if env.AI_API_KEY, env.AI_BASE_URL, and env.AI_MODEL are present it POSTs to the provider's /chat/completions endpoint with the provided messages and max token limit, parses the JSON response, and if a textual choice is present returns an object containing the text and usage.
+Sends a chat completion request to an external AI endpoint using environment configuration when API key, base URL, and model are present, returning the model's text and usage if successful.
 
-If that attempt fails (or the required env values are missing) it falls back to calling env.AI.run with a hard-coded model identifier and the same messages and max_tokens parameter.
+If those environment variables are missing or the fetch attempt fails, it falls back to calling env.AI.run with a specific model identifier and the provided messages and token limit.
 
 
-Returns either an object of the form {response: <text>, usage: <usage object>} when the HTTP request succeeds and yields a choice, or whatever value env.AI.run(...) returns as the fallback.
+On success with the external endpoint it returns an object {response: <text>, usage: <usage>} from the parsed JSON; otherwise it returns whatever env.AI.run(...) returns (the fallback call's result).
 
 #### Parameters
 
@@ -1079,12 +1082,12 @@ function toolErr(m, s = 400)
 
 #### Description
 
-Creates a new Error object whose message is set to the provided m and then attaches a numeric status property set to s.
+Creates a new Error object using the provided message and then attaches a numeric status property to that Error.
 
-It uses Object.assign to add {status: s} onto the Error instance and returns that augmented Error.
+The status property defaults to 400 when not supplied.
 
 
-Returns the Error instance with its message set to m and an added status property equal to s.
+Returns the Error instance augmented with a status property set to the provided status number (default 400).
 
 #### Parameters
 
@@ -1113,14 +1116,14 @@ async function mcp(server, pick, makeArgs)
 
 #### Description
 
-Connects to an MCP (JSON-RPC-like) server at the provided URL, performs an initialization handshake, lists available tools, selects a tool whose name matches the provided regular expression, calls that tool with arguments produced by makeArgs, and returns the textual content produced by the tool.
+This async function performs a short-lived JSON-RPC exchange with a remote MCP (MCP protocol) server: it initializes a session, discovers a tool whose name matches the provided regular expression, calls that tool with generated arguments, collects text outputs from the tool response, and returns the concatenated text.
 
-It also manages a session id, enforces a 25s timeout, and treats server event-stream responses as possibly multi-part JSON messages.
+It also handles session IDs, a 25s abort timeout, and basic error checks for HTTP and MCP-level errors.
 
 
-server is the URL of the MCP endpoint to POST requests to; pick is a RegExp used to choose a tool by name from the server's tools list; makeArgs is a function that receives the tool's input property names and should return the arguments object to pass when calling the selected tool.
+server is the URL of the MCP server to contact; pick is a RegExp used to choose a tool by name from the server's tools list; makeArgs is a function that receives the tool's input property names (array of strings) and returns the arguments object to pass to the tools/call request.
 
-Returns a string composed by concatenating all 'text' type content items from the tool call result, or throws an Error if the tool is missing, the call produces no text, or the server reports an error.
+Returns a single string made by joining the tool response's text-type content items with newlines, or throws on errors or if the output is empty.
 
 #### Parameters
 
@@ -1150,14 +1153,12 @@ function webUrl(s)
 
 #### Description
 
-Attempts to parse the input string as an HTTPS or HTTP URL (if the string does not start with a scheme it prepends https://) and performs several validation checks on the resulting URL.
+Attempts to parse the input s as a web URL, prepending "https://" if the input lacks an http/https scheme.
 
-If the URL passes protocol, credential, hostname and disallowed-hostname checks, the function returns the normalized href string; otherwise it returns null.
+It returns the URL's href only if the parsed URL uses the http or https protocol and its hostname passes several safety checks (no username or password, contains a dot, is not purely numeric/dotted, does not start with '[' and does not end with .local, .internal, or .localhost); otherwise it returns null.
 
 
-s is the input string to be interpreted as a web address; the function treats it as a URL and will prepend "https://" if no scheme is present.
-
-Returns the URL's href string when the parsed URL uses http or https, has no username/password, has a hostname containing a dot and not purely numeric, does not start with '[' and does not end with .local, .internal, or .localhost; otherwise returns null.
+Returns the URL's normalized href string when the input is a valid http/https URL that passes the hostname and credential checks, or null on failure.
 
 #### Parameters
 
@@ -1185,14 +1186,14 @@ async function useTool(env, user, content)
 
 #### Description
 
-Parses a command string in content for three supported tool prefixes (/web, /docs, /wiki), validates arguments, enforces per-user and global rate limits by consuming tokens, invokes the appropriate external helper to fetch read-only data, and returns the original content (truncated) followed by a labeled snippet of the fetched external result.
+Parses a command string in content that starts with /web, /docs, or /wiki and runs a corresponding external tool action (fetch a web page via a browser, search Cloudflare docs, or query a DeepWiki repo).
 
-The function throws specific tool error messages and HTTP-like status codes when validation, rate limits, or external tool calls fail.
+It enforces simple argument validation, checks for an available in-process browser when needed, applies user- and global-rate limits via take(), executes the selected tool, and returns the original content with a prefixed note and a slice of the tool's result appended.
 
 
-env is an environment object providing BROWSER and token-taking helpers; user is an optional user object whose uid is used for per-user rate limiting; content is the command string to parse (must start with /web, /docs, or /wiki and include the required arguments).
+env is an environment object used to access services like env.BROWSER and rate-limit counters; user is an optional user object whose uid is used to apply per-user rate limits; content is the command string to parse and execute.
 
-Returns a single string consisting of up to the first 1000 characters of the original content, a separator and label, and up to 8000 characters of the external tool's result.
+Returns a string consisting of the original content (truncated to 1000 chars) followed by a labeled note and a truncated slice of the external tool's result (up to 8000 chars).
 
 #### Parameters
 
@@ -1222,9 +1223,14 @@ function pwaRoute(path)
 
 #### Description
 
-Given a request path string, this function returns a Response for certain PWA-related assets: it serves a JSON manifest at "/manifest.webmanifest", a JavaScript service worker at "/sw.js", and base64-decoded PNG icons for any path present in the ICONS object; if the path does not match any of these cases it returns null.
+Given a request path, the function returns an appropriate Response object for PWA assets: it serves a JSON manifest at "/manifest.webmanifest", the service worker script at "/sw.js", or a PNG icon when the path matches a key in the ICONS object.
 
-Returns a Response object with appropriate content-type and cache-control headers for matched paths, or null when the path is not handled.
+If none of those conditions match, it returns null.
+
+
+path is the requested path string used to decide which asset to return (manifest, service worker, or an icon key in ICONS).
+
+Returns a Response object containing the requested asset with appropriate Content-Type and Cache-Control headers, or null if the path is not handled.
 
 #### Parameters
 
