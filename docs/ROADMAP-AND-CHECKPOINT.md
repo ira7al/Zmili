@@ -10,10 +10,17 @@
 - Public production smoke checks passed; authenticated end-to-end acceptance remains open.
 - Acceptance checklist: https://github.com/ira7al/Zmili/issues/26
 - Roadmap tracker: https://github.com/ira7al/Zmili/issues/37
-- README currently identifies `lite/` as editable source and `worker.js` as generated output. Reconcile source-of-truth before production code changes.
+- Source-of-truth was reconciled in PR #43: production is the root multi-module Worker graph (`worker.js`, `agent-core.js`, `agent-runtime.js`, `ai-router.js`). The `lite/` folder in checkpoint v10 is a legacy snapshot; its build output omits Agent Core and must not be deployed.
 - D1 is SQLite and has no PostgreSQL-style native RLS. Enforce tenant isolation in server-side queries using authenticated identity, with cross-user negative tests.
 - GitLab connection resolves to an old empty project `zmilivn1/zmilivn`; do not treat it as the Zmili mirror without owner confirmation.
 - Gmail profile lookup returned no connected profile data. Namecheap capability currently verified only for domain availability checks.
+
+## Latest verified progress (2026-12-31)
+- PR #41 added a read-only workflow to recover the archived source; the artifact extraction passed. Inspection proved the archived `lite/` build is legacy and cannot reproduce current production Agent Core.
+- PR #42 merged six D1-mock tests for user-scoped run history/detail, approval listing/ownership and cancellation ownership. Agent Core CI passed on the PR and on `main`.
+- Worker validation and production public smoke checks passed on the resulting `main` commit `8d218383c5ff39e27e09452bfc08464f0aa49450`.
+- These are code/test/documentation improvements only; no production Worker deployment or D1 migration was performed in these PRs.
+- P0 remains open: authenticated GitHub OAuth, repository write flow, memory CRUD with two real users, approvals, Telegram, PWA offline and APK signing still need end-to-end evidence.
 
 ## Phases
 
