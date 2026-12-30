@@ -28,7 +28,7 @@ const TASK_PROVIDER_ORDER = {
 export function classifyTask(messages = []) {
   const latest = [...messages].reverse().find((message) => message.role === "user");
   const text = String(latest?.content || "").slice(0, 6000).toLowerCase();
-  if (/(\\b(code|coding|debug|bug|fix|refactor|javascript|typescript|python|sql|worker|api)\\b|كود|برمجة|صلح الكود|خطأ برمجي)/i.test(text)) return "coding";
+  if (/(code|coding|debug|bug|fix|refactor|javascript|typescript|python|sql|worker|api|كود|برمجة|صلح الكود|خطأ برمجي)/i.test(text)) return "coding";
   if (/(summari[sz]e|document|research|long context|analy[sz]e this file|تلخيص|لخص|مستند|بحث معمق|ملف كامل)/i.test(text)) return "long_context";
   if (/(classif|extract|categor|tagging|sentiment|تصنيف|استخرج|استخراج|وسم|كيانات|مشاعر)/i.test(text)) return "classification";
   if (/(architect|system design|plan|strategy|compare|reason|math|معمارية|هندسة|خطة|قارن|حلل|استدلال|رياضيات)/i.test(text)) return "reasoning";
