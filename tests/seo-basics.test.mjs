@@ -9,6 +9,7 @@ test('homepage exposes Arabic SEO metadata and canonical URL', () => {
   assert.ok(source.includes('زميلي مساحة عمل عربية تجمع مساعد الذكاء الاصطناعي'));
   assert.ok(source.includes('https://zmili.irahal.online/'));
   assert.ok(source.includes('زميلي | مساحة عمل عربية للذكاء الاصطناعي وإدارة المهام'));
+  assert.ok(source.includes('media=') && source.includes('print') && source.includes('preload'));
 });
 
 test('public robots and sitemap routes are defined without indexing private areas', () => {
