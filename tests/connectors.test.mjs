@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { CONNECTOR_CATALOG, getConnectorStatuses } from "../connectors.js";
+
+test("catalog includes the requested service integrations", () => {
+  const ids = CONNECTOR_CATALOG.map((item) => item.id);
+  for (const id of ["cloudflare", "deep-research", "study", "coder", "app-developer", "web-developer", "notion", "gmail", "github", "gitlab", "namecheap"]) {
+    assert.ok(ids.includes(id), "missing connector: " + id);
+  }
+});
+
+test("connector status exposes configuration state without secret values", () => {
+  const env = {
+    TOKEN_KEY: "configured",
+    CLOUDFLARE_API_TOKEN: "secret-value",
+    CLOUDFLARE_ACCOUNT_ID: "account-id",
+    GOOGLE_CLIENT_ID: "google-id",
+    GOOGLE_CLIENT_SECRET: "google-secret",
+  };
+  const items = getConnectorStatuses(env, { githubTokenStored: true });
+  assert.equal(items.find((item) => item.id === "github").status, "connected");
+  assert.equal(items.find((item) => item.id === "cloudflare").status, "credentials_configured");
+  assert.equal(items.find((item) => item.id === "gmail").status, "credentials_configured");
+  assert.equal(JSON.stringify(items).includes("secret-value"), false);
+  assert.equal(JSON.stringify(items).includes("google-secret"), false);
+});
+
+test("unconfigured and handoff integrations are reported honestly", () => {
+  const items = getConnectorStatuses({});
+  assert.equal(items.find((item) => item.id === "notion").status, "needs_setup");
+  assert.equal(items.find((item) => item.id === "deep-research").status, "planned");
+  assert.equal(items.find((item) => item.id === "study").status, "planned");
+  assert.equal(items.find((item) => item.id === "coder").status, "handoff_only");
+  assert.equal(items.find((item) => item.id === "app-developer").status, "handoff_only");
+  assert.equal(items.find((item) => item.id === "web-developer").status, "handoff_only");
+});

@@ -42,7 +42,8 @@ jobs:
             '/memory/api',
             '/approvals/api',
             '/telegram/webhook',
-            '/manifest.webmanifest'
+            '/manifest.webmanifest',
+            '/integrations/api'
           ];
           const missing = required.filter(route => !source.includes(route));
           if (missing.length) {
