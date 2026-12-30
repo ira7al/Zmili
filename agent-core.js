@@ -127,6 +127,7 @@ export async function runAgentLoop(options = {}) {
         signal,
       });
     } catch (error) {
+      if (isAbort(signal)) return finish("cancelled", { reason: "aborted" });
       return finish("failed", { reason: "model_error", error: asText(error?.message || "model_failed", 200) });
     }
 
@@ -216,6 +217,7 @@ export async function runAgentLoop(options = {}) {
         toolError = null;
         break;
       } catch (error) {
+        if (isAbort(signal)) return finish("cancelled", { reason: "aborted", tool: tool.name });
         toolError = error;
         const retryable = error?.retryable === true;
         if (!tool.idempotent || !retryable || attempt >= retries) break;
