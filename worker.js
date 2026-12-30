@@ -210,15 +210,23 @@ async function adminRoute(req,env,url){
 // بوت تليجرام: محادثات خاصة بس، بحصة لكل شخص، من غير أدوات ولا تنفيذ
 const tgKey=async env=>(await sha("tg-webhook:"+env.TELEGRAM_BOT_TOKEN)).slice(0,48);
 const tg=async(env,method,body)=>(await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})).json();
+// كل الرسائل بتتحفظ، وللموديل بنبعت الأحدث + القديم المرتبط بالسؤال في حدود 6000 حرف
+async function tgRecall(env,id,text){
+ const q=async(where,args,n)=>(await env.DB.prepare("SELECT id,role,content FROM tg_history WHERE chat=?"+where+" ORDER BY id DESC LIMIT "+n).bind(id,...args).all()).results;
+ const recent=await q("",[],8),words=[...new Set(text.split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>2))].sort((a,b)=>b.length-a.length).slice(0,5);
+ const old=words.length?await q(" AND ("+words.map(()=>"content LIKE ?").join(" OR ")+")",words.map(w=>"%"+w+"%"),20):[];
+ let room=6000;const pick=new Map();
+ for(const x of[...recent.slice(0,4),...old,...recent]){if(pick.has(x.id)||room<=0)continue;const c=x.content.slice(0,Math.min(1500,room));room-=c.length;pick.set(x.id,{role:x.role,content:c})}
+ return[...pick.keys()].sort((a,b)=>a-b).map(k=>pick.get(k))}
 async function tgReply(env,chat,text){
  const id="tg:"+chat,say=t=>tg(env,"sendMessage",{chat_id:chat,text:t});
- if(text==="/start")return say("أهلاً، أنا زميلي. ابعتلي سؤالك. (بفتكر آخر كام رسالة. /new يمسحهم)");
+ if(text==="/start")return say("أهلاً، أنا زميلي. ابعتلي سؤالك. (بحفظ كل رسائل محادثتنا عشان أفتكرها. /forget يمسحها كلها)");
  const left=Math.max(0,USER_LIMIT-await used(env,id));
  // أسئلة الرصيد بيرد عليها الكود بالأرقام الحقيقية، مش الموديل
- if(/توك[ي]?ن|tokens?\b|\/quota/i.test(text))return say("باقي لك النهارده "+left+" من "+USER_LIMIT+" توكن. ده حد استخدام مجاني بيتجدد 12 بالليل بتوقيت UTC، مش رصيد ولا فلوس: ما يتباعش ولا يتحول.");
+ if(/^\/quota|(معانا|معايا|باقي|فاضل|رصيد|كام|قد ايه).*(توك[ي]?ن|tokens?)|(توك[ي]?ن|tokens?).*(معانا|معايا|باقي|فاضل|رصيد|كام|قد ايه)/i.test(text))return say("باقي لك النهارده "+left+" من "+USER_LIMIT+" توكن. ده حد استخدام مجاني بيتجدد 12 بالليل بتوقيت UTC، مش رصيد ولا فلوس: ما يتباعش ولا يتحول.");
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS tg_history(id INTEGER PRIMARY KEY AUTOINCREMENT,chat TEXT NOT NULL,role TEXT NOT NULL,content TEXT NOT NULL)").run();
- if(text==="/new"){await env.DB.prepare("DELETE FROM tg_history WHERE chat=?").bind(id).run();return say("بدأنا محادثة جديدة")}
- const past=(await env.DB.prepare("SELECT role,content FROM tg_history WHERE chat=? ORDER BY id DESC LIMIT 6").bind(id).all()).results.reverse().map(x=>({role:x.role,content:x.content}));
+ if(text==="/forget"){await env.DB.prepare("DELETE FROM tg_history WHERE chat=?").bind(id).run();return say("مسحت كل اللي حافظه من محادثتنا")}
+ const past=await tgRecall(env,id,text);
  const max=1500,reserve=max+Math.ceil(past.reduce((n,x)=>n+x.content.length,text.length)/2)+300;
  if(!await take(env,id,reserve,USER_LIMIT))return say("حصتك النهارده خلصت");
  if(!await take(env,"*",reserve,ALL_LIMIT)){await add(env,id,-reserve);return say("الخدمة وصلت حدها اليومي")}
@@ -226,8 +234,7 @@ async function tgReply(env,chat,text){
  catch(e){await add(env,id,-reserve);await add(env,"*",-reserve);return say("حصلت مشكلة في الرد")}
  const real=r.usage&&r.usage.total_tokens||reserve;await add(env,id,real-reserve);await add(env,"*",real-reserve);
  const answer=String(r.response||"معنديش رد").slice(0,4000);
- for(const [role,c] of [["user",text],["assistant",answer]])await env.DB.prepare("INSERT INTO tg_history(chat,role,content) VALUES(?,?,?)").bind(id,role,c.slice(0,2000)).run();
- await env.DB.prepare("DELETE FROM tg_history WHERE chat=? AND id NOT IN (SELECT id FROM tg_history WHERE chat=? ORDER BY id DESC LIMIT 6)").bind(id,id).run();
+ for(const [role,c] of [["user",text],["assistant",answer]])await env.DB.prepare("INSERT INTO tg_history(chat,role,content) VALUES(?,?,?)").bind(id,role,c.slice(0,4000)).run();
  return say(answer)}
 async function telegramRoute(req,env,url,ctx){
  if(!env.TELEGRAM_BOT_TOKEN)return json({error:"تليجرام لسه ما اتفعلش"},503);
