@@ -45,7 +45,9 @@ jobs:
             '/manifest.webmanifest',
             '/integrations/api',
             '/upgrade',
-            '/agent/tools'
+            '/agent/tools',
+            '/robots.txt',
+            '/sitemap.xml'
           ];
           const missing = required.filter(route => !source.includes(route));
           if (missing.length) {
@@ -53,6 +55,24 @@ jobs:
             process.exit(1);
           }
           console.log('Required route markers found.');
+          NODE
+
+      - name: Check mobile SEO and accessible controls
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const source = readFileSync('worker.js', 'utf8');
+          const required = ['name=', 'description', 'og:description', 'aria-label=', 'إرفاق', '/robots.txt', '/sitemap.xml'];
+          const missing = required.filter((marker) => !source.includes(marker));
+          if (missing.length) {
+            console.error('Missing SEO/accessibility markers:', missing.join(', '));
+            process.exit(1);
+          }
+          if (source.includes('else fetch(')) {
+            console.error('A missing APK must not be probed on every page load.');
+            process.exit(1);
+          }
+          console.log('SEO metadata, crawler routes and attachment label are present; missing APK probe is absent.');
           NODE
 
       - name: Test development launchpad module
@@ -63,7 +83,7 @@ jobs:
       - name: Smoke-test public production pages
         run: |
           set -euo pipefail
-          for path in / /repo /manifest.webmanifest; do
+          for path in / /repo /manifest.webmanifest /robots.txt /sitemap.xml; do
             code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
             test "$code" = "200" || { echo "Expected HTTP 200 for ${path}, got ${code}"; exit 1; }
           done
