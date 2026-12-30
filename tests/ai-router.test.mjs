@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ask, getAIStatus, canUseExternalTools, classifyTask } from "../ai-router.js";
+import { ask, getAIStatus, canUseExternalTools, classifyTask, billableTokens } from "../ai-router.js";
 
 test("defaults to safe mock mode and never calls a provider", async () => {
   let calls = 0;
@@ -91,4 +91,11 @@ test("mock response includes a task label without contacting a provider", async 
   const result = await ask({}, [{ role: "user", content: "Fix this API bug" }], 80);
   assert.equal(result.task, "coding");
   assert.equal(result.provider, "mock");
+});
+
+test("mock and unconfigured providers consume no inference quota", () => {
+  assert.equal(billableTokens({ provider: "mock", usage: null }, 1200), 0);
+  assert.equal(billableTokens({ provider: "unconfigured", usage: null }, 1200), 0);
+  assert.equal(billableTokens({ provider: "openai", usage: { total_tokens: 73 } }, 1200), 73);
+  assert.equal(billableTokens({ provider: "anthropic", usage: null }, 1200), 1200);
 });
