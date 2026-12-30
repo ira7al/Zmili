@@ -1,7 +1,7 @@
 # زميلي — ابدأ من هنا (نقطة حفظ 2026-12-30)
 
 العنوان: https://zmili.irahal.online · Worker: `smart-agent` · D1: `smart-db`
-المنشور هو **النسخة الخفيفة** (`lite/`). النسخة الكاملة (`src/`، شرحها في README-full.md) ما اتنشرتش.
+النسخة المنشورة الحالية هي Worker متعدد الوحدات من ملفات الجذر: `worker.js` كنقطة دخول، ويستورد `agent-core.js` و`agent-runtime.js` و`ai-router.js`. **تصحيح مصدر الكود:** مجلد `lite/` داخل `zameely-checkpoint-v10.zip` لقطة قديمة (legacy v10) وليست مصدر النسخة المنشورة الحالية؛ `lite/build.py` ينتج Worker أقدم لا يحتوي Agent Core. لا تنشر ناتج `lite/build.py` فوق الإنتاج. التفاصيل في [docs/SOURCE-OF-TRUTH.md](docs/SOURCE-OF-TRUTH.md).
 
 ## الحالة
 - [x] شات على Workers AI، وحصة يومية 20,000 توكن للمستخدم و200,000 للخدمة
@@ -52,7 +52,7 @@
 آخر إضافة: مزود AI اختياري، ورسائل أخطاء الشات بالإنجليزي (اختبار محلي، لسه على الموقع).
 للمزود: `AI_API_KEY` (Secret) و `AI_BASE_URL` و `AI_MODEL`. المحادثات ساعتها بتتبعت للمزود ده وتكلفتها على صاحب المفتاح.
 
-المصدر في آخر `zameely-checkpoint-*.zip`: فك الضغط، عدّل في `lite/`، ابني واختبر، وارفع `worker.js`.
+ملف `zameely-checkpoint-v10.zip` مرجع تاريخي فقط. لا تعدّل `lite/` داخله ولا تنشر ناتجه على الإنتاج؛ استخدم ملفات الجذر الحالية، وراجع `docs/SOURCE-OF-TRUTH.md` قبل أي تغيير في مسار البناء.
 
 | الباقي بالترتيب | المطلوب من صاحب المشروع | تبدأ منين |
 |---|---|---|
@@ -72,7 +72,7 @@
 python3 lite/build.py
 for t in lite/*test.mjs; do node $t || break; done
 ```
-التعديل في `lite/server.js` و `repo.js` و `page.html`، مش في `worker.js` (بيتولد).
+التعديل الحالي يكون في وحدات Worker بالجذر (`worker.js` وملف الوحدة المناسب). لا تعتبر `lite/worker.js` ناتجًا صالحًا لإصدار الإنتاج الحالي.
 
 
 ## Multi-provider AI (2026-12-30)
