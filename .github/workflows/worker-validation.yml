@@ -1,0 +1,69 @@
+name: Worker validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax-and-live-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate Worker JavaScript syntax
+        run: node --input-type=module --check < worker.js
+
+      - name: Check required route handlers are present
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const source = readFileSync('worker.js', 'utf8');
+          const required = [
+            '(login|callback)',
+            '/chat',
+            '/repo/file',
+            '/repo/pr',
+            '/memory/api',
+            '/approvals/api',
+            '/telegram/webhook',
+            '/manifest.webmanifest'
+          ];
+          const missing = required.filter(route => !source.includes(route));
+          if (missing.length) {
+            console.error('Missing route markers:', missing.join(', '));
+            process.exit(1);
+          }
+          console.log('Required route markers found.');
+          NODE
+
+      - name: Smoke-test public production pages
+        run: |
+          set -euo pipefail
+          for path in / /repo /manifest.webmanifest; do
+            code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
+            test "$code" = "200" || { echo "Expected HTTP 200 for ${path}, got ${code}"; exit 1; }
+          done
+
+      - name: Verify protected routes and GitHub App token setup
+        run: |
+          set -euo pipefail
+          for path in /memory/api /approvals/api "/repo/file?repo=ira7al%2FZmili&path=worker.js"; do
+            code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
+            test "$code" = "401" || { echo "Expected HTTP 401 for unauthenticated ${path}, got ${code}"; exit 1; }
+          done
