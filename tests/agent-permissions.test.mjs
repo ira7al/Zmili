@@ -6,7 +6,14 @@ function makeDb({ tools = [], grants = [], revokeChanges = 1 } = {}) {
  const calls=[];
  return {
   calls,
-  async batch(statements) {\n   const out=[];\n   for(const statement of statements){calls.push({method:"batch",sql:statement.sql,params:statement.params});out.push({meta:{changes:statement.sql.includes("UPDATE tool_grants")?revokeChanges:statement.sql.includes("INSERT INTO audit_events")&&revokeChanges?1:0}});}\n   return out;\n  },
+  async batch(statements) {
+   const out=[];
+   for(const statement of statements){
+    calls.push({method:"batch",sql:statement.sql,params:statement.params});
+    out.push({meta:{changes:statement.sql.includes("UPDATE tool_grants")?revokeChanges:statement.sql.includes("INSERT INTO audit_events")&&revokeChanges?1:0}});
+   }
+   return out;
+  },
   prepare(sql) {
    let params=[];
    return {
