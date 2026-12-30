@@ -1,104 +1,115 @@
-<details><summary>Directory Metadata (for smart change detection)</summary>
+# 📚 Zmili Documentation
 
-```json
-{
-  "doc_type": "directory_index",
-  "directory_path": "_docs",
-  "directory_hash": "2f20ac387b623771ad3e68e13b9dd98216a64c580dc163e6e97ad8c1fc7fc9f6",
-  "file_count": 1,
-  "file_hashes": {
-    "worker.js": "ae0acef70b17e5b6"
-  }
-}
+Welcome to the complete documentation for this repository. This documentation is automatically generated and maintained by Woden Docbot.
+
+![Files Documented: 1](https://img.shields.io/badge/Files_Documented-1-blue) ![Coverage: 100%](https://img.shields.io/badge/Coverage-100%-green) ![Last Updated: 2026-12-30](https://img.shields.io/badge/Last_Updated-2026--12--30-gray)
+
+
+
+---
+
+> A root-level index and developer guide for worker utilities that implement HTTP and background tasks and integrate with GitHub, Telegram, and an internal memory/approval service.
+
+
+
+## 📖 Overview
+
+Zmili is an index and developer guide for the repository's root-level worker utilities. At the root it exposes a key implementation file, worker.js, which implements HTTP handling and background worker logic and integrates with GitHub, Telegram, and an internal memory/approval service. The README.md, wrangler.jsonc, and zameely-checkpoint-v6.zip are listed at the root as supporting artifacts.
+
+Two subdirectories (.github and public) are present and included in the index so developers know they exist; their contents are not detailed here. Together, the root worker implementation and these repository artifacts form the operational surface of the service, with worker.js as the runtime entry point and the other files providing metadata, deployment configuration, or static assets.
+
+
+### 🧩 Key Components
+
+| Component | Purpose | Technologies |
+| --- | --- | --- |
+| **worker.js** | Runtime entry point implementing HTTP handlers and background worker utilities; integrates with GitHub, Telegram, and the internal memory/approval service. | `JavaScript` |
+| **README.md** | Repository index and developer guide pointing to the root worker implementation and supporting artifacts. | N/A |
+| **wrangler.jsonc** | Repository-level deployment/configuration artifact listed at the root. | N/A |
+| **zameely-checkpoint-v6.zip** | A root-level repository artifact included in the index; contents are not documented here. | N/A |
+| **.github** | Repository subdirectory present in the project; contents are acknowledged but not detailed in this index. | N/A |
+| **public** | Subdirectory for static or public assets; included in the index but not described in detail. | N/A |
+
+
+
+
+**Component Architecture:**
+
+```mermaid
+graph TD
+    C0[worker.js]
+    C1[README.md]
+    C2[wrangler.jsonc]
+    C3[zameely-checkpoint-v6.zip]
+    C4[.github]
+    C5[public]
+    C0 --> C1
+    C1 --> C2
+    C2 --> C3
 ```
 
-</details>
+### 🏗️ Architecture
 
-[Documentation Home](README.md)
+Flat repository with a single runtime file (worker.js) at the root, accompanied by README and configuration artifacts, plus .github and public subdirectories for metadata and static assets.
 
----
+### 💡 Use Cases
 
-# 📁 _docs
-
-> **Purpose:** Index and developer guide for root-level worker utilities and supporting repository artifacts, helping developers locate entry points and understand integration points with GitHub, Telegram, and the internal memory/approval service.
-> 
-
-![Organization: Hierarchical](https://img.shields.io/badge/Organization-Hierarchical-blue)
-
-## 📑 Table of Contents
+- ✦ Locating the runtime entry point (worker.js) for HTTP and background worker utilities
+- ✦ Understanding integration points with GitHub, Telegram, and the internal memory/approval service
+- ✦ Referencing repository artifacts and deployment configuration (README.md, wrangler.jsonc) and static/public assets
 
 
-- [Overview](#overview)
-- [Subdirectories](#subdirectories)
-- [All Files](#all-files)
-- [Dependencies](#dependencies)
-- [Architecture Notes](#architecture-notes)
+
+### 🔧 Technologies
+
+
+**Languages:** ![JavaScript: ](https://img.shields.io/badge/JavaScript--blue)
 
 ---
 
-## Overview
+## 📑 Documentation Sections
 
-This directory acts as a high-level index for the repository root. At the root level there is a key implementation file, worker.js, which implements a collection of HTTP and background worker utilities for a web service that integrates with GitHub, Telegram, and an internal memory/approval system. Also present at the root are repository artifacts (README.md, wrangler.jsonc, zameely-checkpoint-v6.zip) which are listed here but not documented in detail in this index.
+### Files at the repository root
 
-Two subdirectories are present: .github and public. This README does not attempt to describe their contents in detail because they were not documented in the input; they are included in the index so developers know these subdirectories exist. Together, the root-level worker implementation and these supporting artifacts/subdirectories form the operational surface of the service: worker.js contains the runtime logic for HTTP handling and background tasks while the other files and folders provide repository metadata, deployment configuration, or static/public assets as applicable.
-
-
-### File Organization
-
-Root-level runtime implementation (worker.js) is placed at repository root to serve as the primary entry point for HTTP and background worker logic. Documentation, configuration, and binary artifacts are co-located at root. Additional concerns such as CI and static assets are organized into the .github and public subdirectories respectively (subdirectory contents not documented here).
-
-## 📂 Subdirectories
-
-This directory contains the following subdirectories:
-
-### [📁 .github](./.github/README.md)
-
-**Purpose:** Repository-level GitHub configuration and CI workflows (contents not documented here).
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
+- [worker.js](./worker.js.md)
 
 ---
 
-### [📁 public](./public/README.md)
+## 📊 Documentation Statistics
 
-**Purpose:** Public/static assets for the service (contents not documented here).
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
-
----
-## 📂 All Files
-
-| File | Type |
-| --- | --- |
-| [worker.js](./worker.js.md) | 📜 JavaScript |
-
-## Dependencies
-
-### External Dependencies
-
-| Dependency | Usage |
-| --- | --- |
-| `GitHub API` | worker.js integrates with GitHub for service interactions (webhooks or API usage). |
-| `Telegram API` | worker.js integrates with Telegram for messaging or bot interactions. |
-
-### Internal Dependencies
-
-| Dependency | Usage |
-| --- | --- |
-| [internal memory/approval system](../internal memory/approval system.md) | worker.js uses an internal memory and approval system for state and decision workflows. |
-
-## Architecture Notes
-
-- The runtime logic and integration points are centralized in a single root-level module (worker.js) to simplify entry-point discovery and deployment.
-- External service integrations (GitHub, Telegram) and an internal memory/approval system are explicit integration targets for the worker utilities; follow existing call patterns in worker.js when extending integrations.
+- **Files Documented**: 1
+- **Directories**: 1
+- **Coverage**: 100%
+- **Eligible Source Files**: 1
+- **Last Updated**: 2026-12-30
 
 ---
 
-## Navigation
+## 🧭 How to Navigate
 
-**↑ Parent Directory:** [Go up](../README.md)
-**🔗 Related:** [.github](./.github/README.md) • [public](./public/README.md)
+> ℹ️ **INFO**
+> Each directory has its own README.md with detailed information about that section. Use the breadcrumb navigation at the top of each page to navigate back to parent directories.
+
+### Navigation Features
+
+- **Breadcrumbs** - At the top of each page, showing your current location
+- **Directory READMEs** - Each folder has a comprehensive overview
+- **File Documentation** - Click through to individual file documentation
+- **Search** - Use GitHub's search or your IDE's search functionality
 
 ---
 
-*Generated by Woden Docbot*
+## 🤖 About Woden DocBot
+
+This documentation is automatically generated and kept up-to-date by Woden DocBot, an AI-powered documentation assistant. DocBot analyzes code on every pull request and updates documentation to reflect changes.
+
+### Features
+
+- **Automatic Updates** - Documentation updates on every PR
+- **Comprehensive Coverage** - Files, functions, classes, and directories
+- **Smart Navigation** - Breadcrumbs, related files, and parent links
+- **AI-Powered** - Uses Azure GPT models for intelligent documentation generation
+
+---
+
+*Generated by Woden DocBot for Zmili*
