@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
+import { readFileSync } from "node:fs";
 import { MANIFEST, OFFLINE_HTML, SW, pwaRoute } from "../pwa.js";
 
 test("PWA manifest and offline fallback routes are served safely", async () => {
@@ -98,4 +99,13 @@ test("service worker caches only the offline shell and public static assets", as
   });
   assert.equal(await (await staticResponse).text(), "manifest");
   assert.equal(puts, 1);
+});
+
+test("PWA update notice asks before reloading an active session", () => {
+  const workerSource = readFileSync(new URL("../worker.js", import.meta.url), "utf8");
+  assert.match(workerSource, /navigator\.serviceWorker\.register\("\/sw\.js"\)\.then/);
+  assert.match(workerSource, /addEventListener\("controllerchange"/);
+  assert.match(workerSource, /Refresh after saving your work/);
+  assert.match(workerSource, /حدّث الصفحة بعد ما تحفظ شغلك/);
+  assert.match(workerSource, /updateButton\.addEventListener\("click",function\(\)\{location\.reload\(\)\}\)/);
 });
