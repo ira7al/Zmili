@@ -14,6 +14,8 @@ function makeDb({ runs = [], approvals = [] } = {}) {
     prepare(sql) {
       let params = [];
       return {
+        get sql() { return sql; },
+        get params() { return params; },
         bind(...values) {
           params = values;
           return this;
@@ -49,6 +51,13 @@ function makeDb({ runs = [], approvals = [] } = {}) {
           return { results: [] };
         },
       };
+    },
+    async batch(statements) {
+      calls.push({ method: "batch", statements: statements.map((statement) => ({
+        sql: statement.sql,
+        params: statement.params,
+      })) });
+      return statements.map((_, index) => ({ meta: { changes: index === 0 ? 1 : 1 } }));
     },
   };
   return db;
@@ -110,6 +119,13 @@ test("the owner can cancel their own run", async () => {
   const result = await cancelAgentRun({ DB }, "bob", "run-bob");
   assert.equal(result.ok, true);
   assert.equal(result.status, "cancelled");
-  const update = DB.calls.find((call) => call.sql.includes("UPDATE agent_runs SET cancel_requested=1"));
+  const batch = DB.calls.find((call) => call.method === "batch");
+  assert.ok(batch, "cancellation, approval invalidation, and audit should share one D1 batch");
+  assert.equal(batch.statements.length, 3);
+  const update = batch.statements[0];
+  assert.match(update.sql, /run_id=\? AND user_id=\?/);
   assert.deepEqual(update.params.slice(1, 3), ["run-bob", "bob"]);
+  assert.match(batch.statements[1].sql, /INSERT INTO audit_events.*SELECT.*WHERE changes\(\)=1/);
+  assert.match(batch.statements[2].sql, /user_id=\?.*status='pending'/);
+  assert.deepEqual(batch.statements[2].params.slice(1, 3), ["run-bob", "bob"]);
 });
