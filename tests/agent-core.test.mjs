@@ -36,6 +36,7 @@ test("executes an authorized tool and feeds its result back to the model", async
       name: "lookup",
       description: "Read a value",
       risk: "read",
+      validateInput: async (input) => typeof input.key === "string",
       idempotent: true,
       execute: async ({ idempotencyKey }) => {
         assert.equal(idempotencyKey, "run-2:0:lookup");
@@ -57,7 +58,7 @@ test("does not execute a tool while approval is pending", async () => {
     userId: "user-1",
     goal: "Send a message",
     model: async () => ({ type: "tool_call", tool: "send", input: { text: "hello" } }),
-    tools: [{ name: "send", risk: "external_write", execute: async () => { executed = true; } }],
+    tools: [{ name: "send", risk: "external_write", validateInput: async () => true, execute: async () => { executed = true; } }],
     authorize: async () => ({ allowed: false, requiresApproval: true, approvalId: "approval-9" }),
   });
   assert.equal(result.status, "waiting_approval");
@@ -80,7 +81,7 @@ test("blocks unknown tools and denied permissions", async () => {
     userId: "user-1",
     goal: "Read a private file",
     model: async () => ({ type: "tool_call", tool: "read", input: {} }),
-    tools: [{ name: "read", execute: async () => "secret" }],
+    tools: [{ name: "read", risk: "read", validateInput: async () => true, execute: async () => "secret" }],
     authorize: async () => ({ allowed: false, reason: "missing_scope" }),
   });
   assert.equal(denied.status, "blocked");
@@ -100,6 +101,8 @@ test("retries only retryable failures from idempotent tools", async () => {
     model: async () => proposals.shift(),
     tools: [{
       name: "read",
+      risk: "read",
+      validateInput: async () => true,
       idempotent: true,
       execute: async () => {
         attempts += 1;
@@ -124,7 +127,7 @@ test("stops at the configured step limit", async () => {
     goal: "Keep working",
     maxSteps: 2,
     model: async () => ({ type: "tool_call", tool: "read", input: {} }),
-    tools: [{ name: "read", idempotent: true, execute: async () => "ok" }],
+    tools: [{ name: "read", risk: "read", validateInput: async () => true, idempotent: true, execute: async () => "ok" }],
     authorize: async () => ({ allowed: true }),
   });
   assert.equal(result.status, "max_steps_reached");
