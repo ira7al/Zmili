@@ -115,11 +115,15 @@ export async function decideAgentApproval(env,userId,id,action){
 export async function cancelAgentRun(env,userId,id="latest"){
  await init(env);if(id==="latest"){const latest=await env.DB.prepare("SELECT run_id,status FROM agent_runs WHERE user_id=? AND status IN ('queued','running','waiting_approval') ORDER BY created_at DESC LIMIT 1").bind(userId).first();if(!latest)return{ok:false,error:"مفيش مهمة شغالة دلوقتي"};id=latest.run_id}const row=await env.DB.prepare("SELECT status FROM agent_runs WHERE run_id=? AND user_id=?").bind(id,userId).first();if(!row)return{ok:false,error:"المهمة غير موجودة"};
  if(!["queued","running","waiting_approval"].includes(row.status))return{ok:false,error:"المهمة انتهت بالفعل"};
- const changed=await env.DB.prepare("UPDATE agent_runs SET cancel_requested=1,status='cancelled',updated_at=? WHERE run_id=? AND user_id=? AND status IN ('queued','running','waiting_approval')").bind(Date.now(),id,userId).run();
- if(!changed.meta.changes)return{ok:false,error:"المهمة انتهت بالفعل"};
+ const now=Date.now();
+ const results=await env.DB.batch([
+  env.DB.prepare("UPDATE agent_runs SET cancel_requested=1,status='cancelled',updated_at=? WHERE run_id=? AND user_id=? AND status IN ('queued','running','waiting_approval')").bind(now,id,userId),
+  env.DB.prepare("INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) SELECT ?,?,?,?,? WHERE changes()=1").bind(userId,id,"run.cancel_requested","{}",now),
+  env.DB.prepare("UPDATE agent_approvals SET status='cancelled',decided_at=? WHERE run_id=? AND user_id=? AND status='pending' AND EXISTS(SELECT 1 FROM agent_runs WHERE run_id=? AND user_id=? AND status='cancelled' AND cancel_requested=1 AND updated_at=?)").bind(now,id,userId,id,userId,now)
+ ]);
+ if(!results?.[0]?.meta?.changes)return{ok:false,error:"المهمة انتهت بالفعل"};
  active.get(id)?.abort();
- await env.DB.prepare("UPDATE agent_approvals SET status='cancelled',decided_at=? WHERE run_id=? AND user_id=? AND status='pending'").bind(Date.now(),id,userId).run();
- await env.DB.prepare("INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)").bind(userId,id,"run.cancel_requested","{}",Date.now()).run();return{ok:true,status:"cancelled"};
+ return{ok:true,status:"cancelled"};
 }
 export async function listAgentRuns(env,userId,id=null){
  await init(env);if(id)return env.DB.prepare("SELECT run_id AS runId,channel,goal,status,answer,created_at AS createdAt,updated_at AS updatedAt FROM agent_runs WHERE run_id=? AND user_id=?").bind(id,userId).first();
