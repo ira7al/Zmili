@@ -73,6 +73,21 @@ async function saveToken(env,hash,token){const iv=crypto.getRandomValues(new Uin
  await env.DB.prepare("INSERT INTO tokens(hash,iv,data) VALUES(?,?,?)").bind(hash,b64(iv),b64(new Uint8Array(c))).run()}
 async function loadToken(env,hash){const r=await env.DB.prepare("SELECT iv,data FROM tokens WHERE hash=?").bind(hash).first();if(!r)return null;
  return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(r.iv)},await aes(env),unb64(r.data)))}
+
+const b64url=u=>b64(u).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function githubAppToken(env){
+ const appId=String(env.GITHUB_APP_ID||""),installationId=String(env.GITHUB_APP_INSTALLATION_ID||""),pem=String(env.GITHUB_APP_PRIVATE_KEY||"");
+ if(!appId||!installationId||!pem)throw new Error("بيانات التطبيق ناقصة");
+ const der=unb64(pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,""));
+ const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+ const now=Math.floor(Date.now()/1000),enc=o=>b64url(new TextEncoder().encode(JSON.stringify(o)));
+ const unsigned=enc({alg:"RS256",typ:"JWT"})+"."+enc({iat:now-30,exp:now+540,iss:appId});
+ const signature=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
+ const jwt=unsigned+"."+b64url(new Uint8Array(signature));
+ const r=await fetch("https://api.github.com/app/installations/"+encodeURIComponent(installationId)+"/access_tokens",{method:"POST",headers:{authorization:"Bearer "+jwt,"user-agent":"ZMILI","accept":"application/vnd.github+json","content-type":"application/json"},body:"{}"});
+ const d=await r.json();if(!r.ok||!d.token)throw new Error("تعذر إصدار Installation Token ("+r.status+")");
+ return d.token;
+}
 async function gh(token,path,method="GET",body){const r=await fetch("https://api.github.com"+path,{method,headers:{authorization:"Bearer "+token,"user-agent":"zameely",accept:"application/vnd.github+json"},body:body&&JSON.stringify(body)});
  if(!r.ok)throw Object.assign(new Error("GitHub رفض الطلب ("+r.status+")"),{status:r.status});return r.status===204?null:r.json()}
 const REPO_PAGE=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>زميلي · مستودعاتي</title>
@@ -103,16 +118,18 @@ try{const r=await fetch("/repo/pr",{method:"POST",headers:{"content-type":"appli
 if(r.ok){list=[];opened="";show();$("n").textContent=T("راجع ووافق: ")+d.url}else say(d.error)}catch(e){say("الاتصال فشل")}
 $("s").disabled=false;reset()};</script>`;
 async function repoRoute(req,env,url,approved){
- if(!env.TOKEN_KEY)return json({error:"تعديل المستودعات لسه ما اتفعلش"},503);
+ if(!env.GITHUB_APP_ID||!env.GITHUB_APP_INSTALLATION_ID||!env.GITHUB_APP_PRIVATE_KEY)return json({error:"GitHub App مش مكتمل الإعداد"},503);
  if(url.pathname==="/repo")return new Response(REPO_PAGE,{headers:{"content-type":"text/html;charset=utf-8","x-frame-options":"DENY"}});
- const user=await session(req,env),token=user&&await loadToken(env,await sha(cookie(req,"zs")));
- if(!token)return json({error:"سجل خروج وادخل بـ GitHub من جديد"},401);
+ const user=await session(req,env);
+ if(!user)return json({error:"سجل دخول بـ GitHub الأول"},401);
+ let token;try{token=await githubAppToken(env)}catch(e){return json({error:"تعذر الاتصال بـ GitHub App: "+e.message},503)}
  if(!await take(env,"repo:"+user.uid,1,60))return json({error:"وصلت حد طلبات المستودعات النهارده"},429);
  const post=req.method==="POST";
  if(post&&req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
  let b;try{b=post?await req.json():Object.fromEntries(url.searchParams)}catch(e){return json({error:"طلب غير صالح"},400)}
  const okPath=p=>String(p||"").split("/").every(x=>x&&x!=="."&&x!=="..");
  const many=post&&url.pathname==="/repo/pr",files=many?(Array.isArray(b.files)?b.files:[{path:b.path,content:b.content}]):[{path:b.path}];
+ if(b.repo!=="ira7al/Zmili")return json({error:"التطبيق مسموح له بمستودع ira7al/Zmili فقط"},403);
  if(!/^[\w-][\w.-]*\/[\w-][\w.-]*$/.test(b.repo)||!files.length||files.length>5||files.some(f=>!f||typeof f.path!=="string"||!okPath(f.path))||new Set(files.map(f=>f.path)).size!==files.length)return json({error:"اسم المستودع أو المسار غلط"},400);
  const root="/repos/"+b.repo,fileUrl=p=>root+"/contents/"+p.split("/").map(encodeURIComponent).join("/");
  try{
