@@ -21,6 +21,9 @@ async function init(env){
 }
 async function hash(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function safeNote(s){return typeof s==="string"&&s.trim().length>0&&s.trim().length<=300&&!SECRET.test(s)}
+export function isToolEnabled(row) {
+ return Number(row?.enabled)===1;
+}
 export function isApprovalActionable({approvalStatus,runStatus,cancelRequested,expiresAt,now=Date.now()}={}) {
  return approvalStatus==="pending" && runStatus==="waiting_approval" && Number(cancelRequested||0)===0 && Number(expiresAt)>=Number(now);
 }
@@ -55,7 +58,7 @@ export async function runSharedAgent({env,userId,channel="web",conversationId=nu
  ];
  const authorize=async({tool,input})=>{
   const registered=await env.DB.prepare("SELECT enabled FROM tool_registry WHERE name=?").bind(tool.name).first();
-  if(Number(registered?.enabled)!==1)return{allowed:false,reason:"tool_disabled"};
+  if(!isToolEnabled(registered))return{allowed:false,reason:"tool_disabled"};
   if(tool.name==="memory.search"){const g=await env.DB.prepare("SELECT 1 ok FROM tool_grants WHERE user_id=? AND tool_name=? AND scope=? AND revoked_at IS NULL").bind(userId,tool.name,"read:own_memory").first();return g?{allowed:true}:{allowed:false,reason:"missing_scope"}}
   if(tool.name==="memory.save"&&safeNote(input.note)){
    const id=crypto.randomUUID(),payload=JSON.stringify({note:input.note.trim()}),created=Date.now();
