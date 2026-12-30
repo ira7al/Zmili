@@ -7,6 +7,7 @@ on:
       - "agent-core.js"
       - "agent-runtime.js"
       - "tests/agent-runtime.test.mjs"
+      - "tests/agent-runtime-isolation.test.mjs"
       - "migrations/0002_agent_runtime.sql"
       - "tests/agent-core.test.mjs"
       - ".github/workflows/agent-core-check.yml"
