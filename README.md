@@ -16,6 +16,14 @@
 - [x] Secret `TOKEN_KEY` اتضاف (2026-12-30)
 - [ ] تفعيل «مستودعاتي» (`TOKEN_KEY`) وتجربتها
 
+## محرك الذكاء الاصطناعي متعدد المزوّدين
+
+- `ai-router.js` يوفّر adapters لـ Cloudflare Workers AI وOpenAI Responses وAnthropic Messages وHugging Face Inference Providers.
+- اختيار ترتيب المزوّدين حسب نوع المهمة مع fallback، ويمكن تحديد قائمة مسموح بها عبر `AI_PROVIDER_ORDER`.
+- الوضع الافتراضي `mock` و`AI_DATA_POLICY=deny`: لا يتم إرسال محتوى المحادثة لأي مزوّد خارجي.
+- تفعيل النماذج الحقيقية يتطلب قرارًا صريحًا وإعداد `AI_ROUTER_MODE=live` و`AI_DATA_POLICY=allow_external` ومفاتيح المزوّدين كـ Cloudflare Secrets. لا تضع المفاتيح في Git.
+- اختبارات المحرك: `node --test tests/ai-router.test.mjs`.
+
 ## النشر
 مستودع خاص `ira7al/Zmili` مربوط بـ Cloudflare Builds (فرع `main`، أمر `npx wrangler deploy`).
 أي commit بينشر لوحده. الملفات: `worker.js` و `wrangler.jsonc`.
