@@ -267,7 +267,7 @@ async function tgReply(env,chat,text){
  if(/^remember\s+/i.test(text))text="/"+text;
  await memInit(env);
  const ac=text.match(/^\/(approve|deny)\s+([a-f0-9-]{20,})$/i);if(ac){const d=await decideAgentApproval(env,id,ac[2],ac[1].toLowerCase()==="approve"?"approve":"deny");return say(d.ok?(ac[1].toLowerCase()==="approve"?"تم تنفيذ الإجراء الموافق عليه.":"تم رفض الإجراء."):(d.error||"تعذر تنفيذ القرار."))}
- const cc=text.match(/^\/cancel\s+([a-f0-9-]{20,})$/i);if(cc){const d=await cancelAgentRun(env,id,cc[1]);return say(d.ok?"تم طلب إيقاف المهمة.":"تعذر إيقاف المهمة.")}
+ const cc=text.match(/^\/cancel(?:\s+([a-f0-9-]{20,}|latest))?$/i);if(cc){const d=await cancelAgentRun(env,id,cc[1]||"latest");return say(d.ok?"تم طلب إيقاف المهمة.":"تعذر إيقاف المهمة.")}
  if(text==="/start")return say("أهلاً، أنا زميلي. بقيت أقدر أفتكر ملاحظاتك وأكمل سياق المحادثة.\n\nالأوامر:\n/remember نص — احفظ ملاحظة\n/memory — اعرض ملاحظاتك\n/web رابط — اقرأ صفحة\n/docs سؤالك — ابحث في توثيق Cloudflare\n/wiki owner/repo سؤالك — اسأل عن مستودع");
  if(text.startsWith("/remember ")){
   const note=text.slice(10).trim();
