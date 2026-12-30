@@ -54,7 +54,8 @@ export default{async fetch(req,env,ctx){
  if(path.startsWith("/telegram/"))return telegramRoute(req,env,url,ctx);
  if(path==="/ai/status"&&req.method==="GET"){const owner=!!env.API_KEY&&req.headers.get("x-api-key")===env.API_KEY;const user=owner?null:await session(req,env);if(!owner&&!user)return json({error:"سجل دخول بـ GitHub الأول"},401);return json(getAIStatus(env))}
  if(path==="/me"){const u=await session(req,env);return json(u?{name:u.name,repo:!!env.TOKEN_KEY,left:Math.max(0,USER_LIMIT-await used(env,u.uid))}:{})}
- if(path==="/upgrade"&&req.method==="GET"){const u=await session(req,env);if(!u)return go("/login/github");return upgradePage()}\n if(path==="/integrations"&&req.method==="GET"){const u=await session(req,env);if(!u)return go("/login/github");return integrationsPage()}
+ if(path==="/upgrade"&&req.method==="GET"){const u=await session(req,env);if(!u)return go("/login/github");return upgradePage()}
+ if(path==="/integrations"&&req.method==="GET"){const u=await session(req,env);if(!u)return go("/login/github");return integrationsPage()}
  if(path==="/permissions"&&req.method==="GET"){const u=await session(req,env);if(!u)return go("/login/github");return permissionsPage()}
  if(path==="/integrations/api"&&req.method==="GET"){
   const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
