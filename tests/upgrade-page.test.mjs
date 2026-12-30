@@ -12,6 +12,6 @@ test("development launchpad renders a protected, no-store project page", async (
   assert.match(html, /إطلاق وتطوير زميلي/);
   assert.match(html, /\/integrations\/api/);
   assert.match(html, /data-task="foundation"/);
-  assert.match(html, /لا يتم إرسال الطلب تلقائيًا/);
+  assert.match(html, /لن يتم إرسال الطلب تلقائيًا/);
   assert.match(html, /D1 لا يدعم PostgreSQL Native RLS/);
 });
