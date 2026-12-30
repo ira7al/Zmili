@@ -1,4 +1,5 @@
 const DEFAULT_MAX_STEPS = 8;
+const TOOL_RISKS = new Set(["read", "write", "external_write", "delete", "financial", "deploy"]);
 const MAX_MODEL_RESULT_CHARS = 12000;
 
 function asText(value, limit = 1000) {
@@ -13,6 +14,7 @@ function modelSafe(value) {
   } catch {
     return { unavailable: true, reason: "non_serializable_tool_result" };
   }
+  if (encoded === undefined) return null;
   if (encoded.length <= MAX_MODEL_RESULT_CHARS) return value;
   return {
     truncated: true,
@@ -81,7 +83,8 @@ export async function runAgentLoop(options = {}) {
   const registry = new Map();
   for (const tool of tools) {
     if (!tool || typeof tool.name !== "string" || !tool.name.trim() ||
-        typeof tool.execute !== "function" || registry.has(tool.name)) {
+        typeof tool.execute !== "function" || typeof tool.validateInput !== "function" ||
+        !TOOL_RISKS.has(tool.risk) || registry.has(tool.name)) {
       throw new TypeError("each tool needs a unique name and execute function");
     }
     registry.set(tool.name, tool);
@@ -129,6 +132,7 @@ export async function runAgentLoop(options = {}) {
 
     if (proposal?.type === "final") {
       const answer = asText(proposal.content, 20000);
+      if (!answer.trim()) return finish("failed", { reason: "empty_final_response" });
       await record(persist, runId, "run.completed", { answerSummary: answer.slice(0, 500) });
       return finish("completed", { answer });
     }
