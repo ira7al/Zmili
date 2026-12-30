@@ -1,0 +1,49 @@
+name: Recover authoritative editable source
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/recover-source.yml"
+      - "zameely-checkpoint-v10.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Extract source checkpoint without modifying the repository
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          archive = Path("zameely-checkpoint-v10.zip")
+          output = Path("recovered-source")
+          output.mkdir(exist_ok=True)
+          with ZipFile(archive) as z:
+              wanted = ("lite/", "src/", "scripts/", "migrations/", "package.json", "package-lock.json", "README-full.md", "ARCHITECTURE.md", "CHECKPOINT.md", "tsconfig.json", ".dev.vars.example")
+              for info in z.infolist():
+                  name = info.filename
+                  if any(name == item or name.startswith(item) for item in wanted):
+                      if info.is_dir():
+                          continue
+                      target = output / name
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(z.read(info))
+          files = sorted(str(p) for p in output.rglob("*") if p.is_file())
+          if not any(p.startswith("recovered-source/lite/") for p in files):
+              raise SystemExit("The archive did not contain the editable lite source.")
+          print("Recovered files:", len(files))
+          print("\n".join(files))
+          PY
+      - name: Upload recovered source for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: zmili-recovered-source
+          path: recovered-source/
+          if-no-files-found: error
+          retention-days: 7
