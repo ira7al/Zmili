@@ -16,7 +16,7 @@ const add=(env,id,n)=>env.DB.prepare("UPDATE usage SET used=MAX(0,used+?) WHERE 
 async function oauth(req,env,url,name,back){
  const p=P[name];if(!env[p.id]||!env[p.secret])return new Response("تسجيل الدخول بـ "+name+" لسه ما اتفعلش",{status:503,headers:{"content-type":"text/plain;charset=utf-8"}});
  const redirect=url.origin+"/callback/"+name;
- if(!back){const state=crypto.randomUUID();return go(p.auth+"?"+new URLSearchParams({client_id:env[p.id],redirect_uri:redirect,response_type:"code",scope:env.TOKEN_KEY?p.scope+" public_repo":p.scope,state}),[setC("zo",state,600)])}
+ if(!back){const state=crypto.randomUUID();return go(p.auth+"?"+new URLSearchParams({client_id:env[p.id],redirect_uri:redirect,response_type:"code",scope:p.scope,state}),[setC("zo",state,600)])}
  const code=url.searchParams.get("code");if(!code||url.searchParams.get("state")!==cookie(req,"zo"))return go("/?login=failed");
  const t=await (await fetch(p.token,{method:"POST",headers:{accept:"application/json"},body:new URLSearchParams({client_id:env[p.id],client_secret:env[p.secret],code,redirect_uri:redirect,grant_type:"authorization_code"})})).json();
  if(!t.access_token)return go("/?login=failed");
