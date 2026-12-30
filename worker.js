@@ -44,7 +44,7 @@ async function oauth(req,env,url,name,back){
 export default{async fetch(req,env,ctx){
  const url=new URL(req.url),path=url.pathname;
  const app=pwaRoute(path,ICONS);if(app)return app;
- if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nDisallow: /repo/\nDisallow: /memory/\nDisallow: /approvals/\nDisallow: /admin/\nDisallow: /agent/\nDisallow: /integrations/\nDisallow: /permissions\nDisallow: /upgrade\nDisallow: /logout\nDisallow: /callback/\nSitemap: https://zmili.irahal.online/sitemap.xml\n",{headers:{"content-type":"text/plain;charset=utf-8","cache-control":"public, max-age=3600"}});
+ if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nDisallow: /repo\nDisallow: /memory\nDisallow: /approvals\nDisallow: /admin\nDisallow: /agent\nDisallow: /integrations\nDisallow: /permissions\nDisallow: /upgrade\nDisallow: /logout\nDisallow: /callback\nDisallow: /login\nDisallow: /chat\nDisallow: /me\nDisallow: /ai\nDisallow: /telegram\nSitemap: https://zmili.irahal.online/sitemap.xml\n",{headers:{"content-type":"text/plain;charset=utf-8","cache-control":"public, max-age=3600"}});
  if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://zmili.irahal.online/</loc></url></urlset>',{headers:{"content-type":"application/xml;charset=utf-8","cache-control":"public, max-age=3600"}});
  if(path==="/")return new Response(HTML,{headers:{"content-type":"text/html;charset=utf-8","x-frame-options":"DENY"}});
  const m=path.match(/^\/(login|callback)\/(github)$/);
