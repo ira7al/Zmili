@@ -236,7 +236,7 @@ async function tgReply(env,chat,text){
   const enriched=await useTool(env,{uid:id},text);
   if(enriched){userText=enriched;await logEvent(env,id,"tool",text.slice(0,200))}
  }catch(e){await logEvent(env,id,"tool_error",e.message);return say(e.message||"الأداة ما ردتش، جرب تاني بعد شوية");}
- const reserve=max+Math.ceil((text.length+mem.length+history.reduce((n,x)=>n+x.content.length,0))/2)+200;
+ const reserve=max+Math.ceil((userText.length+mem.length+history.reduce((n,x)=>n+x.content.length,0))/2)+200;
  if(!await take(env,id,reserve,USER_LIMIT))return say("حصتك النهارده خلصت");
  if(!await take(env,"*",reserve,ALL_LIMIT)){await add(env,id,-reserve);return say("الخدمة وصلت حدها اليومي")}
  let r;
