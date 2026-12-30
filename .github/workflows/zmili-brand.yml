@@ -6,6 +6,7 @@ on:
       - .github/workflows/zmili-brand.yml
 permissions:
   contents: write
+  actions: write
 jobs:
   brand:
     runs-on: ubuntu-latest
@@ -59,9 +60,9 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           python3 - <<'PY'
           from pathlib import Path
-          pairs = [("ZAMEELY", "ZMILI"), ("Zameely", "ZMILI"), ("zameely", "zmili"), ("زميلي", "ZMILI")]
+          pairs = [("ZAMEELY", "ZMILI"), ("Zameely", "ZMILI"), ("zameely", "zmili"), ("زميلي", "ZMILI"), (r"\u0632\u0645\u064A\u0644\u064A", "ZMILI")]
           suffixes = {".md", ".js", ".mjs", ".html", ".json", ".jsonc", ".yml", ".yaml", ".py", ".txt", ".toml", ".xml", ".java", ".sql", ".css", ".webmanifest"}
-          skip = {".github/workflows/zmili-brand.yml"}
+          skip = {".github/workflows/zmili-brand.yml", ".github/workflows/apk.yml"}
           for p in Path(".").rglob("*"):
               if not p.is_file() or p.as_posix() in skip or ".git/" in p.as_posix() or p.name == "zameely-checkpoint-v6.zip":
                   continue
@@ -74,16 +75,12 @@ jobs:
               n = s
               for a, b in pairs:
                   n = n.replace(a, b)
-              if p.as_posix() == ".github/workflows/apk.yml":
-                  n = n.replace("zmili-keystore-v1", "zameely-keystore-v1")
-                  n = n.replace("pass:zmili", "pass:zameely")
-                  n = n.replace("storepass zmili", "storepass zameely")
-                  n = n.replace("keypass zmili", "keypass zameely")
-                  n = n.replace("CN=ZMILI", "CN=Zameely")
               if n != s:
                   p.write_text(n, encoding="utf-8")
           PY
-          if [ -f public/zameely.apk ]; then mv public/zameely.apk public/zmili.apk; fi
+          if [ -f public/zameely.apk ]; then
+            if [ -f public/zmili.apk ]; then rm -f public/zameely.apk; else mv public/zameely.apk public/zmili.apk; fi
+          fi
           mv zameely-checkpoint-v6.zip zmili-checkpoint-v6.zip
           cd "$src"
           zip -qr "$GITHUB_WORKSPACE/zmili-checkpoint-v6.zip" .
