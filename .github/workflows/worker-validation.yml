@@ -75,6 +75,8 @@ jobs:
           console.log('SEO metadata, crawler routes and attachment label are present; missing APK probe is absent.');
           NODE
 
+      - name: Test SEO crawler routes
+        run: node --test tests/seo-routes.test.mjs
       - name: Test development launchpad module
         run: node --test tests/upgrade-page.test.mjs
       - name: Test PWA offline fallback and cache isolation
@@ -83,7 +85,7 @@ jobs:
       - name: Smoke-test public production pages
         run: |
           set -euo pipefail
-          for path in / /repo /manifest.webmanifest /robots.txt /sitemap.xml; do
+          for path in / /repo /manifest.webmanifest; do
             code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
             test "$code" = "200" || { echo "Expected HTTP 200 for ${path}, got ${code}"; exit 1; }
           done
