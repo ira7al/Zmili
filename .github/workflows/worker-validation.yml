@@ -36,7 +36,7 @@ jobs:
           const source = readFileSync('worker.js', 'utf8');
           const required = [
             '/login/github',
-            '/callback/github',
+            '(login|callback)',
             '/chat',
             '/repo/file',
             '/repo/pr',
