@@ -14,19 +14,26 @@ async function used(env,id){const r=await env.DB.prepare("SELECT used FROM usage
 async function take(env,id,n,limit){await env.DB.prepare("INSERT OR IGNORE INTO usage(uid,day,used) VALUES(?,?,0)").bind(id,day()).run();const r=await env.DB.prepare("UPDATE usage SET used=used+? WHERE uid=? AND day=? AND used+?<=?").bind(n,id,day(),n,limit).run();return r.meta.changes>0}
 const add=(env,id,n)=>env.DB.prepare("UPDATE usage SET used=MAX(0,used+?) WHERE uid=? AND day=?").bind(n,id,day()).run();
 async function oauth(req,env,url,name,back){
- const p=P[name];if(!env[p.id]||!env[p.secret])return new Response("تسجيل الدخول بـ "+name+" لسه ما اتفعلش",{status:503,headers:{"content-type":"text/plain;charset=utf-8"}});
- const redirect=url.origin+"/callback/"+name;
+ const p=P[name];
+ const fail=(reason,status)=>{console.error("oauth_failure",name,reason,status||"");return go("/?login=failed&reason="+encodeURIComponent(reason))};
+ if(!env[p.id]||!env[p.secret])return new Response("تسجيل الدخول بـ "+name+" لسه ما اتفعلش",{status:503,headers:{"content-type":"text/plain;charset=utf-8"}});
+ const redirect="https://zmili.irahal.online/callback/"+name;
  if(!back){const state=crypto.randomUUID();return go(p.auth+"?"+new URLSearchParams({client_id:env[p.id],redirect_uri:redirect,response_type:"code",scope:p.scope,state}),[setC("zo",state,600)])}
- const code=url.searchParams.get("code");if(!code||url.searchParams.get("state")!==cookie(req,"zo"))return go("/?login=failed");
- const t=await (await fetch(p.token,{method:"POST",headers:{accept:"application/json"},body:new URLSearchParams({client_id:env[p.id],client_secret:env[p.secret],code,redirect_uri:redirect,grant_type:"authorization_code"})})).json();
- if(!t.access_token)return go("/?login=failed");
- const u=await (await fetch(p.user,{headers:{authorization:"Bearer "+t.access_token,"user-agent":"zameely"}})).json();
- if(!u.id)return go("/?login=failed");
+ if(url.searchParams.has("error"))return fail("authorization_denied");
+ const code=url.searchParams.get("code"),expected=cookie(req,"zo"),received=url.searchParams.get("state");
+ if(!code)return fail("missing_code");
+ if(!expected||received!==expected)return fail("state_mismatch");
+ let tokenResponse,token;
+ try{tokenResponse=await fetch(p.token,{method:"POST",headers:{accept:"application/json"},body:new URLSearchParams({client_id:env[p.id],client_secret:env[p.secret],code,redirect_uri:redirect,grant_type:"authorization_code"})});token=await tokenResponse.json()}
+ catch(e){return fail("token_exchange_network_error")}
+ if(!tokenResponse.ok||!token.access_token)return fail("token_exchange_"+String(token.error||tokenResponse.status).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,48),tokenResponse.status);
+ let userResponse,user;
+ try{userResponse=await fetch(p.user,{headers:{authorization:"Bearer "+token.access_token,"user-agent":"ZMILI"}});user=await userResponse.json()}
+ catch(e){return fail("github_user_network_error")}
+ if(!userResponse.ok||!user.id)return fail("github_user_"+userResponse.status,userResponse.status);
  const s=crypto.randomUUID()+crypto.randomUUID();
- await env.DB.prepare("INSERT INTO sessions(hash,uid,name,expires) VALUES(?,?,?,?)").bind(await sha(s),name+":"+u.id,String(u.login),Date.now()+2592e6).run();
- if(env.TOKEN_KEY)await saveToken(env,await sha(s),t.access_token);
- await env.DB.prepare("DELETE FROM sessions WHERE expires<?").bind(Date.now()).run();
- if(env.TOKEN_KEY)await env.DB.prepare("DELETE FROM tokens WHERE hash NOT IN (SELECT hash FROM sessions)").run();
+ try{await env.DB.prepare("INSERT INTO sessions(hash,uid,name,expires) VALUES(?,?,?,?)").bind(await sha(s),name+":"+user.id,String(user.login||user.id),Date.now()+2592e6).run();if(env.TOKEN_KEY)await saveToken(env,await sha(s),token.access_token);await env.DB.prepare("DELETE FROM sessions WHERE expires<?").bind(Date.now()).run();if(env.TOKEN_KEY)await env.DB.prepare("DELETE FROM tokens WHERE hash NOT IN (SELECT hash FROM sessions)").run()}
+ catch(e){console.error("oauth_session_storage_failed",String(e));return fail("session_storage_failed")}
  return go("/",[setC("zs",s,2592000),setC("zo","",0)])}
 export default{async fetch(req,env,ctx){
  const url=new URL(req.url),path=url.pathname;
