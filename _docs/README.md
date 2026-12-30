@@ -14,7 +14,7 @@ Welcome to the complete documentation for this repository. This documentation is
 
 ## 📖 Overview
 
-Zmili is an index and developer guide for the repository's root-level worker utilities. At the root it exposes a key implementation file, worker.js, which implements HTTP handling and background worker logic and integrates with GitHub, Telegram, and an internal memory/approval service. The README.md, wrangler.jsonc, and zameely-checkpoint-v6.zip are listed at the root as supporting artifacts.
+Zmili is an index and developer guide for the repository's root-level worker utilities. At the root it exposes a key implementation file, worker.js, which implements HTTP handling and background worker logic and integrates with GitHub, Telegram, and an internal memory/approval service. The README.md, wrangler.jsonc, and zmili-checkpoint-v6.zip are listed at the root as supporting artifacts.
 
 Two subdirectories (.github and public) are present and included in the index so developers know they exist; their contents are not detailed here. Together, the root worker implementation and these repository artifacts form the operational surface of the service, with worker.js as the runtime entry point and the other files providing metadata, deployment configuration, or static assets.
 
@@ -26,7 +26,7 @@ Two subdirectories (.github and public) are present and included in the index so
 | **worker.js** | Runtime entry point implementing HTTP handlers and background worker utilities; integrates with GitHub, Telegram, and the internal memory/approval service. | `JavaScript` |
 | **README.md** | Repository index and developer guide pointing to the root worker implementation and supporting artifacts. | N/A |
 | **wrangler.jsonc** | Repository-level deployment/configuration artifact listed at the root. | N/A |
-| **zameely-checkpoint-v6.zip** | A root-level repository artifact included in the index; contents are not documented here. | N/A |
+| **zmili-checkpoint-v6.zip** | A root-level repository artifact included in the index; contents are not documented here. | N/A |
 | **.github** | Repository subdirectory present in the project; contents are acknowledged but not detailed in this index. | N/A |
 | **public** | Subdirectory for static or public assets; included in the index but not described in detail. | N/A |
 
@@ -40,7 +40,7 @@ graph TD
     C0[worker.js]
     C1[README.md]
     C2[wrangler.jsonc]
-    C3[zameely-checkpoint-v6.zip]
+    C3[zmili-checkpoint-v6.zip]
     C4[.github]
     C5[public]
     C0 --> C1
