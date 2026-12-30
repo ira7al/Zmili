@@ -7,10 +7,10 @@ test("robots route allows public homepage and excludes authenticated app areas",
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") || "", /text\/plain/);
   const body = await response.text();
-  assert.match(body, /Allow: \/);
-  assert.match(body, /Disallow: \/memory/);
-  assert.match(body, /Disallow: \/approvals/);
-  assert.match(body, /Sitemap: https:\/\/zmili\.irahal\.online\/sitemap\.xml/);
+  assert.ok(body.includes("Allow: /"));
+  assert.ok(body.includes("Disallow: /memory"));
+  assert.ok(body.includes("Disallow: /approvals"));
+  assert.ok(body.includes("Sitemap: https://zmili.irahal.online/sitemap.xml"));
 });
 
 test("sitemap exposes only the canonical public homepage", async () => {
@@ -18,6 +18,8 @@ test("sitemap exposes only the canonical public homepage", async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") || "", /application\/xml/);
   const body = await response.text();
-  assert.match(body, /<loc>https:\/\/zmili\.irahal\.online\/<\/loc>/);
-  assert.doesNotMatch(body, /\/memory|\/approvals|\/admin|\/integrations/);
+  assert.ok(body.includes("<loc>https://zmili.irahal.online/</loc>"));
+  for (const privatePath of ["/memory", "/approvals", "/admin", "/integrations"]) {
+    assert.ok(!body.includes(privatePath));
+  }
 });
