@@ -1,4 +1,4 @@
-<!-- METADATA: {"source_path": "worker.js", "source_sha": "fe05bd507822cf2d6ff4c3d0580a27724cac224c", "extraction_quality": "structural", "model": "gpt-5-mini", "generated_at": "2026-12-30T08:48:08Z", "doc_type": "file"} -->
+<!-- METADATA: {"source_path": "worker.js", "source_sha": "9a4202b87e192c0e531a1430b753af1e56823ced", "extraction_quality": "structural", "model": "gpt-5-mini", "generated_at": "2026-12-30T09:08:38Z", "doc_type": "file"} -->
 <details>
 <summary>Documentation Metadata (click to expand)</summary>
 
@@ -6,12 +6,12 @@
 {
   "doc_type": "file_overview",
   "file_path": "worker.js",
-  "source_hash": "bce791f32380fe5e6a7a739b6931315baabd967214ee43b9ddd12b12f0d58393",
-  "last_updated": "2026-12-30T08:48:08.559551+00:00",
-  "git_sha": "fe05bd507822cf2d6ff4c3d0580a27724cac224c",
-  "tokens_used": 14377,
+  "source_hash": "12bdf664816345d8081084382d1887a3484133bf4915361a63563d3f4967e4c4",
+  "last_updated": "2026-12-30T09:08:38.892865+00:00",
+  "git_sha": "9a4202b87e192c0e531a1430b753af1e56823ced",
+  "tokens_used": 14359,
   "complexity_score": 6,
-  "estimated_review_time_minutes": 14,
+  "estimated_review_time_minutes": 17,
   "external_dependencies": []
 }
 ```
@@ -26,7 +26,7 @@
 
 > **File:** `worker.js`
 
-![Complexity: Medium](https://img.shields.io/badge/Complexity-Medium-yellow) ![Review Time: 14min](https://img.shields.io/badge/Review_Time-14min-blue)
+![Complexity: Medium](https://img.shields.io/badge/Complexity-Medium-yellow) ![Review Time: 17min](https://img.shields.io/badge/Review_Time-17min-blue)
 
 ## 📑 Table of Contents
 
@@ -41,7 +41,9 @@
 
 ## Overview
 
-This module implements a collection of worker-side utilities and route handlers for a service that integrates with external APIs, authentication, memory storage, and messaging. The file provides helpers for common tasks such as JSON responses, cookie handling, date formatting, and URL construction; it also contains higher-level asynchronous routines for session and token management, GitHub operations, memory and approval routes, Telegram replies, and tooling invocations. Several functions are named as route handlers (repoRoute, memoryRoute, approvalRoute, adminRoute, telegramRoute) and there are utilities for queuing and processing pull request related work (queuePR), logging events (logEvent), and interacting with an application/platform initialization (apInit, memInit).
+worker.js implements a collection of procedural helpers and request handlers used by a background worker or web service. The module exposes many top-level functions for handling JSON and cookie utilities, session and token management, OAuth flows, and integrations with external services such as GitHub and Telegram. It also contains route-like functions (repoRoute, memoryRoute, approvalRoute, adminRoute, telegramRoute) and helpers for producing HTML pages and web URLs, indicating it serves both API and web-facing endpoints.
+
+A substantial portion of the surface is asynchronous: session, used, take, oauth, saveToken, loadToken, gh, repoRoute, memInit, logEvent, recall, memoryRoute, apInit, queuePR, approvalRoute, adminRoute, tgReply, telegramRoute, ask, mcp, useTool and others operate asynchronously. Additional utilities manage in-process state (memInit, recall, add, used), queueing (queuePR), event logging (logEvent), and external-tool invocation (useTool, toolErr). Together these functions allow the worker to coordinate authentication, external API calls, memory and queue management, and to render or respond to web and bot requests.
 
 ## Dependencies
 
@@ -53,19 +55,18 @@ This file is at the root of the repository. View the [directory index](./README.
 
 ## Architecture Notes
 
-- Extensive use of asynchronous functions for I/O-bound workflows and route handlers.
-- Separation between small synchronous utilities (json, cookie, day) and higher-level async operations (session, oauth, gh, repoRoute).
-- Multiple route-oriented functions suggesting integration with an HTTP server or request dispatching (repoRoute, memoryRoute, approvalRoute, adminRoute, telegramRoute).
-- Token and session lifecycle management appears centrally implemented (saveToken, loadToken, session, oauth).
-- Integration focal points for external systems: GitHub (gh), Telegram (tgReply, telegramRoute), and tooling invocation (useTool, toolErr).
+- Extensive use of asynchronous functions for IO-bound operations and external integrations
+- Separation between utility functions (json, cookie, webUrl) and route/handler functions (repoRoute, memoryRoute, approvalRoute, adminRoute, telegramRoute)
+- Explicit token and session management utilities (saveToken, loadToken, oauth, session)
+- Functions for integrating with external services and queuing workflows (gh, queuePR, tgReply, useTool)
 
 ## Maintenance Notes
 
-- Provide basic HTTP and utility helpers including json, cookie, setC, day, go, and webUrl.
-- Manage authentication state and tokens with session, oauth, saveToken, loadToken, and used/take helpers.
-- Expose asynchronous route handlers and workflow functions for repositories, memory, approvals, admin operations, and Telegram integrations (repoRoute, memoryRoute, approvalRoute, adminRoute, telegramRoute).
-- Integrate with external services and tooling via GitHub interactions (gh), queuing and processing PRs (queuePR), invoking tools (useTool, toolErr), and sending replies through Telegram (tgReply, telegramRoute).
-- Initialize and manage in-memory and application state through memInit, apInit, recall, logEvent, add, and mcp.
+- Provide low-level HTTP and web helpers such as json, cookie, setC, go, htmlPage, and webUrl for producing responses and links.
+- Handle session and token lifecycle including session, saveToken, loadToken, oauth, and related authentication flows.
+- Integrate with external services and APIs through asynchronous helpers like gh (GitHub), tgReply/telegramRoute (Telegram), and useTool/mcp for external tool invocation.
+- Manage in-memory state and persistent-like memory via memInit, recall, add, used, take, memoryRoute and apInit.
+- Expose route-style entry points (repoRoute, memoryRoute, approvalRoute, adminRoute) and queue management functions (queuePR) to orchestrate higher-level workflows.
 
 
 ---
@@ -85,14 +86,14 @@ def json(d, s=200):
 
 #### Description
 
-Create a JSON response from the provided payload and an optional status code.
+Creates or sends a JSON representation using the provided data and an optional numeric status value.
 
-The function packages the input data into a JSON-friendly response using a default status of 200 when none is supplied.
+The function accepts a primary payload d and an optional second parameter s which defaults to 200.
 
 
-d is the data payload to include in the JSON response; s is an optional status code (default 200) to associate with the response.
+d is the primary data or payload to be represented as JSON; s is an optional numeric value (default 200) typically used as a status code or similar metadata associated with the JSON output.
 
-Returns a JSON-formatted response object or value representing the given data and status code.
+Returns a JSON-formatted result or response that encapsulates the provided data and the optional status value (exact form depends on the implementation).
 
 #### Parameters
 
@@ -121,9 +122,9 @@ def day():
 
 #### Description
 
-This is a function named day defined in worker.js that performs day-related processing or behavior within that module.
+The day function declared in worker.js is a no-argument routine intended to perform some operation related to "day" processing within the worker context; the extracted data does not include implementation details, so the exact behavior is not specified.
 
-Its exact behavior is not specified in the extracted signature, but it encapsulates whatever logic the worker needs to handle a 'day' operation or value.
+The return value is not specified in the extracted data; it may return a value or perform side effects depending on the implementation.
 
 #### Complexity
 
@@ -145,12 +146,12 @@ def cookie(req, n):
 
 #### Description
 
-Retrieves a cookie from the provided request object using the second argument as the selector.
+Retrieve a cookie value from an incoming request.
 
-It locates and returns the cookie associated with the given selector from the request.
+The function accesses the cookies associated with the provided request object and returns the cookie corresponding to the given index or name.
 
 
-Returns the matching cookie value (typically a string) from the request, or null/undefined if no matching cookie is found.
+Returns the requested cookie's value (typically a string) or null/undefined if the specified cookie is not present.
 
 #### Parameters
 
@@ -179,12 +180,14 @@ def setC(n, v, age):
 
 #### Description
 
-Assigns or updates an entry identified by n with the value v and an associated age.
+Sets or updates an entry identified by n with the value v and associates an age with that entry.
 
-It stores a named item (likely in a worker-level map, cache, or configuration) and attaches an age/expiration metadata when provided.
+In other words, it stores v under the key n and records the provided age (likely used for expiry or versioning).
 
 
-n is the name/key for the entry, v is the value to store for that key, and age is an optional numeric age or time-to-live associated with the stored value.
+n is the key or name for the entry, v is the value to store, and age is an auxiliary numeric parameter (commonly used for an age, TTL, or timestamp) that modifies or annotates the stored entry.
+
+No explicit return value is indicated; the function likely performs the update as a side effect and returns undefined.
 
 #### Parameters
 
@@ -214,12 +217,9 @@ def go(to, cookies=[]):
 
 #### Description
 
-Navigates or sends a request to the destination specified by the 'to' argument, optionally including an array of cookie values.
+Initiates a navigation or request from the worker to the specified destination (to), optionally supplying a set of cookies with that operation.
 
-It performs the action inside worker.js using the provided target and cookies to control or augment the request/transition.
-
-
-to: a target destination or URL to navigate/send to; cookies: an optional array (defaults to empty) of cookie strings or objects that will be included with the request or applied during the navigation.
+It orchestrates moving the worker context or making the worker perform a fetch/redirect to the given target using any provided cookies.
 
 #### Parameters
 
@@ -248,12 +248,9 @@ async def session(req, env):
 
 #### Description
 
-Handles an incoming request within a worker context, performing asynchronous session-related processing using the provided request and environment bindings.
+An asynchronous handler function named session, defined in worker.js, that operates on an incoming request and environment context.
 
-It orchestrates whatever session logic is needed for the worker to respond to the request.
-
-
-As an async function, it returns a Promise that resolves to the response produced by the session handling (typically a Response object suitable for returning from a worker).
+It likely manages or processes a user or connection session using the provided request (req) and environment (env) objects.
 
 #### Parameters
 
@@ -282,12 +279,12 @@ async def used(env, id):
 
 #### Description
 
-Asynchronously determines whether the item identified by the given id is considered "used" within the provided environment.
+An asynchronous helper function named used that performs an asynchronous operation involving the provided environment object (env) and an identifier (id).
 
-It performs whatever checks are appropriate in the worker context to decide usage status and returns the result.
+It encapsulates logic related to using or checking the usage of the given id within the provided environment in the worker.js context.
 
 
-Returns a Promise that resolves to a value (commonly a boolean) indicating whether the specified id is marked or considered used in the given env.
+Returns a Promise that resolves with the result of the asynchronous operation performed for the given env and id (the exact resolved value depends on the function's internal implementation).
 
 #### Parameters
 
@@ -316,14 +313,14 @@ async def take(env, id, n, limit):
 
 #### Description
 
-Asynchronously performs a 'take' operation using the provided environment and identifier, requesting up to n items and constrained by an optional limit.
+Asynchronously performs a 'take' operation in the given environment for the specified identifier, attempting to take or retrieve up to n units/items/entries while respecting the provided limit.
 
-It coordinates the retrieval/action and returns when the operation completes.
+It encapsulates the operation as an async function so callers can await the result.
 
 
-env is the execution environment or context used for the operation, id is the identifier of the target resource or stream, n is the number of items to request or take, and limit imposes an upper bound on the amount returned or processed.
+env is the execution environment or context in which the take occurs; id is the identifier for the resource or queue to take from; n is the number of units/items to request; limit is an upper bound that constrains how many may actually be taken or additional limits that govern the operation.
 
-Returns a Promise that resolves with the result of the take operation (e.g., the items taken or an operation outcome).
+Returns a Promise that resolves with the outcome of the take operation (for example the items taken, a count, or an object describing the result and any metadata).
 
 #### Parameters
 
@@ -354,14 +351,9 @@ def add(env, id, n):
 
 #### Description
 
-Adds the numeric value n to an item identified by id within the provided environment env.
+Adds a numeric value to an item identified by id within the given environment.
 
-The function updates the stored value associated with that id by applying the addition.
-
-
-env is the environment or collection that holds items keyed by id; id is the identifier of the item to update; n is the number to add to the existing value.
-
-Returns the updated value associated with id after the addition (or a result indicating the update).
+The function updates the environment's state or record for that identifier by incrementing it by n.
 
 #### Parameters
 
@@ -391,9 +383,9 @@ async def oauth(req, env, url, name, back):
 
 #### Description
 
-Asynchronous helper that implements an OAuth-related operation inside worker.js, using the incoming HTTP request and environment to initiate or continue an OAuth flow for a given provider or connection name, and handling redirects to or from the provided URL/back parameter.
+Initiates or continues an OAuth exchange in the worker context using the incoming request, environment bindings, and a target URL.
 
-req is the incoming HTTP Request object; env is the worker environment/configuration (bindings, secrets, etc.); url is the redirect or callback URL involved in the OAuth exchange; name identifies the OAuth provider or connection; back is a return path or state value used to send the user back after the OAuth step completes.
+It uses the provided name to identify the specific OAuth client or provider and back to indicate a callback/return location or state, performing the necessary redirects or token handling asynchronously.
 
 #### Parameters
 
@@ -425,14 +417,9 @@ async def saveToken(env, hash, token):
 
 #### Description
 
-Asynchronously stores a token under a given identifier (hash) using the provided environment bindings.
+Asynchronously stores a token using the provided environment context and a hash identifier.
 
-It persists the token so it can be retrieved later by that hash.
-
-
-env is the environment or bindings object (e.g., access to KV or other storage) used to perform the save; hash is the key or identifier under which the token will be stored; token is the value to persist.
-
-Returns a Promise that resolves when the save operation completes (no specific return value is expected).
+It persists the given token (likely under the provided hash) for later retrieval or validation.
 
 #### Parameters
 
@@ -462,12 +449,9 @@ async def loadToken(env, hash):
 
 #### Description
 
-Asynchronously load and return a token identified by the given hash, using the provided environment context.
+Asynchronously load or retrieve a token identified by the given hash from the provided environment/context.
 
-It performs the retrieval operation based on the env and hash inputs and yields the token data for further use.
-
-
-Returns a Promise that resolves to the loaded token data (or null/undefined if no token is found).
+It performs the necessary asynchronous operations to fetch and return the token data associated with that hash.
 
 #### Parameters
 
@@ -496,9 +480,9 @@ async def gh(token, path, method="GET", body):
 
 #### Description
 
-Asynchronously performs an HTTP request using the provided token for authorization to the given path, using the specified HTTP method and optional request body.
+Asynchronously sends an authenticated HTTP request to the resource identified by path, using the provided token for authentication, the specified HTTP method (defaults to "GET"), and an optional request body.
 
-It centralizes making authenticated calls (defaulting to GET) from worker.js.
+It encapsulates making the request and returning the outcome to the caller.
 
 #### Parameters
 
@@ -529,14 +513,14 @@ async def repoRoute(req, env, url, approved):
 
 #### Description
 
-Handle incoming HTTP requests for a repository-related route in the worker script.
+Handles requests for a repository-related route within the worker.js file.
 
-It inspects the request and URL, applies any environment bindings, and uses the approved flag to decide how to process or authorize the request before producing a response.
+It processes the incoming request and URL information in the given environment, applying any approval logic indicated by the approved flag to determine the appropriate response.
 
 
-req is the incoming Request object, env contains environment or binding values available to the worker, url is the parsed request URL used to determine route details, and approved is a boolean indicating whether the caller or action has already been authorized.
+req is the incoming request object, env provides runtime bindings/configuration, url is the parsed request URL to route and extract path or query information, and approved is a boolean-like indicator that toggles behavior based on whether the action or requester is authorized.
 
-Returns a Promise that resolves to an HTTP Response appropriate for the repository route handling.
+Returns a Promise that resolves to an HTTP response appropriate for the repository route (i.e., a Response object).
 
 #### Parameters
 
@@ -567,14 +551,12 @@ async def memInit(env):
 
 #### Description
 
-Initializes or configures the worker's memory subsystem or related state asynchronously, preparing whatever runtime structures are needed before the worker proceeds.
+Asynchronously performs the initialization of the module's memory subsystem using the provided environment.
 
-The function runs initialization steps that depend on the provided environment object.
+It carries out whatever setup steps are required to prepare memory for use (e.g., allocation, mapping, or configuring state) before other code interacts with it.
 
 
-env is an environment/configuration object supplied to the initializer; it likely contains settings, handles, or references the function needs to set up memory-related resources for the worker.
-
-As an async function, it returns a Promise that resolves when the memory initialization completes.
+env is an environment or configuration object supplied to memInit that provides the context and settings needed for the memory initialization process.
 
 #### Parameters
 
@@ -602,9 +584,9 @@ async def logEvent(env, uid, kind, info):
 
 #### Description
 
-Asynchronously record or emit an event associated with a given environment and user.
+Asynchronously record or emit an event associated with a given user and environment, identified by a kind and accompanied by additional info.
 
-It accepts a user identifier, an event kind, and additional info to capture the details of that event for processing or storage.
+It performs whatever logging or event-storage side effects are needed by the worker.js context.
 
 #### Parameters
 
@@ -635,9 +617,9 @@ async def recall(env, uid):
 
 #### Description
 
-Asynchronously performs a recall operation within the given environment for the entity identified by uid.
+An asynchronous function that performs a recall operation within a worker context using the provided environment and identifier.
 
-It coordinates whatever retrieval or restoration logic is associated with that identifier in the provided env context.
+It carries out whatever retrieval or reversal logic is needed for the given uid in the supplied env.
 
 #### Parameters
 
@@ -666,9 +648,9 @@ async def memoryRoute(req, env, url):
 
 #### Description
 
-An asynchronous route handler defined in worker.js called memoryRoute that processes incoming requests related to memory functionality.
+An asynchronous route handler in worker.js that processes requests related to a "memory" endpoint.
 
-It is intended to handle a request (req) within a given environment (env) and using the provided URL (url) to determine behavior and produce an appropriate response.
+It receives the incoming request, environment bindings, and the request URL and performs whatever memory-related logic is implemented for that route.
 
 #### Parameters
 
@@ -698,12 +680,9 @@ async def apInit(env):
 
 #### Description
 
-Asynchronously performs initialization for the module using the provided environment object.
+Asynchronously performs the initialization routine for the application/worker using the provided environment configuration.
 
-It prepares or configures runtime state required by the worker before it begins handling tasks.
-
-
-env is an environment/configuration object provided to the initializer; it likely contains settings, resources, or handles (such as runtime configuration, service clients, or environment-specific flags) that apInit uses to set up the worker.
+It prepares whatever runtime state, resources, or registrations the worker needs before it can handle its tasks.
 
 #### Parameters
 
@@ -731,9 +710,9 @@ async def queuePR(env, uid, payload):
 
 #### Description
 
-Asynchronously enqueues a pull request (PR) job for processing using the provided runtime environment, user identifier, and payload.
+Asynchronously enqueues or schedules work related to a pull request (PR) using the provided environment, user identifier, and payload.
 
-It schedules or registers the given payload (representing the PR) so worker code can handle it later.
+It likely prepares and submits the PR information into a worker queue or processing system for later handling.
 
 #### Parameters
 
@@ -763,12 +742,12 @@ def htmlPage(title, body, script):
 
 #### Description
 
-Constructs a complete HTML document using the provided title, body, and script content.
+Constructs and returns a complete HTML document composed from the provided title, body content, and optional script.
 
-It assembles those pieces into a single HTML string suitable for sending as a page response or writing to a file.
+It assembles the title into the head, inserts the body HTML, and includes the script in the resulting page.
 
 
-Returns a string containing the assembled HTML document with the given title, body markup, and script injected.
+Returns a string containing the full HTML document combining the title, body, and script.
 
 #### Parameters
 
@@ -798,9 +777,9 @@ async def approvalRoute(req, env, url):
 
 #### Description
 
-An asynchronous handler that implements the approval route logic for incoming requests.
+An asynchronous route handler in worker.js that processes an approval-related request.
 
-It processes the provided request in the context of the runtime environment and the given URL to perform whatever approval-related operations are required (for example validating, approving, or routing a request).
+It uses the incoming HTTP request along with environment bindings and the request URL to perform whatever approval logic the application requires (e.g., validate, authorize, and respond to approval actions).
 
 #### Parameters
 
@@ -830,12 +809,12 @@ async def adminRoute(req, env, url):
 
 #### Description
 
-Handles HTTP requests for an administrative route inside the worker, using the incoming Request, environment bindings, and the parsed URL to determine and perform the appropriate admin actions.
+Handles incoming admin-related HTTP requests within the worker, routing and processing them based on the provided request, environment bindings, and URL.
 
-It performs asynchronous processing as needed to generate the admin response.
+It performs the logic necessary to respond to administrative endpoints in the application.
 
 
-As an async handler, it returns a Promise that resolves to an HTTP Response representing the outcome of the admin request.
+As an async function, it returns a Promise that resolves to an HTTP Response appropriate for the handled admin route.
 
 #### Parameters
 
@@ -865,14 +844,12 @@ async def tgReply(env, chat, text):
 
 #### Description
 
-Asynchronously sends a reply associated with a given chat using the provided environment and text.
+Asynchronously sends a textual reply to a specified chat using the provided environment/context.
 
-The function performs the reply operation within worker.js and returns when that operation completes.
+It performs the operation of delivering the given text to the target chat (likely via an external service) within worker.js.
 
 
-env is an execution environment or context object used by the function, chat identifies the target conversation or recipient, and text is the message string to send.
-
-Returns a Promise that resolves when the reply operation completes (or rejects on error).
+env represents the execution environment or bindings the function uses to perform the send (for example credentials, API clients, or runtime context). chat identifies the destination chat or conversation to receive the reply, and text is the string content to be sent as the reply message.
 
 #### Parameters
 
@@ -902,9 +879,12 @@ async def telegramRoute(req, env, url, ctx):
 
 #### Description
 
-An asynchronous route handler named telegramRoute defined in worker.js that handles incoming requests related to Telegram operations.
+Handles incoming requests for the Telegram route inside the worker.js file.
 
-It serves as the entry point for processing a request, accessing environment bindings, the request URL, and an execution context to produce an appropriate response.
+As an async route handler, it processes the incoming request and related environment, URL, and context to perform the Telegram-specific request handling and produce an HTTP response.
+
+
+As an async function, it returns a Promise that resolves to an HTTP Response object to be sent back to the client (the result of processing the Telegram request).
 
 #### Parameters
 
@@ -935,9 +915,9 @@ async def ask(env, messages, max):
 
 #### Description
 
-Asynchronously performs an "ask" operation using the provided environment, a collection of messages, and a numeric limit.
+Asynchronously performs a request or interaction using the provided environment and a sequence of messages, with an optional numeric limit.
 
-It coordinates or sends those messages within the given env context and respects the max parameter when performing the operation.
+It coordinates the given inputs to produce a single asynchronous result or response.
 
 #### Parameters
 
@@ -967,12 +947,9 @@ def toolErr(m, s=400):
 
 #### Description
 
-toolErr appears to report or produce an error condition using the provided message and an optional status code; by default it uses a 400 status.
+Reports or handles an error condition for a tool by accepting an error message and an optional status code.
 
-It is intended to be called when an operation should signal an error with a message m and status s.
-
-
-Returns a value used for error handling (e.g., an error object or an error response) corresponding to the provided message and status code.
+The function name and signature indicate it takes a primary message argument and a numeric status with a default of 400. It is intended to be used when signaling errors within the worker.js context.
 
 #### Parameters
 
@@ -1001,14 +978,12 @@ async def mcp(server, pick, makeArgs):
 
 #### Description
 
-Asynchronously coordinates an operation involving a server, using a picker callback and an argument-construction helper.
+Asynchronously performs a coordinated operation against the given server using the provided pick function and makeArgs helper.
 
-It likely selects or retrieves something via pick and then invokes further processing using arguments produced by makeArgs.
+It likely selects or prepares request arguments via pick and makeArgs and then executes an async action on server, returning the outcome of that operation.
 
 
-server is the target server or context for the operation; pick is a function or selector used to choose or extract an item from that server/context; makeArgs is a function that builds the arguments needed for the subsequent operation based on the picked item or server state.
-
-Returns a Promise that resolves with the result of the coordinated operation (the eventual value produced after pick and makeArgs are applied).
+server is the target service or connection to act on; pick is a function used to choose or extract needed data for the operation; makeArgs is a helper that builds or formats the arguments required for the server interaction.
 
 #### Parameters
 
@@ -1038,12 +1013,11 @@ def webUrl(s):
 
 #### Description
 
-Takes an input value and produces a web URL representation derived from that input.
+Takes an input string and produces or derives a web URL from it (for example by normalizing, validating, or formatting the supplied string into a URL form).
 
-The function is intended to handle or transform the provided value into a URL form suitable for web use.
+s is the input string to be interpreted or transformed as a web URL (e.g., a raw URL, hostname, or path).
 
-
-Returns a string containing the resulting web URL derived from the input (e.g., a normalized or validated URL representation).
+Returns the resulting web URL as a string.
 
 #### Parameters
 
@@ -1071,12 +1045,9 @@ async def useTool(env, user, content):
 
 #### Description
 
-Asynchronously performs a tool-related operation using the provided execution environment, acting on behalf of the specified user with the given content.
+Asynchronously invokes or applies a tool using the provided environment, user context, and content payload.
 
-It coordinates usage of a tool or service within the worker context and returns the outcome when complete.
-
-
-Returns a Promise that resolves to the result or outcome of the tool operation once the asynchronous work completes.
+It coordinates the interaction between the environment (env), the acting user (user), and the input data (content) to perform the tool operation and produce a result.
 
 #### Parameters
 
@@ -1106,9 +1077,9 @@ def pwaRoute(path):
 
 #### Description
 
-Creates or resolves a Progressive Web App (PWA) route based on the provided path.
+Defines or handles a Progressive Web App (PWA) route using the provided path in the worker context.
 
-The function is named pwaRoute and accepts a single path argument to operate on.
+It is intended to map or process requests for PWA assets or endpoints based on the given path.
 
 #### Parameters
 
