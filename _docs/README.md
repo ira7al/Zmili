@@ -1,88 +1,115 @@
-<details><summary>Directory Metadata (for smart change detection)</summary>
+# 📚 Zmili Documentation
 
-```json
-{
-  "doc_type": "directory_index",
-  "directory_path": "_docs",
-  "directory_hash": "0b00eb1a44127bcd67aedb8f4aa8f48ffd33ab1a345fa849ccc050011a82a34a",
-  "file_count": 1,
-  "file_hashes": {
-    "worker.js": "467846535647362e"
-  }
-}
+Welcome to the complete documentation for this repository. This documentation is automatically generated and maintained by Woden Docbot.
+
+![Files Documented: 1](https://img.shields.io/badge/Files_Documented-1-blue) ![Coverage: 100%](https://img.shields.io/badge/Coverage-100%-green) ![Last Updated: 2026-12-30](https://img.shields.io/badge/Last_Updated-2026--12--30-gray)
+
+
+
+---
+
+> Repository index and developer guide centered on a JavaScript worker implementation and its supporting root-level artifacts and public assets.
+
+
+
+## 📖 Overview
+
+Zmili is an index and developer guide for a repository whose primary runtime artifact is a JavaScript worker implementation. The root-level worker.js implements a collection of procedural helpers and request handlers intended for use in a background worker or as part of a web service. The README at the root explains where to find these handlers and how the top-level pieces are organized.
+
+Top-level configuration and packaged artifacts (wrangler.jsonc, README.md, and an archive zameely-checkpoint-v10.zip) are present at the root and noted for developer reference. Two subdirectories, .github and public, hold CI/workflow metadata and static assets respectively. Together these files form the runtime and operational surface: worker.js provides the code paths, configuration and packaging live at the root, and the subdirectories contain CI/workflow and public asset support.
+
+
+### 🧩 Key Components
+
+| Component | Purpose | Technologies |
+| --- | --- | --- |
+| **worker.js** | Primary implementation file containing procedural helpers and request handlers for a background worker or web service. | `JavaScript` |
+| **README.md** | Repository-level index and developer guide describing the root contents and how the worker and helpers are organized. | N/A |
+| **wrangler.jsonc** | Top-level configuration artifact present at the root (listed for developers to locate configuration). | N/A |
+| **zameely-checkpoint-v10.zip** | Packaged archive present at the root and noted for developer reference. | N/A |
+| **.github** | Directory holding repository automation and workflow metadata (CI/workflow support). | N/A |
+| **public** | Directory containing static assets that are served or referenced by the application. | N/A |
+
+
+
+
+**Component Architecture:**
+
+```mermaid
+graph TD
+    C0[worker.js]
+    C1[README.md]
+    C2[wrangler.jsonc]
+    C3[zameely-checkpoint-v10.zip]
+    C4[.github]
+    C5[public]
+    C0 --> C1
+    C1 --> C2
+    C2 --> C3
 ```
 
-</details>
+### 🏗️ Architecture
 
-[Documentation Home](README.md)
+Root-centered layout: a JavaScript worker.js implements the runtime handlers; root contains docs, config, and a packaged archive; .github holds workflow metadata and public holds static assets.
 
----
+### 💡 Use Cases
 
-# 📁 _docs
-
-> **Purpose:** Index and developer guide for the repository root, describing the provided worker helpers and background/service entry points and pointing to related top-level artifacts and subdirectories.
-> 
-
-![Organization: Feature Based](https://img.shields.io/badge/Organization-Feature_Based-blue)
-
-## 📑 Table of Contents
+- ✦ Background worker or web service request handling
+- ✦ Serving or referencing static assets from the public directory
+- ✦ Locating CI/workflow metadata in .github and root-level configuration
 
 
-- [Overview](#overview)
-- [Subdirectories](#subdirectories)
-- [All Files](#all-files)
-- [Architecture Notes](#architecture-notes)
+
+### 🔧 Technologies
+
+
+**Languages:** ![JavaScript: ](https://img.shields.io/badge/JavaScript--blue)
 
 ---
 
-## Overview
+## 📑 Documentation Sections
 
-This directory-level README provides an index of the repository root contents and explains how the root-level procedural helpers and request handlers are organized and used. At the root there is a primary implementation file, worker.js, which implements a collection of procedural helpers and request handlers intended for a background worker or web service. In addition, there are other top-level artifacts present such as README.md, wrangler.jsonc, and an archive file (zameely-checkpoint-v10.zip) which are listed but not documented here; they are noted so developers can locate configuration, documentation, and packaged assets.
+### Files at the repository root
 
-Two subdirectories are present (.github and public). .github typically holds repository automation and workflow metadata (not documented here), and public typically contains static assets served or referenced by the application (not documented here). Together these components form the runtime and operational surface: worker.js provides the code paths used by a background worker or service, configuration and packaging files live at the root, and the subdirectories contain CI/workflow and static asset support. This README is intended to help developers find the primary entry point, understand what lives at the root, and know which subdirectories to inspect for CI/workflow or public assets.
-
-
-### File Organization
-
-The visible root-level code centers on a single functional surface (worker.js) that implements procedural helpers and request handlers for a background worker or web service. Other top-level artifacts (configuration, README, packaged archives) are placed at the root for discoverability. Subdirectories (.github, public) separate workflow/CI metadata and static assets from runtime code.
-
-## 📂 Subdirectories
-
-This directory contains the following subdirectories:
-
-### [📁 .github](./.github/README.md)
-
-**Purpose:** Repository CI/workflow and automation metadata (listed but not documented here).
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
+- [worker.js](./worker.js.md)
 
 ---
 
-### [📁 public](./public/README.md)
+## 📊 Documentation Statistics
 
-**Purpose:** Holds static assets potentially used by the service or worker (listed but not documented here).
-
-![Files: 0](https://img.shields.io/badge/Files-0-blue)
-
----
-## 📂 All Files
-
-| File | Type |
-| --- | --- |
-| [worker.js](./worker.js.md) | 📜 JavaScript |
-
-## Architecture Notes
-
-- Root-level code focuses on a single worker/service implementation (worker.js) keeping runtime logic centralized.
-- Configuration, documentation, and packaged artifacts are kept at the repository root for discoverability, while CI/workflow and static assets are placed in dedicated subdirectories.
+- **Files Documented**: 1
+- **Directories**: 1
+- **Coverage**: 100%
+- **Eligible Source Files**: 1
+- **Last Updated**: 2026-12-30
 
 ---
 
-## Navigation
+## 🧭 How to Navigate
 
-**↑ Parent Directory:** [Go up](../README.md)
-**🔗 Related:** [.github](./.github/README.md) • [public](./public/README.md)
+> ℹ️ **INFO**
+> Each directory has its own README.md with detailed information about that section. Use the breadcrumb navigation at the top of each page to navigate back to parent directories.
+
+### Navigation Features
+
+- **Breadcrumbs** - At the top of each page, showing your current location
+- **Directory READMEs** - Each folder has a comprehensive overview
+- **File Documentation** - Click through to individual file documentation
+- **Search** - Use GitHub's search or your IDE's search functionality
 
 ---
 
-*Generated by Woden Docbot*
+## 🤖 About Woden DocBot
+
+This documentation is automatically generated and kept up-to-date by Woden DocBot, an AI-powered documentation assistant. DocBot analyzes code on every pull request and updates documentation to reflect changes.
+
+### Features
+
+- **Automatic Updates** - Documentation updates on every PR
+- **Comprehensive Coverage** - Files, functions, classes, and directories
+- **Smart Navigation** - Breadcrumbs, related files, and parent links
+- **AI-Powered** - Uses Azure GPT models for intelligent documentation generation
+
+---
+
+*Generated by Woden DocBot for Zmili*
