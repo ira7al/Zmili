@@ -160,8 +160,10 @@ export async function revokeAgentToolGrant(env, userId, toolName, scope) {
  const tool = await env.DB.prepare("SELECT name FROM tool_registry WHERE name=?").bind(toolName).first();
  if (!tool) return { ok: false, error: "الأداة غير موجودة" };
  const now = Date.now();
- const result = await env.DB.prepare("UPDATE tool_grants SET revoked_at=? WHERE user_id=? AND tool_name=? AND scope=? AND revoked_at IS NULL").bind(now,userId,toolName,scope).run();
- if (!result?.meta?.changes) return { ok: false, error: "الصلاحية غير موجودة أو تم إلغاؤها بالفعل" };
- await env.DB.prepare("INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)").bind(userId,"permissions","tool.grant_revoked",JSON.stringify({tool:toolName,scope}),now).run();
+ const results = await env.DB.batch([
+  env.DB.prepare("UPDATE tool_grants SET revoked_at=? WHERE user_id=? AND tool_name=? AND scope=? AND revoked_at IS NULL").bind(now,userId,toolName,scope),
+  env.DB.prepare("INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) SELECT ?,?,?,?,? WHERE changes()=1").bind(userId,"permissions","tool.grant_revoked",JSON.stringify({tool:toolName,scope}),now)
+ ]);
+ if (!results?.[0]?.meta?.changes) return { ok: false, error: "الصلاحية غير موجودة أو تم إلغاؤها بالفعل" };
  return { ok: true, status: "revoked" };
 }
