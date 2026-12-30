@@ -99,3 +99,53 @@ test("mock and unconfigured providers consume no inference quota", () => {
   assert.equal(billableTokens({ provider: "openai", usage: { total_tokens: 73 } }, 1200), 73);
   assert.equal(billableTokens({ provider: "anthropic", usage: null }, 1200), 1200);
 });
+
+test("explicit provider order is an allow-list and does not append excluded providers", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return new Response(JSON.stringify({
+      output_text: "openai-only",
+      usage: { input_tokens: 2, output_tokens: 3, total_tokens: 5 },
+    }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const result = await ask({
+      AI_ROUTER_MODE: "live",
+      AI_DATA_POLICY: "allow_external",
+      AI_PROVIDER_ORDER: "openai",
+      OPENAI_API_KEY: "test-key",
+      OPENAI_MODEL: "test-model",
+      ANTHROPIC_API_KEY: "test-anthropic-key",
+      ANTHROPIC_MODEL: "test-anthropic-model",
+      HF_TOKEN: "test-hf-token",
+      HF_MODEL: "test-hf-model",
+      AI: { run: async () => ({ response: "should-not-run" }) },
+    }, [{ role: "user", content: "hello" }], 64);
+    assert.equal(result.provider, "openai");
+    assert.equal(calls.length, 1);
+    assert.deepEqual(calls, ["https://api.openai.com/v1/responses"]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("explicit provider order with only excluded providers returns unconfigured without network", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; throw new Error("should_not_run"); };
+  try {
+    const result = await ask({
+      AI_ROUTER_MODE: "live",
+      AI_DATA_POLICY: "allow_external",
+      AI_PROVIDER_ORDER: "anthropic",
+      OPENAI_API_KEY: "test-key",
+      OPENAI_MODEL: "test-model",
+    }, [{ role: "user", content: "private" }], 64);
+    assert.equal(result.provider, "unconfigured");
+    assert.equal(calls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
