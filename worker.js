@@ -212,6 +212,17 @@ const tgKey=async env=>(await sha("tg-webhook:"+env.TELEGRAM_BOT_TOKEN)).slice(0
 const tg=async(env,method,body)=>(await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)})).json();
 async function tgReply(env,chat,text){
  const id="tg:"+chat,say=t=>tg(env,"sendMessage",{chat_id:chat,text:String(t).slice(0,4000)});
+ // Telegram sends a multiline paste as one update. Dispatch supported commands
+ // line-by-line so a pasted test sequence cannot bypass /remember or /memory.
+ const lines=String(text).split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+ if(lines.length>1&&lines.some(x=>/^\\/?(?:remember|memory|web|docs|wiki)\\b/i.test(x))){
+  for(const line of lines){
+   const normalized=/^remember\\s+/i.test(line)?"/"+line:line;
+   await tgReply(env,chat,normalized);
+  }
+  return;
+ }
+ if(/^remember\\s+/i.test(text))text="/"+text;
  await memInit(env);
  if(text==="/start")return say("أهلاً، أنا زميلي. بقيت أقدر أفتكر ملاحظاتك وأكمل سياق المحادثة.\n\nالأوامر:\n/remember نص — احفظ ملاحظة\n/memory — اعرض ملاحظاتك\n/web رابط — اقرأ صفحة\n/docs سؤالك — ابحث في توثيق Cloudflare\n/wiki owner/repo سؤالك — اسأل عن مستودع");
  if(text.startsWith("/remember ")){
