@@ -1,0 +1,29 @@
+name: Agent core checks
+
+on:
+  push:
+    paths:
+      - "agent-core.js"
+      - "tests/agent-core.test.mjs"
+      - ".github/workflows/agent-core-check.yml"
+  pull_request:
+    paths:
+      - "agent-core.js"
+      - "tests/agent-core.test.mjs"
+      - ".github/workflows/agent-core-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  agent-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax check
+        run: node --check agent-core.js
+      - name: Agent loop tests
+        run: node --test tests/agent-core.test.mjs
