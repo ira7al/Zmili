@@ -59,6 +59,7 @@ export class ReleaseAuditWorkflow extends WorkflowEntrypoint {
       browserBinding: Boolean(this.env.BROWSER),
       aiRouterMode: String(this.env.AI_ROUTER_MODE || "mock"),
       aiDataPolicy: String(this.env.AI_DATA_POLICY || "deny"),
+      auditHost: new URL(String(this.env.RELEASE_AUDIT_BASE_URL || "https://zmili.irahal.online")).hostname,
       providers: {
         cloudflare: Boolean(this.env.AI && typeof this.env.AI.run === "function"),
         openai: Boolean(this.env.OPENAI_API_KEY && this.env.OPENAI_MODEL),
@@ -74,10 +75,14 @@ export class ReleaseAuditWorkflow extends WorkflowEntrypoint {
         timeout: "30 seconds",
       },
       async () => {
+        const baseUrl = String(this.env.RELEASE_AUDIT_BASE_URL || "").replace(/\\/+$/, "");
+        const parsed = new URL(baseUrl);
+        const allowedHosts = new Set(["zmili.irahal.online", "smart-agent-staging.ira9al.workers.dev"]);
+        if (parsed.protocol !== "https:" || !allowedHosts.has(parsed.hostname)) throw new Error("invalid_audit_base_url");
         const paths = ["/", "/robots.txt", "/sitemap.xml"];
         return Promise.all(paths.map(async (path) => {
           try {
-            const response = await fetch("https://zmili.irahal.online" + path, {
+            const response = await fetch(baseUrl + path, {
               method: "GET",
               redirect: "manual",
               signal: AbortSignal.timeout(10000),
