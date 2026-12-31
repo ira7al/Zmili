@@ -9,7 +9,7 @@ test("Command Center serves a private, non-cacheable Arabic dashboard", async ()
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(response.headers.get("x-frame-options"), "DENY");
   const html = await response.text();
-  for (const feature of ["Visual Workflow Builder", "Smart Memory Graph", "Multi-Agent Team", "Autonomous Development Studio", "Trust & Security Center", "سجل المراجعة", "/agent/runs", "/agent/approvals", "/agent/tools", "/memory/api", "/agent/audit", "/mission-control"]) {
+  for (const feature of ["Visual Workflow Builder", "Smart Memory Graph", "Multi-Agent Team", "Autonomous Development Studio", "Trust & Security Center", "سجل المراجعة", "التشغيل الآلي", "/ops/cycles", "/agent/runs", "/agent/approvals", "/agent/tools", "/memory/api", "/agent/audit", "/mission-control"]) {
     assert.ok(html.includes(feature), "missing Command Center feature: " + feature);
   }
   assert.match(html, /\/workflow-drafts/ , "workflow drafts must sync through the authenticated account API");
