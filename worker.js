@@ -134,7 +134,7 @@ const baseWorker={async fetch(req,env,ctx){
  const mobile=await mobileAuthRoute(req,env,url);if(mobile)return mobile;
  const design=designSystemRoute(path);if(design)return design;
  const app=pwaRoute(path,ICONS);if(app)return app;
- if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nDisallow: /repo\nDisallow: /memory\nDisallow: /approvals\nDisallow: /admin\nDisallow: /agent\nDisallow: /integrations\nDisallow: /permissions\nDisallow: /upgrade\nDisallow: /logout\nDisallow: /callback\nDisallow: /login\nDisallow: /chat\nDisallow: /me\nDisallow: /ai\nDisallow: /telegram\nDisallow: /command-center\nDisallow: /mission\nDisallow: /studio\\nDisallow: /activity\nSitemap: https://zmili.irahal.online/sitemap.xml\n",{headers:{"content-type":"text/plain;charset=utf-8","cache-control":"public, max-age=3600"}});
+ if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nDisallow: /repo\nDisallow: /memory\nDisallow: /approvals\nDisallow: /admin\nDisallow: /agent\nDisallow: /integrations\nDisallow: /permissions\nDisallow: /upgrade\nDisallow: /logout\nDisallow: /callback\nDisallow: /login\nDisallow: /chat\nDisallow: /me\nDisallow: /ai\nDisallow: /telegram\nDisallow: /command-center\nDisallow: /mission\nDisallow: /studio\nDisallow: /activity\nSitemap: https://zmili.irahal.online/sitemap.xml\n",{headers:{"content-type":"text/plain;charset=utf-8","cache-control":"public, max-age=3600"}});
  if(path==="/about"||path==="/platform")return publicSitePage();
  if(path==="/activity"||path.startsWith("/activity/")){
   if(req.method!=="GET")return json({error:"method_not_allowed"},405);
