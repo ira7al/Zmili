@@ -81,3 +81,14 @@ This change does not alter authentication, sessions, OAuth scopes, GitHub App pe
 - [ ] Post-deployment smoke tests, rollback rehearsal and release provenance proof.
 
 Do not mark the redesign 100% complete until the open acceptance items above have evidence.
+
+
+## Cosmic neural experience — 2026-12-31
+
+- The public /about surface now presents the ZMILI product story with a deep-space background, gold/blue/white particles, scroll-driven shape transitions and the platform, agent, integration, project, memory and operations sections.
+- A pinned Three.js 0.180.0 module creates the WebGL point-cloud experience when WebGL and module loading are available. A Canvas 2D particle animation remains as the fallback.
+- The authenticated Worker-rendered workspace and installable PWA receive the matching dark cosmic palette and an optional Three.js neural point-cloud backdrop, with 2D fallback.
+- The design is progressively enhanced: responsive particle counts, reduced-motion support, and no change to authenticated APIs, D1 records, OAuth, permissions, Cloudflare bindings or secrets.
+- The native iOS/Android Expo app is not part of this implementation slice; the existing installable PWA remains the current mobile app surface.
+- Automated checks cover Arabic SEO/sign-in behavior, the landing WebGL fallback contract, the workspace theme routes and reduced-motion support.
+- Production deployment is pending review, CI, visual verification and the protected source-attested release process. Do not claim exact 3D parity with a video reference without a side-by-side visual comparison.
