@@ -1,0 +1,19 @@
+# Zmili Autonomous Operations Monitor
+
+The first scheduled release is deliberately **monitor-only**. Cloudflare Cron invokes the Worker's `scheduled` handler every five minutes. Each cycle checks the production homepage, public about page, PWA manifest, and a read-only D1 probe, then records a result row in the `ops_cycles` table.
+
+## Safety boundary
+
+- Does not call an AI provider or transmit user prompts.
+- Does not read private repository contents or secrets.
+- Does not modify application files, create commits, push branches, open/merge PRs, change Cloudflare settings, or deploy.
+- Does not delete application or monitoring data.
+- A degraded check is recorded without stopping the remaining probes.
+
+## Verification
+
+Run `node --test tests/ops-manager.test.mjs`. The Worker Validation workflow must pass before merge. The Cron Trigger becomes active only after an approved production deployment of this branch.
+
+## Next gated capabilities
+
+Repository analysis, task creation, proposed patches, PR creation, and release orchestration must be introduced as separate least-privilege capabilities. Any code write, merge, secret change, privacy-policy change, or production deployment requires an explicit approval gate and an auditable action record.
