@@ -98,8 +98,7 @@ export default function HomeScreen() {
       setSession(null);
       setCounts(emptyCounts);
     } catch {
-      setError("تعذر إنهاء الجلسة على الخادم؛ تم حذف الرمز من الجهاز.");
-      setSession(null);
+      setError("تعذر إلغاء الجلسة على الخادم. الجلسة ما زالت محفوظة؛ حاول مرة أخرى.");
     } finally {
       setBusy(false);
     }
