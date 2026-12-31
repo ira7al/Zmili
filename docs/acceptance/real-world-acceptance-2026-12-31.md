@@ -21,3 +21,15 @@ This file is an evidence ledger, not a declaration that the listed checks passed
 - Attach timestamps, commit/build identifiers, sanitized screenshots or logs, and test account labels (never tokens, cookies, private keys, or raw personal data).
 - A simulated test is labeled synthetic; it is not real-account acceptance.
 - Current verified score: 65.0% (26/40). One unit was added for exact main-commit-to-Cloudflare-build/deployment provenance; all real-user/device acceptance items above remain open.
+
+
+## Latest verified production and implementation checkpoint — 2026-12-31 20:24 UTC
+
+- PR #181 merged as `2bc2e9f6f063c47d62093a137b67c7f73b73afc2`. All four CI workflows passed; Cloudflare Build `3559c7e0-2d48-47aa-a270-156df178da82` succeeded from that exact commit and Worker 189 received 100% traffic. This adds Expo PKCE sign-in and revocable mobile sessions; Android device acceptance remains unchecked.
+- PR #182 merged as `5834492d19453fd7b9a9137baa3a04af5720cdeb`. All four CI workflows passed; Cloudflare Build `48962909-a55a-43a5-90df-30ab8d03f0cd` succeeded from that exact commit and Worker 190 received 100% traffic. The private ActivityBridge RPC is present in Worker version metadata as a named handler.
+- PR #183 merged as `3f1388a18e4e92a7eb909bb34dcff9d450f55b9b`. Agent Core and Worker Validation passed. Cloudflare Build `4a878a39-6592-4125-a68c-a141cf31de2f` succeeded from the exact commit and Worker 191 receives 100% traffic. This deployment is the existing smart-agent Worker only; the separate zmili-activity Worker is not yet deployed and /activity is not yet routed.
+- Live OAuth checks: /login/github redirects to GitHub; the request carries callback https://zmili.irahal.online/callback/github; an intentionally invalid mobile PKCE start request returns HTTP 400 rather than 503; an incomplete callback returns a controlled redirect rather than 503. These do not prove a successful real user login or the saved callback value inside GitHub Developer Settings.
+- Read-only D1 inspection found the latest eight ops_discovery_cycles records degraded with github_app_private_key_invalid and zero documents scanned/candidates/tasks. The secret binding exists, but the value cannot be imported as a valid RSA PEM/DER key. Owner must securely update GITHUB_APP_PRIVATE_KEY in Cloudflare. Never paste the PEM in chat, GitHub, Notion or logs. No secret value was read or changed by this audit.
+- GitHub App Issues: read is still a separate permission. The activity code fails soft and reports permission_required; no App permission was expanded.
+- The production workflow now contains a protected deploy-and-verify step for zmili-activity, but it has not been run. It requires owner dispatch/approval after the GitHub App key is fixed.
+- Objective progress remains 65.0% (26/40). These merges and deployments do not close owner-run Android, two-account isolation, repository UI mutations, Telegram reply, PWA offline, production APK signing/update, or actual activity Worker acceptance.
