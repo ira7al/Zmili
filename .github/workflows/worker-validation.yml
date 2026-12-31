@@ -71,6 +71,8 @@ jobs:
         run: node --check command-center.js
       - name: Test full Command Center dashboard and feature surface
         run: node --test tests/command-center.test.mjs
+      - name: Test owner-scoped cloud workflow drafts
+        run: node --check workflow-drafts.js && node --test tests/workflow-drafts.test.mjs
       - name: Test Mission Control self-healing, mission ownership, usage and sandbox
         run: node --check mission-control.js && node --test tests/mission-control.test.mjs tests/mission-control-route-e2e.test.mjs
       - name: Validate release audit workflow module syntax
