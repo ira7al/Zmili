@@ -92,3 +92,139 @@ test("Telegram webhook returns a clear disabled status when no bot token is conf
   }, {});
   assert.equal(response.status, 503);
 });
+
+
+function setupDb(sessionRow = null) {
+  return {
+    prepare(sql) {
+      let params = [];
+      return {
+        bind(...values) { params = values; return this; },
+        async first() {
+          if (!sql.startsWith("SELECT uid,name FROM sessions")) return null;
+          const [sessionHash, now] = params;
+          if (sessionRow && sessionRow.hash === sessionHash && sessionRow.expires > now && sessionRow.uid.startsWith("github:")) {
+            return { uid: sessionRow.uid, name: sessionRow.name };
+          }
+          return null;
+        },
+      };
+    },
+  };
+}
+
+function setupRequest({ method = "POST", cookie = null, origin = "https://zmili.irahal.online" } = {}) {
+  return new Request("https://zmili.irahal.online/telegram/setup", {
+    method,
+    headers: {
+      ...(origin === null ? {} : { origin }),
+      ...(cookie ? { cookie: "zs=" + cookie } : {}),
+    },
+  });
+}
+
+test("Telegram webhook setup rejects non-POST methods without calling Telegram", async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("network should not be called"); };
+  try {
+    const response = await worker.fetch(setupRequest({ method: "GET" }), {
+      DB: setupDb(),
+      TELEGRAM_BOT_TOKEN: token,
+      GITHUB_REPO_OWNER_ID: "360656783",
+    }, {});
+    assert.equal(response.status, 405);
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Telegram webhook setup rejects missing or cross-origin Origin", async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("network should not be called"); };
+  try {
+    const missing = await worker.fetch(setupRequest({ origin: null }), {
+      DB: setupDb(),
+      TELEGRAM_BOT_TOKEN: token,
+      GITHUB_REPO_OWNER_ID: "360656783",
+    }, {});
+    assert.equal(missing.status, 403);
+    const cross = await worker.fetch(setupRequest({ origin: "https://attacker.example" }), {
+      DB: setupDb(),
+      TELEGRAM_BOT_TOKEN: token,
+      GITHUB_REPO_OWNER_ID: "360656783",
+    }, {});
+    assert.equal(cross.status, 403);
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Telegram webhook setup requires an authenticated owner session", async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("network should not be called"); };
+  try {
+    const anonymous = await worker.fetch(setupRequest(), {
+      DB: setupDb(),
+      TELEGRAM_BOT_TOKEN: token,
+      GITHUB_REPO_OWNER_ID: "360656783",
+    }, {});
+    assert.equal(anonymous.status, 401);
+
+    const sessionValue = "non-owner-session";
+    const nonOwnerDb = setupDb({
+      hash: createHash("sha256").update(sessionValue).digest("hex"),
+      uid: "github:123456",
+      name: "not-owner",
+      expires: Date.now() + 60_000,
+    });
+    const nonOwner = await worker.fetch(setupRequest({ cookie: sessionValue }), {
+      DB: nonOwnerDb,
+      TELEGRAM_BOT_TOKEN: token,
+      GITHUB_REPO_OWNER_ID: "360656783",
+    }, {});
+    assert.equal(nonOwner.status, 403);
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Telegram webhook setup registers only for the authenticated repository owner", async () => {
+  const originalFetch = globalThis.fetch;
+  const sessionValue = "owner-session";
+  const calls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    calls.push({ url, body: init.body ? JSON.parse(init.body) : null });
+    if (url.endsWith("/setWebhook")) return new Response(JSON.stringify({ ok: true, result: true }), { status: 200 });
+    if (url.endsWith("/getMe")) return new Response(JSON.stringify({ ok: true, result: { username: "zmili_bot" } }), { status: 200 });
+    throw new Error("unexpected Telegram URL " + url);
+  };
+  try {
+    const db = setupDb({
+      hash: createHash("sha256").update(sessionValue).digest("hex"),
+      uid: "github:360656783",
+      name: "owner",
+      expires: Date.now() + 60_000,
+    });
+    const response = await worker.fetch(setupRequest({ cookie: sessionValue }), {
+      DB: db,
+      TELEGRAM_BOT_TOKEN: token,
+      GITHUB_REPO_OWNER_ID: "360656783",
+    }, {});
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true, bot: "zmili_bot" });
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].body.url, "https://zmili.irahal.online/telegram/webhook");
+    assert.equal(calls[0].body.allowed_updates[0], "message");
+    assert.ok(calls[0].body.secret_token);
+    assert.notEqual(calls[0].body.secret_token, token);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
