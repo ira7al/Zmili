@@ -94,6 +94,8 @@ jobs:
         run: node --check release-audit-workflow.js
       - name: Test owner-bound read-only release audit workflow
         run: node --test tests/release-audit-workflow.test.mjs
+      - name: Test shared responsive design system and theme runtime
+        run: node --check design-system.js && node --test tests/design-system.test.mjs
       - name: Test PWA offline fallback and cache isolation
         run: node --test tests/pwa-offline.test.mjs
       - name: Test OAuth state and session lifecycle
