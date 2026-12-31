@@ -117,6 +117,8 @@ jobs:
         run: node --test tests/seo-basics.test.mjs
       - name: Test public Arabic about page and sitemap
         run: node --test tests/public-about-page.test.mjs
+      - name: Validate cinematic public site module
+        run: node --check public-site.js
       - name: Test owner-only GitHub App repository access
         run: node --test tests/repo-owner-access.test.mjs
       - name: Test GitHub App installation token scope

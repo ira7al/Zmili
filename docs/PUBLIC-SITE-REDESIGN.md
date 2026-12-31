@@ -1,0 +1,35 @@
+# Zmili Cinematic Public Site — 3D Release Slice
+
+**Routes:** `/about`, `/platform`  
+**Implementation:** `public-site.js`, integrated by `worker.js`  
+**Renderer:** pinned Three.js `0.180.0` with Canvas 2D fallback  
+**Runtime:** existing Cloudflare Worker; no replacement of the production app or OAuth flow.
+
+## Visual system
+
+- Near-black space, subtle stars, gold / electric-blue / cool-white particles, orbital lines, timestamp and cinematic typography.
+- Hero headline: “YOUR AI. YOUR TEAM. YOUR FUTURE.”
+- Requested product narrative: autonomous team, one-command workflow, THINK / REMEMBER / EXECUTE / EVOLVE, specialist agents, integration catalogue, project dashboard preview, long-term memory, governed operations, future vision and final CTA.
+- Particle cloud morphs through five visual forms based on page scroll: atom/orbits, neural brain, central core, digital globe and robot-like silhouette.
+- Pointer parallax and time-based rotation; low-memory/mobile particle budget; reduced-motion static rendering; graceful Canvas fallback if WebGL or the Three.js CDN is unavailable.
+- EN/AR switch changes supported copy and flips LTR/RTL. Responsive navigation, skip link, semantic sections and visible focus states remain available.
+
+## Application integration
+
+- Existing workspace stays at `/`; the public site is served at `/about` and `/platform`.
+- Existing GitHub OAuth remains the login route. The memory CTA uses the existing per-user `/memory` page.
+- Existing cosmic design-system CSS/client is reused on app routes. The `cosmic-landing` class prevents workspace backdrop code from duplicating the landing renderer.
+- The page labels integrations as catalogue targets, not proof of connected accounts. Dashboard bars are explicitly illustrative, not live metrics.
+
+## Architecture boundary
+
+This repository currently ships a modular Cloudflare Worker, not a standalone Next.js + React Native monorepo. This slice delivers the requested public experience in the current runtime without introducing an unreviewed second deployment pipeline. Next.js, TypeScript, React Three Fiber, GSAP ScrollTrigger and Expo remain a dedicated frontend/app extraction phase; they are not represented as already implemented by this Worker page.
+
+## Safety and deployment
+
+No secrets, OAuth scopes, GitHub App permissions, D1 schema/data, DNS, Cloudflare bindings, AI external-data policy or APK signing keys are changed. This PR does not deploy production. Use the protected source-attested deployment path after CI and review.
+
+## Acceptance
+
+- Automated tests cover the page route, section structure, native OAuth links, Three.js pin, WebGL creation, scroll morph, fallback markers, reduced motion and cosmic design-system assets.
+- Still required after merge: desktop and Android screenshots, real WebGL fallback test on a low-power device, Arabic/English visual review, accessibility audit, performance profiling, production source attestation and rollback rehearsal.

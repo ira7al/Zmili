@@ -174,3 +174,19 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 - لا تعلن اكتمال المشروع أو 100% قبل وجود أدلة لهذه الاختبارات.
 
 **نقطة البدء التالية:** لا تغيّر الكود عشوائيًا. اطلب من المالك تحديث GITHUB_APP_PRIVATE_KEY بأمان، ثم تحقق من دورة Cron. بعدها أكمل اختبارات GitHub الفعلية وTelegram والموبايل، وحدّث علامات المصدر عبر مسار الإصدار المحمي.
+
+
+---
+
+## Cinematic Zmili public site — 3D release slice (2026-12-31)
+
+- Added the bilingual public experience at `/about` and `/platform`, preserving the existing root workspace, GitHub OAuth and authenticated routes.
+- The landing page contains the requested sections: autonomous AI team, command-to-delivery workflow, THINK/REMEMBER/EXECUTE/EVOLVE, agents, integrations, projects, memory, governed operations, future vision and final CTA.
+- Added a pinned Three.js `0.180.0` WebGL particle renderer. The particle cloud morphs through atom/orbit, neural brain, central core, globe and robot-like forms as the user scrolls; pointer parallax and timestamp are included.
+- Canvas 2D remains as a fallback if WebGL or the Three.js CDN is unavailable. Particle count scales down on mobile/low-memory devices and reduced-motion users receive a static render.
+- The existing cosmic design-system CSS/client is reused for workspace pages; `cosmic-landing` prevents the global backdrop from duplicating the landing scene.
+- English/Arabic copy switching and RTL/LTR support are included. The current page uses the existing Cloudflare Worker runtime; Next.js, R3F, GSAP and Expo remain a separately scoped frontend/app extraction, not a claim about the current deployment.
+- Integrations are catalogue targets, not proof of live account connections. Project dashboard values are explicitly illustrative.
+- Documentation: [docs/PUBLIC-SITE-REDESIGN.md](docs/PUBLIC-SITE-REDESIGN.md). Worker Validation syntax-checks `public-site.js`; public page tests cover routes, CTA navigation, renderer, scroll morph and fallbacks.
+- No secrets, auth scopes, GitHub App permissions, D1 data/schema, DNS, Cloudflare bindings, AI data policy or APK signing key changed. No production deployment from this branch.
+- Next: CI, review, merge, protected source-attested deployment, then real desktop/Android visual and performance acceptance.
