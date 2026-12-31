@@ -1,0 +1,814 @@
+# Zmili — Connected Tool Capability Inventory
+
+**Snapshot:** 2026-12-31  
+**Scope:** Actions exposed to this ChatGPT session, not automatically callable from the Zmili Worker. An action is in-app only after a reviewed adapter, credentials, scopes, tests, and consent flow are implemented in the repository.
+
+## Important architecture boundary
+
+- ChatGPT plugins/connectors can be used by the assistant during this work. Their availability does not mean Zmili has OAuth/API integration for them.
+- Zmili's `/integrations` page is a capability/status catalog. `handoff_only` means the capability is available through ChatGPT, not directly inside Zmili.
+- Cloudflare D1 is SQLite-based and has no PostgreSQL-style native RLS. Zmili enforces ownership in server-derived `uid`/`user_id` query predicates and negative tests. PostgreSQL RLS through Hyperdrive is a future architecture option, not an active D1 feature.
+- Study is a ChatGPT learning mode, not an API connector. Deep Research is a research workflow; Firecrawl provides source search/scrape/crawl capabilities. Cloudflare Security skills are review playbooks, not extra account permissions.
+
+## Service summary
+
+| Service | Exposed actions in this session | Current verified status |
+|---|---:|---|
+| Cloudflare | 8 | حساب متصل؛ Worker وD1 وAccess والهوية تم فحصها. كتابة الإنتاج تحتاج موافقة/نطاق محدد. |
+| GitHub | 89 | المستودع ira7al/Zmili متصل؛ إنشاء الفروع وPR والدمج متاح، مع owner-only guard في التطبيق. |
+| GitLab Beta | 128 | الحساب متصل لكن لا يوجد مشروع مملوك باسم Zmili؛ لا تكتب إلى مشروع غير مؤكد. |
+| Gmail | 34 | قراءة البريد متاحة؛ ظهر تنبيه GitHub App بصلاحيات أوسع من اللازم. |
+| AI Agents by CRM Connector | 55 | وكيل Google Calendar AI Analyst موجود؛ القراءة فقط، في free test. |
+| Google Search Console by HYPD | 14 | متصل بـ sc-domain:irahal.online؛ قراءة وتحليل فقط. |
+| Google Search Console by Windsor.ai | 19 | متصل بنفس property؛ تحليل قراءة فقط. |
+| Google Ads & Meta by HYPD AI | 236 | لا توجد حسابات Ads/Meta متصلة؛ لا حملات ولا إنفاق. |
+| Notion | 78 | متصل؛ صفحة خطة Zmili تم تحديثها. |
+| Google Calendar | 10 | متصل عبر CRM AI Analyst للقراءة فقط؛ لم نجد أحداثًا خاصة بمشروع Zmili. |
+| Namecheap | 1 | فحص توفر النطاقات فقط؛ لا شراء أو DNS. |
+| Firecrawl | 43 | متصل للبحث والسحب والخرائط؛ استخدم لفحص الإنتاج والبحث. |
+| Website Generator | 6 | جاهز؛ نموذج إنشاء موقع مستقل ظاهر، لم يُنشأ موقع بديل. |
+| Video Generator | 11 | جاهز؛ يدعم إنشاء فيديو شرائح/AI والتحويل والعناوين. |
+
+## Action names by service
+
+### Cloudflare (8)
+
+- `docs`
+- `search`
+- `execute`
+- `whoami`
+- `submit_feedback`
+- `workers_diagram`
+- `d1_studio`
+- `dns_records`
+
+### GitHub (89)
+
+- `add_comment_to_issue`
+- `add_issue_assignees`
+- `add_issue_labels`
+- `add_reaction_to_issue_comment`
+- `add_reaction_to_pr`
+- `add_reaction_to_pr_review_comment`
+- `add_review_to_pr`
+- `compare_commits`
+- `convert_pull_request_to_draft`
+- `create_blob`
+- `create_branch`
+- `create_commit`
+- `create_file`
+- `create_issue`
+- `create_pull_request`
+- `create_tree`
+- `delete_file`
+- `dismiss_pull_request_review`
+- `download_user_content`
+- `download_workflow_artifact`
+- `enable_auto_merge`
+- `fetch`
+- `fetch_blob`
+- `fetch_commit`
+- `fetch_commit_workflow_runs`
+- `fetch_file`
+- `fetch_issue`
+- `fetch_issue_comments`
+- `fetch_pr`
+- `fetch_pr_comments`
+- `fetch_pr_file_patch`
+- `fetch_pr_patch`
+- `fetch_workflow_job_logs`
+- `fetch_workflow_job_steps`
+- `fetch_workflow_run_artifacts`
+- `fetch_workflow_run_jobs`
+- `get_commit_combined_status`
+- `get_issue_comment_reactions`
+- `get_pr_diff`
+- `get_pr_info`
+- `get_pr_reactions`
+- `get_pr_review_comment_reactions`
+- `get_profile`
+- `get_repo`
+- `get_repo_collaborator_permission`
+- `get_user_login`
+- `get_users_recent_prs_in_repo`
+- `label_pr`
+- `list_installations`
+- `list_installed_accounts`
+- `list_pr_changed_filenames`
+- `list_pull_request_review_threads`
+- `list_pull_request_reviews`
+- `list_recent_issues`
+- `list_repositories`
+- `list_repositories_by_affiliation`
+- `list_repositories_by_installation`
+- `list_user_org_memberships`
+- `list_user_orgs`
+- `lock_issue_conversation`
+- `mark_pull_request_ready_for_review`
+- `merge_pull_request`
+- `remove_issue_assignees`
+- `remove_issue_label`
+- `remove_pull_request_reviewers`
+- `remove_reaction_from_issue_comment`
+- `remove_reaction_from_pr`
+- `remove_reaction_from_pr_review_comment`
+- `reply_to_review_comment`
+- `request_pull_request_reviewers`
+- `rerun_failed_workflow_run_jobs`
+- `rerun_workflow_job`
+- `resolve_review_thread`
+- `search`
+- `search_branches`
+- `search_commits`
+- `search_installed_repositories_streaming`
+- `search_installed_repositories_v2`
+- `search_issues`
+- `search_prs`
+- `search_repositories`
+- `unlock_issue_conversation`
+- `unresolve_review_thread`
+- `update_file`
+- `update_issue`
+- `update_issue_comment`
+- `update_pull_request`
+- `update_ref`
+- `update_review_comment`
+
+### GitLab Beta (128)
+
+- `apply_suggestion`
+- `approve_merge_request`
+- `attach_scan_profile`
+- `batch_apply_suggestions`
+- `cancel_merge_when_pipeline_succeeds`
+- `cancel_pipeline`
+- `cherry_pick_commit`
+- `compare_refs`
+- `create_branch`
+- `create_commit`
+- `create_issue`
+- `create_issue_note`
+- `create_merge_request`
+- `create_merge_request_discussion`
+- `create_merge_request_discussion_note`
+- `create_merge_request_draft_note`
+- `create_merge_request_note`
+- `create_merge_request_pipeline`
+- `create_pipeline`
+- `create_repository_file`
+- `create_work_item`
+- `create_work_item_note`
+- `delete_merge_request_note`
+- `delete_pipeline`
+- `delete_repository_file`
+- `download_project_upload`
+- `get_branch`
+- `get_commit`
+- `get_current_user`
+- `get_graph_schema`
+- `get_graph_status`
+- `get_group`
+- `get_issue`
+- `get_job`
+- `get_job_trace`
+- `get_latest_pipeline`
+- `get_merge_request`
+- `get_merge_request_approval_rule`
+- `get_merge_request_approval_state`
+- `get_merge_request_approvals`
+- `get_merge_request_changes`
+- `get_merge_request_head_pipeline`
+- `get_merge_request_mention_suggestions`
+- `get_merge_request_merge_ref`
+- `get_merge_request_raw_diffs`
+- `get_orbit_status`
+- `get_pipeline`
+- `get_pipeline_test_report_summary`
+- `get_profile`
+- `get_project`
+- `get_query_dsl_schema`
+- `get_release`
+- `get_repository_blob`
+- `get_repository_file`
+- `get_repository_file_blame`
+- `get_repository_file_raw`
+- `get_saved_view_work_items`
+- `get_tag`
+- `get_work_item`
+- `link_work_items`
+- `list_branches`
+- `list_commit_diff`
+- `list_commit_statuses`
+- `list_commits`
+- `list_group_issues`
+- `list_group_projects`
+- `list_group_wikis`
+- `list_group_work_items`
+- `list_groups`
+- `list_issue_discussions`
+- `list_issue_links`
+- `list_issue_notes`
+- `list_issues`
+- `list_jobs`
+- `list_merge_request_approval_rules`
+- `list_merge_request_closing_issues`
+- `list_merge_request_commits`
+- `list_merge_request_diffs`
+- `list_merge_request_discussions`
+- `list_merge_request_note_permissions`
+- `list_merge_request_notes`
+- `list_merge_request_pipelines`
+- `list_merge_request_reviewers`
+- `list_merge_requests`
+- `list_pipeline_bridges`
+- `list_pipeline_jobs`
+- `list_pipelines`
+- `list_project_inherited_members`
+- `list_project_issues`
+- `list_project_labels`
+- `list_project_members`
+- `list_project_merge_requests`
+- `list_project_milestones`
+- `list_project_wikis`
+- `list_projects`
+- `list_releases`
+- `list_repository_tree`
+- `list_tags`
+- `list_todos`
+- `list_users`
+- `list_work_item_children`
+- `list_work_item_links`
+- `list_work_item_notes`
+- `list_work_item_types`
+- `merge_merge_request`
+- `play_job`
+- `publish_all_merge_request_draft_notes`
+- `publish_merge_request_draft_note`
+- `query_graph`
+- `rebase_merge_request`
+- `request_merge_request_changes`
+- `resolve_merge_request_discussion`
+- `retry_job`
+- `retry_pipeline`
+- `revert_commit`
+- `search`
+- `search_project`
+- `set_merge_request_draft`
+- `unapprove_merge_request`
+- `update_issue`
+- `update_issue_note`
+- `update_merge_request`
+- `update_merge_request_discussion_note`
+- `update_merge_request_draft_note`
+- `update_merge_request_note`
+- `update_pipeline_metadata`
+- `update_repository_file`
+- `update_work_item`
+
+### Gmail (34)
+
+- `create_draft`
+- `update_draft`
+- `delete_draft`
+- `send_message`
+- `reply`
+- `forward`
+- `list_drafts`
+- `get_draft`
+- `get_thread`
+- `get_message`
+- `search_threads`
+- `label_thread`
+- `unlabel_thread`
+- `apply_sensitive_thread_label`
+- `trash_thread`
+- `untrash_thread`
+- `mark_thread_spam`
+- `unmark_thread_spam`
+- `list_labels`
+- `label_message`
+- `update_message_labels`
+- `unlabel_message`
+- `apply_sensitive_message_label`
+- `trash_message`
+- `untrash_message`
+- `mark_message_spam`
+- `unmark_message_spam`
+- `create_label`
+- `update_label`
+- `list_filters`
+- `delete_label`
+- `get_profile`
+- `list_sending_addresses`
+- `read_attachment`
+
+### AI Agents by CRM Connector (55)
+
+- `plan_ai_agent`
+- `get_ai_agent_options`
+- `get_ai_agent_connection_guide`
+- `propose_automation`
+- `list_automations`
+- `set_automation_status`
+- `update_ai_agent`
+- `describe_record_type`
+- `search_records`
+- `get_record`
+- `find_linked_records`
+- `read_report`
+- `list_related_records`
+- `read_activities`
+- `read_conversation`
+- `search_tasks`
+- `find_free_slots`
+- `list_items`
+- `get_item`
+- `list_changes`
+- `propose_changes`
+- `propose_update_fields`
+- `propose_move_stage`
+- `propose_assign_owner`
+- `propose_add_note`
+- `propose_add_task`
+- `propose_update_task`
+- `propose_log_activity`
+- `propose_add_line_item`
+- `propose_send_record`
+- `propose_convert_estimate`
+- `propose_convert_lead`
+- `propose_link_records`
+- `propose_unlink_records`
+- `propose_create_item`
+- `propose_update_item`
+- `propose_set_item_state`
+- `propose_move_item`
+- `propose_add_tag`
+- `propose_remove_tag`
+- `propose_add_follower`
+- `propose_remove_follower`
+- `propose_add_to_workflow`
+- `propose_remove_from_workflow`
+- `propose_update_note`
+- `propose_send_message`
+- `propose_update_conversation`
+- `propose_record_payment`
+- `propose_change_consent`
+- `propose_void_record`
+- `propose_send_document`
+- `apply_proposal`
+- `undo_change`
+- `send_request`
+- `get_profile`
+
+### Google Search Console by HYPD (14)
+
+- `init`
+- `gsc_list_sites`
+- `gsc_query_search_analytics`
+- `gsc_compare_periods`
+- `gsc_page_query_breakdown`
+- `gsc_list_sitemaps`
+- `gsc_inspect_url`
+- `gsc_describe_server`
+- `hypd_search_help`
+- `hypd_show_getting_started`
+- `hypd_other_platforms`
+- `hypd_show_feedback_form`
+- `hypd_send_feedback`
+- `hypd_report_issue`
+
+### Google Search Console by Windsor.ai (19)
+
+- `get_connectors`
+- `get_options`
+- `get_fields`
+- `get_data`
+- `show_data_report`
+- `get_custom_fields`
+- `create_custom_field`
+- `get_connector_authorization_url`
+- `get_connector_connect_info`
+- `show_connected_accounts`
+- `get_destinations`
+- `get_destination_setup_info`
+- `get_destination_tasks`
+- `create_destination_task`
+- `get_windsor_login_url`
+- `get_account_management_url`
+- `contact_windsor`
+- `inspect_url`
+- `list_sitemaps`
+
+### Google Ads & Meta by HYPD AI (236)
+
+- `init`
+- `list_skills`
+- `load_skill`
+- `prompt_templates_get`
+- `google_ads_list_accounts`
+- `merchant_center_list_accounts`
+- `merchant_center_list_products`
+- `merchant_center_list_account_issues`
+- `merchant_center_get_product`
+- `merchant_center_get_product_status`
+- `google_ads_list_merchant_center_links`
+- `merchant_center_list_ads_links`
+- `merchant_center_get_product_performance`
+- `merchant_center_get_price_competitiveness`
+- `merchant_center_get_competitive_visibility`
+- `merchant_center_list_disapproved_products`
+- `merchant_center_summarize_issues`
+- `google_ads_get_report`
+- `google_ads_run_gaql`
+- `research_find_keywords`
+- `research_google_trends`
+- `backlinks_summary`
+- `backlinks_referring_domains`
+- `research_ai_visibility`
+- `business_listing_info`
+- `business_reviews`
+- `business_reviews_tripadvisor`
+- `business_reviews_trustpilot`
+- `research_get_search_volume`
+- `research_estimate_ad_traffic`
+- `lp_audit_instant`
+- `lp_audit_lighthouse`
+- `lp_audit_screenshot`
+- `lp_audit_resources`
+- `serp_results`
+- `competitors_for_domain`
+- `competitor_domain_overview`
+- `competitor_ranked_keywords`
+- `competitor_keyword_gap`
+- `research_keyword_overview`
+- `research_related_keywords`
+- `research_keyword_suggestions`
+- `google_ad_library_advertisers`
+- `google_ad_library_advertiser_ads`
+- `shopping_top_products`
+- `get_job_result`
+- `shopping_sellers`
+- `meta_ad_library_search`
+- `meta_ad_library_advertisers`
+- `meta_ad_library_advertiser_ads`
+- `meta_ad_library_ad_detail`
+- `meta_list_ad_accounts`
+- `meta_get_campaigns`
+- `meta_get_adsets`
+- `meta_get_ads`
+- `meta_get_object`
+- `meta_get_creative`
+- `meta_insights`
+- `meta_get_recommendations`
+- `meta_activities`
+- `meta_list_pages`
+- `meta_list_lead_forms`
+- `meta_list_pixels`
+- `meta_list_custom_audiences`
+- `meta_list_custom_conversions`
+- `meta_search_targeting`
+- `meta_resolve_catalogs`
+- `meta_list_catalogs`
+- `meta_list_catalog_products`
+- `meta_list_product_sets`
+- `meta_get_product`
+- `meta_catalog_diagnostics`
+- `meta_list_product_feeds`
+- `meta_list_feed_rules`
+- `meta_get_policy`
+- `meta_get_metric_definition`
+- `google_analytics_list_account_summaries`
+- `google_analytics_get_property_details`
+- `google_analytics_list_google_ads_links`
+- `google_analytics_describe_server`
+- `google_analytics_estimate_report_rows`
+- `google_analytics_run_report`
+- `google_analytics_run_realtime_report`
+- `google_analytics_run_funnel_report`
+- `google_analytics_get_conversions_by_channel_and_campaign`
+- `google_analytics_compare_first_and_session_channels`
+- `google_analytics_get_campaign_performance`
+- `google_analytics_get_landing_page_performance`
+- `google_analytics_get_ecommerce_performance`
+- `google_analytics_get_metadata`
+- `google_analytics_get_custom_dimensions_and_metrics`
+- `google_analytics_check_compatibility`
+- `search_console_list_sites`
+- `search_console_query_search_analytics`
+- `search_console_compare_periods`
+- `search_console_page_query_breakdown`
+- `search_console_list_sitemaps`
+- `search_console_inspect_url`
+- `search_console_describe_server`
+- `tag_manager_list_containers`
+- `tag_manager_list_workspaces`
+- `tag_manager_get_container_snapshot`
+- `tag_manager_get_live_version`
+- `tag_manager_list_versions`
+- `tag_manager_compare_versions`
+- `tag_manager_get_entity`
+- `tag_manager_draft_entity_change`
+- `tag_manager_draft_version_create`
+- `tag_manager_draft_version_publish`
+- `microsoft_ads_list_accounts`
+- `microsoft_ads_list_campaigns`
+- `microsoft_ads_list_ad_groups`
+- `microsoft_ads_list_asset_groups`
+- `microsoft_ads_list_ads`
+- `microsoft_ads_list_keywords`
+- `microsoft_ads_list_negative_keyword_lists`
+- `microsoft_ads_list_negative_keywords`
+- `microsoft_ads_list_bid_strategies`
+- `microsoft_ads_list_ad_extensions`
+- `microsoft_ads_list_images`
+- `microsoft_ads_find_locations`
+- `microsoft_ads_list_campaign_targeting`
+- `microsoft_ads_get_negative_keyword_lists`
+- `microsoft_ads_list_audiences`
+- `microsoft_ads_list_conversion_goals`
+- `microsoft_ads_list_uet_tags`
+- `microsoft_ads_list_budgets`
+- `microsoft_ads_get_campaign_performance`
+- `microsoft_ads_get_asset_group_performance`
+- `microsoft_ads_get_keyword_performance`
+- `microsoft_ads_get_search_terms`
+- `linkedin_list_ad_accounts`
+- `linkedin_get_campaign_groups`
+- `linkedin_get_campaigns`
+- `linkedin_get_creatives`
+- `linkedin_get_object`
+- `linkedin_get_ad_preview`
+- `linkedin_analytics`
+- `linkedin_audience_count`
+- `linkedin_ad_library_search`
+- `tiktok_ads_list_ad_accounts`
+- `tiktok_ads_get_campaigns`
+- `tiktok_ads_get_adgroups`
+- `tiktok_ads_get_ads`
+- `tiktok_ads_get_object`
+- `tiktok_ads_insights`
+- `tiktok_ads_get_creative`
+- `tiktok_ads_estimate_audience_size`
+- `tiktok_ads_audience_insights`
+- `tiktok_ads_search_targeting`
+- `tiktok_ads_list_pixels`
+- `tiktok_ads_list_gmv_max_stores`
+- `tiktok_ads_gmv_max_report`
+- `gbp_list_locations`
+- `gbp_get_performance`
+- `gbp_get_search_keywords`
+- `gbp_list_reviews`
+- `gbp_get_location`
+- `gbp_draft_review_replies`
+- `gbp_draft_revert`
+- `gbp_draft_location_changes`
+- `gbp_search_categories`
+- `gbp_list_attribute_options`
+- `gbp_list_posts`
+- `gbp_draft_posts`
+- `gbp_list_changes`
+- `openai_ads_list_accounts`
+- `tiktok_ads_get_diagnosis`
+- `google_ads_draft_keyword_changes`
+- `google_ads_draft_status_changes`
+- `google_ads_draft_budget_changes`
+- `google_ads_draft_bidding_changes`
+- `google_ads_draft_ad_changes`
+- `google_ads_draft_ad_image_changes`
+- `google_ads_draft_campaign_build`
+- `google_ads_draft_revert`
+- `google_ads_draft_asset_changes`
+- `google_ads_draft_call_and_image_assets`
+- `google_ads_draft_negative_keyword_list_changes`
+- `google_ads_draft_settings_changes`
+- `google_ads_draft_targeting_changes`
+- `google_ads_draft_exclusion_changes`
+- `google_ads_draft_conversion_action_changes`
+- `google_ads_draft_budget_channel_changes`
+- `google_ads_draft_asset_uploads`
+- `google_ads_draft_asset_group_changes`
+- `google_ads_draft_product_group_changes`
+- `google_ads_draft_listing_filter_changes`
+- `approve_change_draft`
+- `apply_change_draft`
+- `google_ads_list_changes`
+- `microsoft_ads_draft_status_changes`
+- `microsoft_ads_draft_budget_changes`
+- `microsoft_ads_draft_keyword_changes`
+- `microsoft_ads_draft_extension_changes`
+- `microsoft_ads_draft_settings_changes`
+- `microsoft_ads_draft_asset_group_changes`
+- `microsoft_ads_draft_targeting_changes`
+- `microsoft_ads_draft_campaign_build`
+- `microsoft_ads_draft_ad_changes`
+- `microsoft_ads_draft_bidding_changes`
+- `microsoft_ads_draft_negative_keyword_list_changes`
+- `microsoft_ads_draft_revert`
+- `microsoft_ads_list_changes`
+- `meta_draft_status_changes`
+- `meta_draft_budget_changes`
+- `meta_draft_bidding_changes`
+- `meta_draft_revert`
+- `meta_draft_campaign_build`
+- `meta_draft_ad_changes`
+- `meta_draft_targeting_changes`
+- `meta_draft_duplicate`
+- `meta_draft_audiences`
+- `meta_draft_custom_conversions`
+- `meta_draft_delete`
+- `meta_draft_lead_forms`
+- `meta_draft_catalog`
+- `meta_draft_product_sets`
+- `meta_draft_archive`
+- `meta_draft_revert_all`
+- `meta_list_changes`
+- `tiktok_ads_draft_status_changes`
+- `tiktok_ads_draft_budget_changes`
+- `tiktok_ads_draft_negative_keywords`
+- `tiktok_ads_draft_audience_exclusions`
+- `tiktok_ads_draft_revert`
+- `tiktok_ads_list_changes`
+- `get_enable_changes_link`
+- `hypd_search_help`
+- `hypd_show_connected_accounts`
+- `hypd_list_connected_accounts`
+- `hypd_show_getting_started`
+- `hypd_show_prompt_library`
+- `hypd_show_invite`
+- `hypd_show_meta_renew`
+- `hypd_report_issue`
+
+### Notion (78)
+
+- `search`
+- `notion_memory_search`
+- `notion_get_tool_access`
+- `fetch`
+- `notion_create_attachment`
+- `notion_create_file_upload`
+- `notion_download_attachment`
+- `notion_get_file_download_urls`
+- `notion_create_pages`
+- `notion_update_page`
+- `notion_delete_pages`
+- `notion_delete_databases`
+- `notion_restore_pages`
+- `notion_convert_page_to_skill`
+- `notion_upload_skill`
+- `notion_download_skill`
+- `notion_get_enabled_skills`
+- `notion_update_skill_settings`
+- `notion_complete_mcp_setup`
+- `notion_move_pages`
+- `notion_duplicate_page`
+- `notion_create_database`
+- `notion_create_folder`
+- `notion_update_folder`
+- `notion_update_data_source`
+- `notion_create_comment`
+- `notion_get_comments`
+- `notion_update_comment`
+- `notion_delete_comment`
+- `notion_set_discussion_resolved`
+- `notion_set_comment_reaction`
+- `notion_create_suggested_edit`
+- `notion_get_suggested_edit`
+- `notion_resolve_suggested_edit`
+- `notion_get_async_task`
+- `notion_get_teams`
+- `notion_get_groups`
+- `notion_get_users`
+- `query_data_sources`
+- `notion_query_meeting_notes`
+- `notion_list_pages`
+- `notion_search_agents`
+- `notion_search_sessions`
+- `notion_query_sessions`
+- `notion_spawn_session`
+- `notion_get_session_status`
+- `notion_wait_session`
+- `notion_stop_session`
+- `notion_send_message_to_session`
+- `notion_list_session_events`
+- `notion_read_session_event`
+- `notion_create_view`
+- `notion_update_view`
+- `notion_get_version_changes`
+- `notion_view_version`
+- `notion_restore_version`
+- `notion_list_page_backlinks`
+- `notion_get_sidebar_tabs`
+- `notion_update_sidebar_tabs`
+- `notion_update_page_favorites`
+- `notion_calendar_list_calendars`
+- `notion_calendar_list_events`
+- `notion_calendar_list_coworkers_events`
+- `notion_calendar_list_calendar_resources`
+- `notion_calendar_list_contacts`
+- `notion_calendar_create_events`
+- `notion_calendar_update_events`
+- `notion_calendar_cancel_events`
+- `notion_get_self`
+- `notion_link_meeting_note_to_calendar_event`
+- `notion_convert_to_meetings_database`
+- `notion_create_meeting_note`
+- `notion_get_context`
+- `notion_get_data_source_property`
+- `notion_get_file_content`
+- `notion_get_setup_guide`
+- `notion_page_view`
+- `notion_page_panel`
+
+### Google Calendar (10)
+
+- `list_events`
+- `get_event`
+- `list_calendars`
+- `suggest_time`
+- `create_event`
+- `update_event`
+- `delete_event`
+- `respond_to_event`
+- `search_events`
+- `get_profile`
+
+### Namecheap (1)
+
+- `domain_bulk_check`
+
+### Firecrawl (43)
+
+- `firecrawl_scrape`
+- `firecrawl_map`
+- `firecrawl_search`
+- `alexandria_library_search`
+- `alexandria_library_read`
+- `firecrawl_save_skill`
+- `firecrawl_feedback`
+- `firecrawl_crawl`
+- `firecrawl_check_crawl_status`
+- `firecrawl_interact`
+- `firecrawl_interact_stop`
+- `firecrawl_parse`
+- `firecrawl_monitor_create`
+- `firecrawl_monitor_list`
+- `firecrawl_monitor_get`
+- `firecrawl_monitor_update`
+- `firecrawl_monitor_delete`
+- `firecrawl_monitor_run`
+- `firecrawl_monitor_checks`
+- `firecrawl_monitor_check`
+- `firecrawl_batch_status`
+- `firecrawl_batch_export`
+- `firecrawl_batch_cancel`
+- `firecrawl_research_search_papers`
+- `firecrawl_research_inspect_paper`
+- `firecrawl_research_related_papers`
+- `firecrawl_research_read_paper`
+- `firecrawl_research_lookup_protein`
+- `firecrawl_developer_search`
+- `firecrawl_gov_search`
+- `people_company_search`
+- `people_company_enrich`
+- `jobs_search`
+- `shopping_search`
+- `firecrawl_alexandria_save`
+- `firecrawl_alexandria_status`
+- `firecrawl_alexandria_remix`
+- `firecrawl_creator_opportunities`
+- `firecrawl_credit_usage`
+- `firecrawl_show_creator_card`
+- `firecrawl_batch_create`
+- `firecrawl_batch_run`
+- `alexandria_library_show`
+
+### Website Generator (6)
+
+- `plan_site_pages`
+- `make_design_tokens`
+- `plan_image_sizes`
+- `make_sitemap`
+- `create_website_build_link`
+- `check_website_services`
+
+### Video Generator (11)
+
+- `check_image_maker_services`
+- `create_video`
+- `images_to_video`
+- `text_to_video`
+- `get_video_info`
+- `trim_video`
+- `convert_video`
+- `video_to_gif`
+- `extract_video_frame`
+- `add_text_to_video`
+- `create_video_tool_link`
+
+## Recommended permission model
+
+- Read/search/inspect: default first step; use least data necessary.
+- Draft/create branch/propose: allowed only within the chosen account, project, repository, or page scope.
+- Send email, edit/delete business records, modify calendar events, change Ads campaigns/budgets, change DNS, rotate credentials, modify OAuth scopes, or deploy production: separate explicit approval for the exact target and payload.
+- Never expose secret values in chat, tool outputs, logs, or source control. Verify binding names and permission metadata only.
+- Mark an integration `connected` only after an authenticated health check; a configured credential is not proof of a working integration.
