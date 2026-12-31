@@ -253,9 +253,9 @@ async function operationsTasksApi(req,env,url){
  if(!canAccessRepository(user,env,"ira7al/Zmili"))return json({error:"مهام التشغيل متاحة لحساب المالك فقط"},403);
  if(req.method==="POST"){
   if(req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
-  const length=Number(req.headers.get("content-length")||0);
-  if(length>100000)return json({error:"حجم قائمة المهام أكبر من المسموح"},413);
-  let body;try{body=await req.json()}catch{return json({error:"بيانات JSON غير صالحة"},400)}
+  let raw;try{raw=await req.text()}catch{return json({error:"تعذر قراءة الطلب"},400)}
+  if(new TextEncoder().encode(raw).byteLength>100000)return json({error:"حجم قائمة المهام أكبر من المسموح"},413);
+  let body;try{body=JSON.parse(raw)}catch{return json({error:"بيانات JSON غير صالحة"},400)}
   if(!Array.isArray(body?.items)||body.items.length>100)return json({error:"قائمة المهام غير صالحة أو تتجاوز 100 عنصر"},400);
   try{
    const result=await importOpsTaskCandidates(env.DB,user.uid,body.items);
@@ -280,8 +280,9 @@ async function operationsTasksApi(req,env,url){
   const tree=await gh(token,"/repos/ira7al/Zmili/git/trees/main?recursive=1");
   const candidates=(tree?.tree||[]).filter(item=>{
    const base=String(item.path||"").split("/").pop()||"";
-   const stem=base.split(".")[0].toUpperCase();
-   return item.type==="blob"&&["README","CHANGELOG","TODO","FIXME"].includes(stem)&&(Number(item.size)||0)<=100000;
+   const upper=base.toUpperCase();
+   const isTaskDoc=["README","CHANGELOG","TODO","FIXME"].some(prefix=>upper===prefix||upper.startsWith(prefix+".")||upper.startsWith(prefix+"-")||upper.startsWith(prefix+"_"));
+   return item.type==="blob"&&isTaskDoc&&(Number(item.size)||0)<=100000;
   }).slice(0,25);
   const docs=await Promise.all(candidates.map(async item=>{
    const path=item.path.split("/").map(encodeURIComponent).join("/");
