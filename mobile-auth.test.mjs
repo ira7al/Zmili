@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import worker from "../worker.js";
+import worker from "./worker.js";
 
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 const challenge = (value) => createHash("sha256").update(value).digest("base64url");
