@@ -94,3 +94,11 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 - Checks the public homepage, about page, PWA manifest, and a read-only D1 probe; records each cycle in `ops_cycles`.
 - It does not call AI providers, read repository secrets, edit code, push commits, merge PRs, or deploy. See [docs/AUTONOMOUS-OPS-MONITOR.md](docs/AUTONOMOUS-OPS-MONITOR.md).
 - Tests: `node --test tests/ops-manager.test.mjs tests/ops-task-discovery.test.mjs tests/ops-cycles-route-e2e.test.mjs`.
+
+
+## Unified Design System (2026)
+
+- Shared tokens, responsive components, light/dark theme runtime, RTL/LTR direction rules, focus-visible and reduced-motion support are implemented in `design-system.js`.
+- The Worker decorates HTML routes only; JSON APIs and binary assets remain unchanged. The PWA caches the shared CSS and theme runtime without caching private API or user data.
+- Source inventory, page/route map, asset provenance, and open acceptance gates: [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md).
+- The Pinterest short URL could not be inspected, so the implementation preserves the existing neural-logo and warm-paper/rust brand language without claiming exact reference matching.
