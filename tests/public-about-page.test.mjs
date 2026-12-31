@@ -62,6 +62,9 @@ test("cosmic landing page exposes the progressive 3D neural experience and prese
   assert.ok(html.includes("prefers-reduced-motion"), "motion preferences must be respected");
   assert.ok(html.includes("scrollY/Math.max"), "particle forms must react to scroll progress");
   assert.ok(html.includes("cosmic-landing"), "cosmic page must be isolated from workspace theme overrides");
+  assert.ok(html.includes('data-ar="افهم"'), "execution stages must include Arabic copy");
+  assert.ok(html.includes('data-ar="هندسة البرمجيات"'), "agent capabilities must include Arabic copy");
+  assert.ok(html.includes('data-ar="تنسيق الوكلاء"'), "project status labels must include Arabic copy");
 });
 
 test("workspace design-system routes include the cosmic theme and optional WebGL backdrop", async () => {
