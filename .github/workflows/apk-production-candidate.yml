@@ -151,10 +151,12 @@ jobs:
           ACTUAL="$( "$BT/apksigner" verify --print-certs artifacts/zmili-release-candidate.apk | awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print toupper($2)}' )"
           EXPECTED="$(printf '%s' "$EXPECTED_SIGNING_CERT_SHA256" | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')"
           test "$ACTUAL" = "$EXPECTED"
-          echo "## APK candidate verified" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Package: online.irahal.zmili" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Version: $VERSION_NAME ($VERSION_CODE)" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Original signing certificate fingerprint matched." >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## APK candidate verified"
+            echo "- Package: online.irahal.zmili"
+            echo "- Version: $VERSION_NAME ($VERSION_CODE)"
+            echo "- Original signing certificate fingerprint matched."
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload signed candidate (not published to a store)
         uses: actions/upload-artifact@v4
         with:
