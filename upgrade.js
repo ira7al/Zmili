@@ -30,7 +30,7 @@ footer{margin-top:22px;color:var(--muted);font-size:12px}
 <div class="actions"><button type="button" data-task="foundation">ابدأ المرحلة الأولى</button><button type="button" class="secondary" data-task="full-plan">اطلب تنفيذ الخطة كاملة</button></div>
 </section>
 <section class="card" style="margin-bottom:14px">
-<h2>حالة الخدمات المتاحة</h2><p id="status-message" role="status">بنراجع حالة الاتصالات…</p><div id="connectors"></div>
+<h2>حالة الخدمات المتاحة</h2><p id="status-message" role="status">بنراجع حالة الاتصالات…</p><p id="ai-policy" class="notice" role="status">بنراجع سياسة مزود الذكاء الاصطناعي…</p><div id="connectors"></div>
 </section>
 <section class="grid">
 <article class="card"><div class="phase"><span class="num">1</span><div><h3>القبول ومصدر الحقيقة</h3><p>تسجيل الدخول الحقيقي، الجلسات، المستودعات، PR، PWA، Telegram، وإثبات أن مصدر البناء قابل لإعادة الإنتاج.</p></div></div><button data-task="foundation">ابدأ المرحلة</button></article>
@@ -45,7 +45,7 @@ footer{margin-top:22px;color:var(--muted);font-size:12px}
 <h2>قرارات معمارية مهمة</h2>
 <p class="notice">D1 لا يدعم PostgreSQL Native RLS. هنحافظ على عزل التطبيق واختباراته حاليًا، ونقيّم PostgreSQL عبر Hyperdrive فقط لو ظهر احتياج فعلي لعزل مفروض من قاعدة البيانات.</p>
 <p class="notice">Cloudflare Workflows هو المرشح لمحرك التنفيذ طويل المدى؛ مش هنضيف Queues أو Durable Objects إلا عند وجود احتياج واضح.</p>
-<p class="notice">البيانات الخارجية تظل ممنوعة افتراضيًا. لا إرسال لمزود خارجي ولا نشر ولا حذف ولا إرسال بريد من غير إعداد واضح وموافقة مناسبة.</p>
+<p class="notice">إعداد الإنتاج الحالي: وضع الذكاء الاصطناعي الحي وسياسة السماح باستخدام المزودين الخارجيين مفعّلان. قد تُرسل الرسائل إلى المزود المهيأ؛ راجع محتوى الطلب قبل الإرسال، ولا تغيّر هذه السياسة من هذه الصفحة.</p>
 </section>
 <footer>الأزرار تفتح محادثة زميلي وتملأ طلب المرحلة فقط؛ لن يتم إرسال الطلب تلقائيًا. لا يتم تغيير الأسرار أو إعدادات الخصوصية أو الإنتاج من هذه الصفحة.</footer>
 </main>
@@ -56,6 +56,10 @@ async function load(){
  try{
   const r=await fetch("/integrations/api",{credentials:"same-origin",cache:"no-store"}),d=await r.json();
   if(!r.ok)throw new Error(d.error||"تعذر تحميل حالة الخدمات");
+  const ai=d.ai||{},providers=(ai.providers||[]).filter(x=>x.configured).map(x=>x.name);
+  $("ai-policy").textContent=ai.canSendData
+   ?"إعداد الذكاء الاصطناعي: "+ai.mode+"؛ سياسة البيانات: "+ai.privacyMode+"؛ المزودون المهيؤون: "+(providers.join("، ")||"لا يوجد")+"."
+   :"إرسال البيانات إلى المزودين الخارجيين غير مفعّل في الإعداد الحالي.";
   for(const item of d.items||[]){
    const row=document.createElement("div"),name=document.createElement("strong"),status=document.createElement("span");
    row.className="connector";name.textContent=item.name;status.className="status";status.textContent=labels[item.status]||item.status;row.append(name,status);$("connectors").append(row);
