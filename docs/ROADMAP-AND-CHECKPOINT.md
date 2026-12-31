@@ -154,3 +154,12 @@ The historical 60% section above remains as a dated checkpoint. The latest proje
 - Implemented now: read-only Command Center views, audit feed, personal-memory graph, local-only workflow drafts, per-user Mission Control tasks, explicit repair proposal decisions, token usage ledger, dry-run sandbox, and hardened same-origin/tenant-scoped APIs.
 - Still design-only or pending: actual coordinator/specialist multi-agent execution, workspace shared memory with ACLs, persistent executable workflows, automatic code repair, real billing reconciliation, and owner-run production acceptance.
 - Keep objective progress at **62.5% (25/40)** until the remaining acceptance gates in issue #26 are proven.
+
+
+## Security hardening checkpoint — 2026-12-31 11:24 UTC
+
+- PR #125 merged audit/step-history secret redaction and historical-read sanitization.
+- 141 Agent Core tests passed; Worker Validation passed.
+- Cloudflare Build `83dbaa82-7025-4725-ba0c-38044f0e2dc6` succeeded for `9d08db6b17e883dc30242f0d0081cf80d3e66298`; production Worker version 125 is at 100% traffic.
+- Live anonymous probes verify protected-page redirects and 401 responses from private APIs.
+- Objective progress remains **62.5% (25/40)** pending authenticated owner acceptance in issue #26.

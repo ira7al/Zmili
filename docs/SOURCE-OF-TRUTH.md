@@ -124,3 +124,14 @@ The post-merge Worker Validation run for `1bd0a753d9cc059eaecb10ac11200680fa8354
 - Mission Control repair proposals require explicit approval and do not automatically edit code or deploy. Sandbox is dry-run only. USD cost remains unknown unless explicit token rates are configured.
 - Issue #26 remains open for owner-run OAuth, repository write/PR, memory and approval lifecycle, two-account isolation, Telegram, PWA and APK acceptance. Do not mark those complete based on anonymous redirects or unit tests alone.
 - Objective progress remains **62.5% (25/40)** until the authenticated acceptance criteria and evidence are completed.
+
+
+## Security release checkpoint — 2026-12-31 11:24 UTC
+
+- Current runtime main commit: `9d08db6b17e883dc30242f0d0081cf80d3e66298`.
+- PR #125 merged the audit/step-history redaction fix. New audit writes redact common bearer, GitHub, GitLab, OpenAI, Slack, AWS, Google, Telegram and JWT token formats, key-value secrets, URL tokens and PEM private keys. Raw final answers are no longer copied into audit/step details; historical audit and step records are sanitized when read.
+- Agent Core checks passed (141 tests, zero failures); Worker Validation passed.
+- Cloudflare Workers Build `83dbaa82-7025-4725-ba0c-38044f0e2dc6` succeeded for exact commit `9d08db6b17e883dc30242f0d0081cf80d3e66298`.
+- Production `smart-agent` is version **125**, 100% traffic, deployment `5fd88f7f-4292-4a5f-9fc3-f50ced728643`.
+- Live anonymous checks: `/command-center` and `/mission-control` redirect to GitHub OAuth; `/agent/audit` and `/mission/api` return HTTP 401.
+- These checks establish authentication gates and route availability. They do not establish a completed authenticated owner workflow or two-account isolation acceptance.
