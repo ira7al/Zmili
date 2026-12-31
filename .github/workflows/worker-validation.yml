@@ -97,6 +97,9 @@ jobs:
         run: node --test tests/agent-runtime-isolation.test.mjs
       - name: Test agent run step history tenant isolation
         run: node --test tests/agent-run-steps-isolation.test.mjs
+      - name: Test authenticated read-only Command Center and audit tenant isolation
+        run: node --test tests/command-center-route-e2e.test.mjs
+
       - name: Test authenticated agent run routes end to end
         run: node --test tests/agent-runs-route-e2e.test.mjs
       - name: Test authenticated Agent approval routes and tenant isolation
