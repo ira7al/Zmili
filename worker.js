@@ -1,4 +1,5 @@
 import { importGitHubAppPrivateKey } from "./github-app-key.js";
+import { mobileAuthRoute, completeMobileOAuth, mobileBearerSession, isTrustedMutation } from "./mobile-auth.js";
 import { ask as routeAI, getAIStatus, canUseExternalTools, billableTokens } from "./ai-router.js";
 import { runSharedAgent, bindAgentAsk, decideAgentApproval, cancelAgentRun, listAgentRuns, listAgentRunSteps, listAgentApprovals, listAgentAuditEvents, listAgentTools, grantAgentTool, revokeAgentToolGrant } from "./agent-runtime.js";
 import { commandCenterPage } from "./command-center.js";
@@ -100,12 +101,13 @@ const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new T
 const go=(to,cookies=[])=>{const h=new Headers({location:to});cookies.forEach(c=>h.append("set-cookie",c));return new Response(null,{status:302,headers:h})};
 const P={
  github:{id:"GITHUB_CLIENT_ID",secret:"GITHUB_CLIENT_SECRET",auth:"https://github.com/login/oauth/authorize",token:"https://github.com/login/oauth/access_token",user:"https://api.github.com/user",scope:"read:user"}};
-async function session(req,env){const s=cookie(req,"zs");if(!s)return null;return env.DB.prepare("SELECT uid,name FROM sessions WHERE hash=? AND expires>? AND uid LIKE 'github:%'").bind(await sha(s),Date.now()).first()}
+async function session(req,env){const mobile=await mobileBearerSession(req,env);if(mobile)return mobile;const s=cookie(req,"zs");if(!s)return null;return env.DB.prepare("SELECT uid,name FROM sessions WHERE hash=? AND expires>? AND uid LIKE 'github:%'").bind(await sha(s),Date.now()).first()}
 async function used(env,id){const r=await env.DB.prepare("SELECT used FROM usage WHERE uid=? AND day=?").bind(id,day()).first();return r?r.used:0}
 async function take(env,id,n,limit){await env.DB.prepare("INSERT OR IGNORE INTO usage(uid,day,used) VALUES(?,?,0)").bind(id,day()).run();const r=await env.DB.prepare("UPDATE usage SET used=used+? WHERE uid=? AND day=? AND used+?<=?").bind(n,id,day(),n,limit).run();return r.meta.changes>0}
 const add=(env,id,n)=>env.DB.prepare("UPDATE usage SET used=MAX(0,used+?) WHERE uid=? AND day=?").bind(n,id,day()).run();
 async function oauth(req,env,url,name,back){
  const p=P[name];
+ if(back&&name==="github"){const mobile=await completeMobileOAuth(req,env,url);if(mobile)return mobile;}
  const fail=(reason,status)=>{console.error("oauth_failure",name,reason,status||"");return go("/?login=failed&reason="+encodeURIComponent(reason))};
  if(!env[p.id]||!env[p.secret])return new Response("تسجيل الدخول بـ "+name+" لسه ما اتفعلش",{status:503,headers:{"content-type":"text/plain;charset=utf-8"}});
  const redirect="https://zmili.irahal.online/callback/"+name;
@@ -127,6 +129,7 @@ async function oauth(req,env,url,name,back){
  catch(e){console.error("oauth_session_storage_failed",String(e));return fail("session_storage_failed")}
  return go("/",[setC("zs",s,2592000),setC("zo","",0)])}
 const baseWorker={async fetch(req,env,ctx){
+ const mobile=await mobileAuthRoute(req,env,url);if(mobile)return mobile;
  const url=new URL(req.url),path=url.pathname;
  const design=designSystemRoute(path);if(design)return design;
  const app=pwaRoute(path,ICONS);if(app)return app;
@@ -148,7 +151,7 @@ const baseWorker={async fetch(req,env,ctx){
  if(path==="/upgrade/health"&&req.method==="POST"){
   const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
   if(!canAccessRepository(u,env,"ira7al/Zmili"))return json({error:"فحص الإصدار متاح لمالك زميلي فقط"},403);
-  if(req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+  if(!await isTrustedMutation(req,env,url))return json({error:"مرفوض"},403);
   if(!env.RELEASE_AUDIT)return json({error:"فحص الإصدار غير مهيأ"},503);
   try{
    const id="audit-"+crypto.randomUUID();
@@ -171,7 +174,7 @@ const baseWorker={async fetch(req,env,ctx){
  if(path==="/command-center"&&req.method==="GET"){const u=await session(req,env);if(!u)return go("/login/github");return commandCenterPage()}
  if(path==="/mission-control"&&req.method==="GET"){const u=await session(req,env);if(!u)return go("/login/github");return missionControlPage()}
  if(path.startsWith("/mission/api")){
-  if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+  if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&!await isTrustedMutation(req,env,url))return json({error:"مرفوض"},403);
   const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
   return missionControlApi(req,env,u);
  }
@@ -183,17 +186,17 @@ const baseWorker={async fetch(req,env,ctx){
   return json({items:getConnectorStatuses(env,{githubTokenStored:!!tokenRow}),ai:getAIStatus(env)});
  }
  if(path.startsWith("/workflow-drafts")){
-  if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+  if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&!await isTrustedMutation(req,env,url))return json({error:"مرفوض"},403);
   const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
   return workflowDraftsApi(req,env,u);
  }
  if(path.startsWith("/team/")){
-  if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+  if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&!await isTrustedMutation(req,env,url))return json({error:"مرفوض"},403);
   const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
   return teamApi(req,env,u,ask);
  }
  if(path.startsWith("/agent/")){
-  if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+  if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&!await isTrustedMutation(req,env,url))return json({error:"مرفوض"},403);
   const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
   if(path==="/agent/runs"&&req.method==="GET")return json({items:await listAgentRuns(env,u.uid)});
   if(path==="/agent/audit"&&req.method==="GET")return json({items:await listAgentAuditEvents(env,u.uid)});
@@ -220,7 +223,7 @@ const baseWorker={async fetch(req,env,ctx){
   return json({error:"not found"},404);
  }
  if(path!=="/chat"||req.method!=="POST")return json({error:"not found"},404);
- const origin=req.headers.get("origin");if(origin&&origin!==url.origin)return json({error:"مرفوض"},403);
+ const origin=req.headers.get("origin");if(origin&&origin!==url.origin&&!(origin==="null"&&await mobileBearerSession(req,env)))return json({error:"مرفوض"},403);
  const owner=!!env.API_KEY&&req.headers.get("x-api-key")===env.API_KEY;
  const user=owner?null:await session(req,env);
  if(!owner&&!user)return json({error:"سجل دخول بـ GitHub الأول"},401);
@@ -248,7 +251,7 @@ async function operationsTasksApi(req,env,url){
  if(!user)return json({error:"سجل دخول بـ GitHub الأول"},401);
  if(!canAccessRepository(user,env,"ira7al/Zmili"))return json({error:"مهام التشغيل متاحة لحساب المالك فقط"},403);
  if(req.method==="POST"){
-  if(req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+  if(!await isTrustedMutation(req,env,url))return json({error:"مرفوض"},403);
   let raw;try{raw=await req.text()}catch{return json({error:"تعذر قراءة الطلب"},400)}
   if(new TextEncoder().encode(raw).byteLength>(url.pathname==="/ops/tasks/execute"?250000:100000))return json({error:"حجم قائمة المهام أكبر من المسموح"},413);
   let body;try{body=JSON.parse(raw)}catch{return json({error:"بيانات JSON غير صالحة"},400)}
@@ -396,7 +399,7 @@ async function repoRoute(req,env,url,approved){
  let token;try{token=await githubAppToken(env)}catch(e){return json({error:"تعذر الاتصال بـ GitHub App: "+e.message},503)}
  if(!await take(env,"repo:"+user.uid,1,60))return json({error:"وصلت حد طلبات المستودعات النهارده"},429);
  const post=req.method==="POST";
- if(post&&req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+ if(post&&!await isTrustedMutation(req,env,url))return json({error:"مرفوض"},403);
  if(!post&&url.pathname==="/repo/list"){try{const data=await gh(token,"/installation/repositories?per_page=100");const repositories=(data.repositories||[]).filter(r=>r.full_name==="ira7al/Zmili").map(r=>({full_name:r.full_name,default_branch:r.default_branch,private:!!r.private}));return json({repositories})}catch(e){return json({error:"تعذر تحميل المستودعات: "+e.message},502)}}
  let b;try{b=post?await req.json():Object.fromEntries(url.searchParams)}catch(e){return json({error:"طلب غير صالح"},400)}
  const okPath=p=>String(p||"").split("/").every(x=>x&&x!=="."&&x!=="..");
@@ -482,7 +485,7 @@ async function memoryRoute(req,env,url){
  if(url.pathname==="/memory")return new Response(MEMPAGE,{headers:{"content-type":"text/html;charset=utf-8","x-frame-options":"DENY"}});
  if(url.pathname!=="/memory/api")return json({error:"not found"},404);
  const user=await session(req,env);if(!user)return json({error:"سجل دخول بـ GitHub الأول"},401);
- if(req.method!=="GET"&&req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+ if(req.method!=="GET"&&!await isTrustedMutation(req,env,url))return json({error:"مرفوض"},403);
  await memInit(env);
  if(req.method==="GET")return json({memories:await rows(env,"SELECT id,text,at FROM memories WHERE uid=? ORDER BY id DESC",user.uid),events:await rows(env,"SELECT kind,info,at FROM events WHERE uid=? ORDER BY id DESC LIMIT 50",user.uid)});
  let b;try{b=await req.json()}catch(e){return json({error:"طلب غير صالح"},400)}
@@ -509,7 +512,7 @@ async function approvalRoute(req,env,url){
  const user=await session(req,env);if(!user)return json({error:"سجل دخول بـ GitHub الأول"},401);
  await apInit(env);
  if(req.method==="GET"){const r=(await env.DB.prepare("SELECT id,payload FROM approvals WHERE uid=? AND status='pending' AND at>=? ORDER BY id DESC").bind(user.uid,Date.now()-864e5).all()).results;return json({items:r.map(x=>({id:x.id,...JSON.parse(x.payload)}))})}
- if(req.method!=="POST"||req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+ if(req.method!=="POST"||!await isTrustedMutation(req,env,url))return json({error:"مرفوض"},403);
  let b;try{b=await req.json()}catch(e){}if(!b||!["approve","reject"].includes(b.action))return json({error:"طلب غير صالح"},400);
  const id=Number(b.id)||0,row=await env.DB.prepare("SELECT payload FROM approvals WHERE id=? AND uid=? AND at>=?").bind(id,user.uid,Date.now()-864e5).first();
  // حجز ذري: الموافقة تتنفذ مرة واحدة بس
@@ -517,7 +520,7 @@ async function approvalRoute(req,env,url){
  if(!claim||!claim.meta.changes)return json({error:"الطلب مش موجود أو اتنفذ"},409);
  if(b.action==="reject"){await logEvent(env,user.uid,"reject",JSON.parse(row.payload).repo);return json({ok:true})}
  const target=new URL("/repo/pr",url);
- const res=await repoRoute(new Request(target,{method:"POST",headers:{origin:url.origin,cookie:req.headers.get("cookie")},body:row.payload}),env,target,true);
+ const res=await repoRoute(new Request(target,{method:"POST",headers:{origin:url.origin,cookie:req.headers.get("cookie")||"",authorization:req.headers.get("authorization")||""},body:row.payload}),env,target,true);
  await env.DB.prepare("UPDATE approvals SET status=? WHERE id=?").bind(res.ok?"done":"pending",id).run();return res}
 // لوحة المالك: أرقام مجمعة بس، من غير محتوى المستخدمين
 const ADM_JS=`$("f").onsubmit=async e=>{e.preventDefault();const r=await fetch("/admin/api",{headers:{"x-api-key":$("k").value}}),d=await r.json();$("e").textContent=d.error||"";$("l").textContent="";if(r.ok)for(const [k,v] of Object.entries(d))el("p",k+": "+v)}`;
@@ -593,7 +596,7 @@ async function telegramRoute(req,env,url,ctx){
  // آمن يتنادى من أي حد: بيسجل عنوان الخدمة نفسها بس
  if(url.pathname==="/telegram/setup"){
   if(req.method!=="POST")return json({error:"method not allowed"},405);
-  if(req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+  if(!await isTrustedMutation(req,env,url))return json({error:"مرفوض"},403);
   const user=await session(req,env);if(!user)return json({error:"سجل دخول بـ GitHub الأول"},401);
   if(!canAccessRepository(user,env,"ira7al/Zmili"))return json({error:"إعداد Telegram متاح لمالك زميلي فقط"},403);
   const r=await tg(env,"setWebhook",{url:url.origin+"/telegram/webhook",secret_token:await tgKey(env),allowed_updates:["message"]});
