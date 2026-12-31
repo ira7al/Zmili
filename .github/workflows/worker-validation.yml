@@ -29,6 +29,11 @@ jobs:
       - name: Validate Worker JavaScript syntax
         run: node --input-type=module --check < worker.js
 
+      - name: Validate Wrangler main and external Workflow configurations
+        run: |
+          npx --yes wrangler@4.177.0 deploy --dry-run --config wrangler.release-audit.jsonc
+          npx --yes wrangler@4.177.0 deploy --dry-run --config wrangler.jsonc
+
       - name: Check required route handlers are present
         run: |
           node --input-type=module <<'NODE'
