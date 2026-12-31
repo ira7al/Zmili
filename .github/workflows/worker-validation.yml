@@ -56,6 +56,7 @@ jobs:
             '/upgrade/health',
             '/agent/tools',
             '/command-center',
+            '/team/run',
             '/agent/audit',
             '/mission-control',
             '/mission/api'
@@ -76,6 +77,8 @@ jobs:
         run: node --test tests/command-center.test.mjs
       - name: Test owner-scoped cloud workflow drafts
         run: node --check workflow-drafts.js && node --test tests/workflow-drafts.test.mjs tests/workflow-drafts-route-e2e.test.mjs
+      - name: Test bounded multi-agent orchestration and owner isolation
+        run: node --check team-orchestrator.js && node --test tests/team-orchestrator.test.mjs tests/team-orchestrator-route-e2e.test.mjs
       - name: Test Mission Control self-healing, mission ownership, usage and sandbox
         run: node --check mission-control.js && node --test tests/mission-control.test.mjs tests/mission-control-route-e2e.test.mjs
       - name: Validate release audit workflow module syntax
