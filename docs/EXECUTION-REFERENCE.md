@@ -118,3 +118,9 @@ Synthetic CI and direct connector calls are not owner-run production acceptance.
 - Cloudflare Build `4a878a39-6592-4125-a68c-a141cf31de2f` succeeded from that exact main commit and deployed the existing smart-agent Worker version 191 to 100% traffic. The activity Worker is a separate script and is not yet deployed.
 - The protected deployment workflow now includes the activity Worker deployment and verification step. It requires owner dispatch and production-environment approval.
 - The activity sync remains blocked by the invalid existing GitHub App private key. Latest eight D1 discovery cycles are degraded with github_app_private_key_invalid. Fix that credential before enabling the hourly sync; no secret was read or changed.
+
+
+## Follow-up route delegation branch — 2026-12-31
+
+- A separate branch implements /activity and /activity/api forwarding from smart-agent to the private activity Worker, guarded by existing session and repository-owner checks.
+- The route is not merged or deployed. Do not merge until zmili-activity exists in Cloudflare and the GitHub App key is valid. The public custom-domain router remains unchanged in production until that gate is satisfied.
