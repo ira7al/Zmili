@@ -13,10 +13,6 @@
     },
     "android": {
       "package": "online.irahal.zmili",
-      "adaptiveIcon": {
-        "backgroundColor": "#050812"
-      },
-      "edgeToEdgeEnabled": true
     },
     "plugins": [
       "expo-router",
