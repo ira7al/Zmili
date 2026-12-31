@@ -45,7 +45,11 @@ After PR #154 is merged, open: https://github.com/ira7al/Zmili/actions/workflows
 
 Run it from `main` with a version code higher than the currently installed APK and the intended version name. Download the artifact only after signature verification passes. Install it over the existing app on a test device to verify upgrade compatibility before any store release.
 
-## 4. Real-device acceptance
+## 4. Optional: enable live multi-agent analysis
+
+The Command Center team runner is text-only and does not execute tools or change files. It stays disabled while the AI privacy policy is in safe/mock mode. Only if you explicitly consent to sending task text to the configured AI provider, set the Worker variables `AI_ROUTER_MODE=live` and `AI_DATA_POLICY=allow_external` in the Cloudflare Worker settings. Do not change this if you want prompts to remain local/mock. The feature also requires at least one configured provider and is limited to five team runs per account per day.
+
+## 5. Real-device acceptance
 
 Open: https://zmili.irahal.online
 
@@ -65,7 +69,7 @@ Using a second account:
 
 Record the observed result and, if a test fails, share the exact failing screen or GitHub Actions run link. Never share tokens, passwords, keystore files, or backup codes.
 
-## 5. Current boundaries
+## 6. Current boundaries
 
 - Workflow drafts are stored; workflow execution is not enabled.
 - The current APK workflow in `apk.yml` is debug-only and must not be installed as an upgrade over a production-signed APK.
