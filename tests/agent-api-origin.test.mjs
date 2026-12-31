@@ -17,9 +17,10 @@ function dbProbe() {
   };
 }
 
-function request(path, { method = "GET", origin, body } = {}) {
+function request(path, { method = "GET", origin, cookie, body } = {}) {
   const headers = {};
   if (origin !== undefined) headers.origin = origin;
+  if (cookie !== undefined) headers.cookie = cookie;
   if (body !== undefined) headers["content-type"] = "application/json";
   return new Request("https://zmili.irahal.online" + path, {
     method,
@@ -72,6 +73,7 @@ test("same-origin agent mutation passes origin validation before authentication"
     request("/agent/runs/00000000-0000-4000-8000-000000000001/cancel", {
       method: "POST",
       origin: "https://zmili.irahal.online",
+      cookie: "zs=synthetic-session",
       body: {},
     }),
     { DB },
