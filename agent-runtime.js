@@ -13,6 +13,25 @@ const schema=[
 "CREATE TABLE IF NOT EXISTS audit_events(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,run_id TEXT NOT NULL,event_type TEXT NOT NULL,details_json TEXT NOT NULL,created_at INTEGER NOT NULL)",
 "CREATE INDEX IF NOT EXISTS idx_audit_events_user ON audit_events(user_id,created_at DESC)"
 ];
+export function redactAuditText(value){
+ if(typeof value!=="string")return value;
+ return value
+  .replace(/\\bBearer\\s+[A-Za-z0-9._~+\\/-]+=*/gi,"Bearer [REDACTED]")
+  .replace(/\\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\\b/g,"[REDACTED]")
+  .replace(/(["']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|authorization|cookie)["']?\\s*[:=]\\s*)(?:"[^"]*"|'[^']*'|[^\\s,;]+)/gi,"$1[REDACTED]")
+  .replace(/([?&](?:access_token|refresh_token|api_key|token|code)=)[^&#\\s]+/gi,"$1[REDACTED]")
+  .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,"[REDACTED PRIVATE KEY]");
+}
+function sanitizeAuditDetails(value){
+ if(typeof value==="string")return redactAuditText(value);
+ if(Array.isArray(value))return value.map(sanitizeAuditDetails);
+ if(value&&typeof value==="object"){
+  const clean={};
+  for(const [key,item] of Object.entries(value)){if(key.toLowerCase()==="answer")continue;clean[key]=sanitizeAuditDetails(item)}
+  return clean;
+ }
+ return value;
+}
 const initializedDatabases = new WeakMap();
 async function init(env){
  const db=env?.DB;
@@ -52,7 +71,7 @@ export async function runSharedAgent({env,userId,channel="web",conversationId=nu
  await env.DB.prepare("INSERT INTO agent_runs(run_id,user_id,channel,conversation_id,goal,status,created_at,updated_at) VALUES(?,?,?,?,?,'running',?,?)").bind(runId,userId,channel,conversationId,goal,now,now).run();
  const controller=new AbortController();if(signal?.aborted)controller.abort();else signal?.addEventListener("abort",()=>controller.abort(),{once:true});active.set(runId,controller);let provider="unknown",task="general";const usage={prompt_tokens:0,completion_tokens:0,total_tokens:0};
  const persist=async e=>{
-  const details={};for(const k of ["step","tool","risk","reason","approvalId","status","attempt","idempotencyKey","answer","answerSummary","error","maxSteps","outputSummary"])if(e[k]!==undefined)details[k]=String(e[k]).slice(0,k==="answer"?4000:500);
+  const details={};for(const k of ["step","tool","risk","reason","approvalId","status","attempt","idempotencyKey","answerSummary","error","maxSteps","outputSummary"])if(e[k]!==undefined)details[k]=redactAuditText(String(e[k]).slice(0,500));
   const j=JSON.stringify(details),at=e.at||Date.now();
   await env.DB.prepare("INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)").bind(userId,runId,e.type,j,at).run();
   await env.DB.prepare("INSERT INTO agent_steps(run_id,user_id,step_index,event_type,tool_name,status,details_json,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(runId,userId,Number.isInteger(e.step)?e.step:-1,e.type,e.tool||null,e.status||null,j,at).run();
@@ -148,7 +167,7 @@ export async function listAgentRunSteps(env,userId,runId){
  if(!run)return null;
  const result=await env.DB.prepare("SELECT id,step_index AS stepIndex,event_type AS eventType,tool_name AS tool,status,details_json AS detailsJson,created_at AS createdAt FROM agent_steps WHERE run_id=? AND user_id=? ORDER BY id ASC LIMIT 200").bind(runId,userId).all();
  return (result.results||[]).map(row=>{
-  let details={};try{const parsed=JSON.parse(row.detailsJson||"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))details=parsed}catch{}
+  let details={};try{const parsed=JSON.parse(row.detailsJson||"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))details=sanitizeAuditDetails(parsed)}catch{}
   return {id:row.id,stepIndex:Number(row.stepIndex),eventType:String(row.eventType||""),tool:row.tool||null,status:row.status||null,details,createdAt:Number(row.createdAt)};
  });
 }
@@ -156,7 +175,7 @@ export async function listAgentRunSteps(env,userId,runId){
 export async function listAgentAuditEvents(env,userId){
  await init(env);
  const result=await env.DB.prepare("SELECT run_id AS runId,event_type AS eventType,details_json AS detailsJson,created_at AS createdAt FROM audit_events WHERE user_id=? ORDER BY created_at DESC,id DESC LIMIT 50").bind(userId).all();
- return (result.results||[]).map(row=>{let details={};try{const parsed=JSON.parse(row.detailsJson||"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))details=parsed}catch{}return{runId:String(row.runId||""),eventType:String(row.eventType||""),details,createdAt:Number(row.createdAt)}});
+ return (result.results||[]).map(row=>{let details={};try{const parsed=JSON.parse(row.detailsJson||"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))details=sanitizeAuditDetails(parsed)}catch{}return{runId:String(row.runId||""),eventType:String(row.eventType||""),details,createdAt:Number(row.createdAt)}});
 }
 
 export async function listAgentApprovals(env,userId){
