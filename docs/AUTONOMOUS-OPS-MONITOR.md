@@ -26,7 +26,7 @@ The owner-only Command Center tab `التشغيل الآلي` reads `GET /ops/cy
 
 ## README and GitHub Issue task discovery
 
-`GET /ops/tasks` is owner-only and read-only. It requests a short-lived installation token scoped to `Contents: Read` and `Issues: Read`, scans up to 25 bounded README, CHANGELOG, TODO, and FIXME documents plus up to 50 open issues, and returns normalized task proposals with P0–P3 priority, assignee, affected-file placeholders, implementation plan, test plan, source reference, and empty execution evidence fields. It never creates GitHub issues, writes D1, commits, opens PRs, merges, or deploys. If the GitHub App installation does not grant `Issues: Read`, the endpoint fails closed with a clear setup message; the existing repository editing token permissions remain unchanged.
+`GET /ops/tasks` is owner-only and read-only. It requests a short-lived installation token scoped to `Contents: Read` and `Issues: Read`, scans up to 25 bounded README, CHANGELOG, TODO, and FIXME documents (including named variants) plus up to 50 open issues, and returns normalized task proposals with P0–P3 priority, assignee, affected-file placeholders, implementation plan, test plan, source reference, and empty execution evidence fields. It never creates GitHub issues, writes D1, commits, opens PRs, merges, or deploys. If the GitHub App installation does not grant `Issues: Read`, the endpoint fails closed with a clear setup message; the existing repository editing token permissions remain unchanged.
 
 
 ## Durable task backlog (proposal-only)
