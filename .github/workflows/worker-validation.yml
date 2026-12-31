@@ -46,6 +46,9 @@ jobs:
       - name: Test README and GitHub issue task discovery
         run: node --check ops-task-discovery.js && node --check ops-task-store.js && node --check ops-scheduled-discovery.js && node --test tests/ops-task-discovery.test.mjs tests/ops-task-store.test.mjs tests/ops-scheduled-discovery.test.mjs
 
+      - name: Test immutable approval-bound branch and PR execution
+        run: node --check ops-plan-execution.js && node --test tests/ops-plan-execution.test.mjs
+
       - name: Check required route handlers are present
         run: |
           node --input-type=module <<'NODE'
