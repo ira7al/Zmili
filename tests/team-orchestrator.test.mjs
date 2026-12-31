@@ -32,9 +32,17 @@ function makeDb({runs=[],artifacts=[],count=0}={}){
   }};
   return db;
 }
-const liveEnv=DB=>({DB,AI_ROUTER_MODE:"live",AI_DATA_POLICY:"allow_external",AI:{run:async()=>({response:"stub"})}});\nconst request=(method,path,body)=>new Request("https://zmili.test"+path,{method,headers:{"content-type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)})});
+const liveEnv=DB=>({DB,AI_ROUTER_MODE:"live",AI_DATA_POLICY:"allow_external",AI:{run:async()=>({response:"stub"})}});
+const request=(method,path,body)=>new Request("https://zmili.test"+path,{method,headers:{"content-type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)})});
 
-test("team run stays disabled when AI privacy mode does not allow provider calls",async()=>{\n  const DB=makeDb();\n  const response=await teamApi(request("POST","/team/run",{goal:"ضع خطة واضحة ومحددة"}),{DB,AI_ROUTER_MODE:"mock",AI_DATA_POLICY:"deny"},{uid:"alice"},async()=>({response:"{}"}));\n  assert.equal(response.status,503);\n  assert.equal(DB.runs.length,0);\n});\n\ntest("team run rejects empty and oversized goals",async()=>{
+test("team run stays disabled when AI privacy mode does not allow provider calls",async()=>{
+  const DB=makeDb();
+  const response=await teamApi(request("POST","/team/run",{goal:"ضع خطة واضحة ومحددة"}),{DB,AI_ROUTER_MODE:"mock",AI_DATA_POLICY:"deny"},{uid:"alice"},async()=>({response:"{}"}));
+  assert.equal(response.status,503);
+  assert.equal(DB.runs.length,0);
+});
+
+test("team run rejects empty and oversized goals",async()=>{
   const DB=makeDb(),ask=async()=>({response:"{}"});
   const short=await teamApi(request("POST","/team/run",{goal:"قصير"}),liveEnv(DB),{uid:"alice"},ask);
   assert.equal(short.status,400);
