@@ -69,3 +69,12 @@ test("Wrangler declares the release audit workflow binding and keeps external li
   });
   assert.match(workflowConfig, /"RELEASE_AUDIT_BASE_URL"/);
 });
+
+
+test("release audit includes public application route probes and gates success on their status", () => {
+  assert.match(workflow, /probe-app-routes/);
+  for (const route of ["/login/github", "/callback/github", "/repo", "/integrations", "/permissions", "/about", "/chat", "/ai/status"]) {
+    assert.ok(workflow.includes(route), "missing application route probe: " + route);
+  }
+  assert.match(workflow, /appRoutes\.every\(\(x\) => x\.ok\)/);
+});
