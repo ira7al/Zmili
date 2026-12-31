@@ -22,7 +22,7 @@ export function redactAuditText(value){
   .replace(/([?&](?:access_token|refresh_token|api_key|token|code)=)[^&#\s]+/gi,"$1[REDACTED]")
   .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,"[REDACTED PRIVATE KEY]");
 }
-function sanitizeAuditDetails(value){
+export function sanitizeAuditDetails(value){
  if(typeof value==="string")return redactAuditText(value);
  if(Array.isArray(value))return value.map(sanitizeAuditDetails);
  if(value&&typeof value==="object"){
