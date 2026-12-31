@@ -65,6 +65,10 @@ export function parseAgentProposal(value){
  try{const p=JSON.parse(clean);if(p&&p.type==="tool_call"&&typeof p.tool==="string")return p;if(p&&p.type==="final"&&typeof p.content==="string")return p}catch{}
  return {type:"final",content:raw.slice(0,20000)||"معنديش رد واضح."};
 }
+export function bindAgentAsk(env, ask){
+ if(typeof ask!=="function")throw new TypeError("ask must be a function");
+ return (messages,max)=>ask(env,messages,max);
+}
 export async function runSharedAgent({env,userId,channel="web",conversationId=null,messages=[],ask,max=1800,signal=null}){
  if(!env?.DB||!userId||typeof ask!=="function")throw new TypeError("DB, userId and ask are required");
  await init(env);const runId=crypto.randomUUID(),goal=String([...messages].reverse().find(x=>x?.role==="user")?.content||"مهمة جديدة").slice(0,4000),now=Date.now();
