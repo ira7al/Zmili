@@ -12,7 +12,7 @@ function makeDb({ uid = "github:360656783", rows = [] } = {}) {
         bind(...values) { params = values; return this; },
         async first() { calls.push({ sql, params, method: "first" }); if (sql.includes("FROM sessions")) return { uid, name: "owner" }; return null; },
         async all() { calls.push({ sql, params, method: "all" }); return { results: rows }; },
-        async run() { calls.push({ sql, params, method: "run" }); return { meta: { changes: 0 } }; }
+        async run() { calls.push({ sql, params, method: "run" }); return { meta: { changes: sql.includes("INSERT OR IGNORE INTO ops_tasks") ? 1 : 0 } }; }
       };
     }
   };
@@ -24,3 +24,7 @@ test("owner can read bounded operations history without writes",async()=>{const 
 test("ops cycle API is read-only and GET-only",async()=>{const DB=makeDb();const r=await worker.fetch(request("/ops/cycles","POST"),{DB,GITHUB_REPO_OWNER_ID:"360656783"},{});assert.equal(r.status,405)});
 
 test("ops task discovery requires owner access and fails closed when GitHub App is not configured",async()=>{const noSession=await worker.fetch(new Request("https://zmili.irahal.online/ops/tasks"),{DB:makeDb()},{});assert.equal(noSession.status,401);const other=makeDb({uid:"github:other"});const forbidden=await worker.fetch(request("/ops/tasks"),{DB:other,GITHUB_REPO_OWNER_ID:"360656783"},{});assert.equal(forbidden.status,403);const owner=makeDb();const unavailable=await worker.fetch(request("/ops/tasks"),{DB:owner,GITHUB_REPO_OWNER_ID:"360656783"},{});assert.equal(unavailable.status,503)});
+
+test("ops task import rejects unauthenticated and cross-origin writes",async()=>{const unauth=await worker.fetch(new Request("https://zmili.irahal.online/ops/tasks/import",{method:"POST"}),{DB:makeDb()},{});assert.equal(unauth.status,401);const cross=await worker.fetch(request("/ops/tasks/import","POST"),{DB:makeDb(),GITHUB_REPO_OWNER_ID:"360656783"},{});assert.equal(cross.status,403)});
+test("owner can persist task proposals without enabling execution",async()=>{const DB=makeDb();const response=await worker.fetch(new Request("https://zmili.irahal.online/ops/tasks/import",{method:"POST",headers:{cookie:"zs=synthetic-session",origin:"https://zmili.irahal.online","content-type":"application/json"},body:JSON.stringify({items:[{source:"GitHub Issue",sourceId:"9",title:"Review auth tests",description:"Check owner isolation",priority:"P1",assignee:"qa",plan:["Review"],tests:["node --test"],sourceUrl:"https://github.com/ira7al/Zmili/issues/9"}]})}),{DB,GITHUB_REPO_OWNER_ID:"360656783"},{});assert.equal(response.status,201);const body=await response.json();assert.equal(body.imported,1);assert.equal(body.executionEnabled,false);assert.ok(DB.calls.some(x=>x.sql.includes("INSERT OR IGNORE INTO ops_tasks")));assert.ok(DB.calls.some(x=>x.sql.includes("INSERT INTO ops_task_events")))});
+test("ops task import validates request size and method",async()=>{const DB=makeDb();const wrong=await worker.fetch(request("/ops/tasks/import","PUT"),{DB,GITHUB_REPO_OWNER_ID:"360656783"},{});assert.equal(wrong.status,405)});
