@@ -1,5 +1,5 @@
 import { ask as routeAI, getAIStatus, canUseExternalTools, billableTokens } from "./ai-router.js";
-import { runSharedAgent, decideAgentApproval, cancelAgentRun, listAgentRuns, listAgentRunSteps, listAgentApprovals, listAgentTools, grantAgentTool, revokeAgentToolGrant } from "./agent-runtime.js";
+import { runSharedAgent, decideAgentApproval, cancelAgentRun, listAgentRuns, listAgentRunSteps, listAgentApprovals, listAgentAuditEvents, listAgentTools, grantAgentTool, revokeAgentToolGrant } from "./agent-runtime.js";
 import { commandCenterPage } from "./command-center.js";
 import { integrationsPage, getConnectorStatuses } from "./connectors.js";
 import { permissionsPage } from "./permissions.js";
