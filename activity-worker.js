@@ -50,7 +50,7 @@ function cleanText(value, max = 240) {
 function safeGitHubUrl(value, fallback) {
   try {
     const url = new URL(String(value || ""));
-    if (url.protocol === "https:" && url.hostname === "github.com" && url.pathname.startsWith("/ira7al/Zmili")) {
+    if (url.protocol === "https:" && url.hostname === "github.com" && (url.pathname === "/ira7al/Zmili" || url.pathname.startsWith("/ira7al/Zmili/"))) {
       return url.toString();
     }
   } catch { /* use a repository-local fallback */ }
@@ -273,9 +273,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/activity" || url.pathname === "/activity/") {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
       return new Response(PAGE, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY" } });
     }
-    if (url.pathname === "/activity/api" && request.method === "GET") return activityApi(env, url);
+    if (url.pathname === "/activity/api") {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+      return activityApi(env, url);
+    }
     return json({ error: "not_found" }, 404);
   },
   async scheduled(controller, env, ctx) {
