@@ -115,7 +115,7 @@ $("opsSavedTasksList").addEventListener("click",async e=>{
    const request=await api("/ops/tasks/execute",{method:"POST",body:JSON.stringify({action:"request",taskId,plan:{title:task.title,summary,files,tests}})});
    const p=request.payload||{};
    const preview="موافقة تنفيذ محددة لمدة 15 دقيقة.\n\nالمهمة: "+p.title+"\nالملخص: "+p.summary+"\nالملفات: "+p.files.map(x=>x.path).join("، ")+"\nالاختبارات: "+p.tests.join("؛ ")+"\nبصمة SHA-256: "+request.payloadHash+"\nالمخاطر: "+p.risk+"\nالتكلفة: "+p.cost+"\nالتراجع: "+p.rollback+"\n\nالموافقة تنشئ Branch وCommit وPull Request فقط. لا دمج ولا نشر. هل توافق على تنفيذ هذه الخطة المطابقة للبصمة؟";
-   if(!confirm(preview)){$("opsTasksStatus").textContent="تم إلغاء التنفيذ؛ الموافقة المعلقة تنتهي تلقائيًا بعد 15 دقيقة.";return}
+   if(!confirm(preview)){$("opsTasksStatus").textContent="تم إلغاء التنفيذ؛ الموافقة المعلقة تنتهي تلقائيًا بعد 15 دقيقة.";b.disabled=false;return}
    const result=await api("/ops/tasks/execute",{method:"POST",body:JSON.stringify({action:"execute",approvalId:request.approvalId,payloadHash:request.payloadHash})});
    $("opsTasksStatus").textContent="تم إنشاء Branch وPR: "+result.prUrl+" — لم يتم الدمج أو النشر.";
    await loadOpsTasks();return;
