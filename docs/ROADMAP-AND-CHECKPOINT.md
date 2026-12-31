@@ -62,3 +62,54 @@ Threat model, privacy/data-flow review, accessibility, performance, mobile/PWA, 
 - Require approval for deployments, DNS changes, email sending, repository merges and destructive operations.
 - Mark phases complete only with linked PR/commit, passing CI and actual acceptance evidence.
 - Update this checkpoint and GitHub issue #37 after each meaningful stage.
+
+
+## Latest checkpoint — 60% verified (2026-12-31)
+
+**Progress: 24/40 units = 60%.** This is a weighted delivery checkpoint, not a claim that the whole product is production-complete. Each unit is counted only after a merged PR and passing CI; release-audit units additionally require a successful production workflow run.
+
+### Newly verified units since the 50% checkpoint
+
+1. **Memory API tenant isolation — PR #69**
+   - Main squash commit: `b06d70667a6770a64cd35b7661cde564f9b4849e`.
+   - Worker tests prove two synthetic GitHub sessions see only their own memory and event rows; create/delete operations are owner-scoped.
+   - Cross-user delete attempt leaves the other user's row untouched.
+   - Legacy PR approval API listing and claim are scoped to the authenticated owner.
+   - Main Worker Validation run `52871388790`: success.
+
+2. **Tool grant tenant isolation — PR #70**
+   - Main squash commit: `bd63945067a0a1925fbfdcd8013e43c2f89c70ae`.
+   - Tests prove grant listing is filtered by user ID, revocation affects only that user's grant, and the audit event records the same owner.
+   - Main Agent Core run `52871895647` and Worker Validation run `52871895560`: success.
+
+3. **Protected-route release probes — PR #72**
+   - Main squash commit: `2ce8baabbe0cc49c8456ec2eea2af89bb5bc8414`.
+   - Read-only probes expect 401 from memory, agent, integrations, admin and repository APIs, and 302 from the login-protected upgrade page.
+   - Main Worker Validation run `52872147195`: success.
+
+4. **Release workflow URL normalization hardening — PR #74**
+   - Main squash commit: `43ae549c0704b623bbf096e05fb0e624df195e70`.
+   - Fixed a Cloudflare upload validation issue and added an exact regression assertion.
+   - Main Worker Validation run `52872713319`: success.
+   - This is a hardening fix within the release-audit unit; it is not counted as a fifth progress unit.
+
+### Production evidence
+
+- Main application Worker `smart-agent` is version **92**, 100% traffic; version ID `1bffd2f1-c442-4763-b367-d15960daa44a`, deployment ID `9205cc0b-82b6-4707-844d-bfda5e5626ce`.
+- Public Arabic page `/about`, homepage, `robots.txt` and `sitemap.xml` were checked live and returned HTTP 200.
+- The sitemap lists only the public homepage and `/about`; robots disallows private application routes.
+- Release Audit Worker version **3** is deployed at 100% traffic; version ID `bcb8713e-5e5d-4f5b-a56a-2ca4ab342ba4`, deployment ID `76be2792-7e3b-449e-a1fa-65a4b39fb074`.
+- Production audit instance `audit-prod-20261231-003` completed with `ok=true`: 15 D1 tables, no missing required tables or indexes, public routes HTTP 200, protected APIs HTTP 401, and `/upgrade` HTTP 302.
+- D1 remains SQLite without PostgreSQL-native RLS; isolation is enforced in application queries and tests.
+
+### Remaining blockers — not counted as complete
+
+- Issue #26 remains open: authenticated real-user end-to-end acceptance for GitHub repository operations, memory CRUD with two real accounts, approvals, Telegram, Android PWA/offline, signed APK and reproducible release acceptance.
+- Google Search Console recognizes only the domain property `sc-domain:irahal.online`; both `https://zmili.irahal.online/` and `/about` are currently “unknown to Google”. The Zmili sitemap is live but has not been submitted to Search Console. The connector is read-only and cannot submit it.
+- GitLab Beta has no confirmed owned Zmili project; Google Ads/Meta have no connected ad accounts; Gmail profile lookup returned no profile data. The Google Calendar AI Analyst exists but is read-only and in its free test.
+- Cloudflare account review found one Super Administrator member and a single owner-email Access policy. The GitHub App installation is selected for all 10 repositories; the application itself enforces owner-only access to `ira7al/Zmili`. Review least privilege before narrowing installation scope.
+- Current production AI settings are `AI_ROUTER_MODE=live` and `AI_DATA_POLICY=allow_external`; Cloudflare AI is enabled while OpenAI, Anthropic and Hugging Face are not configured. No privacy setting or secret was changed in this checkpoint.
+
+### Next work after the 60% target
+
+Prioritize real-user acceptance with a dedicated test account, GitHub App least-privilege review, Google sitemap submission, and implementation of actual in-app adapters (not merely ChatGPT handoffs). Do not mark Issue #26 complete until its end-to-end acceptance evidence exists.
