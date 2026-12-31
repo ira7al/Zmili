@@ -24,6 +24,7 @@ function makeDb() {
       let params = [];
       const statement = {
         sql,
+        get params() { return params; },
         bind(...values) { params = values; return this; },
         async run() { calls.push({ sql, params }); return { meta: { changes: 1 } }; },
         async all() { calls.push({ sql, params, method: "all" }); return { results: rows }; },
