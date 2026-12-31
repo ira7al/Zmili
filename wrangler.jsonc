@@ -17,7 +17,7 @@
       "name": "zmili-release-audit",
       "binding": "RELEASE_AUDIT",
       "class_name": "ReleaseAuditWorkflow",
-      "script_name": "zmili-release-audit",
+      "script_name": "zmili-release-audit"
     }
   ],
   "observability": {
