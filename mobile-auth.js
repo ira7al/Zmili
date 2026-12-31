@@ -117,7 +117,7 @@ export async function mobileAuthRoute(request, env, url) {
       scope: "read:user",
       state: oauthState,
     }).toString();
-    return redirect(authorization.toString(), [setCookie("zo", oauthState, 600)]);
+    return redirect(authorization.toString(), [setCookie("zm", oauthState, 600)]);
   }
   if (path === "/mobile/auth/exchange") {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -201,7 +201,7 @@ export async function completeMobileOAuth(request, env, url) {
     return null;
   }
   if (!flow) return null;
-  if (cookie(request, "zo") !== state) {
+  if (cookie(request, "zm") !== state) {
     await env.DB.prepare("DELETE FROM mobile_auth_flows WHERE state_hash=?").bind(await sha256(state)).run();
     return json({ error: "oauth_state_mismatch" }, 400);
   }
@@ -210,7 +210,7 @@ export async function completeMobileOAuth(request, env, url) {
   if (url.searchParams.has("error")) {
     await env.DB.prepare("DELETE FROM mobile_auth_flows WHERE state_hash=?").bind(await sha256(state)).run();
     deepLink.searchParams.set("error", "authorization_denied");
-    return redirect(deepLink.toString(), [setCookie("zo", "", 0)]);
+    return redirect(deepLink.toString(), [setCookie("zm", "", 0)]);
   }
   const code = url.searchParams.get("code") || "";
   if (!code) {
