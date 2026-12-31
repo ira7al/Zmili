@@ -57,8 +57,6 @@ export class ReleaseAuditWorkflow extends WorkflowEntrypoint {
       ownerConfigured: Boolean(ownerId),
       aiBinding: Boolean(this.env.AI && typeof this.env.AI.run === "function"),
       browserBinding: Boolean(this.env.BROWSER),
-      githubAppConfigured: Boolean(this.env.GITHUB_APP_ID && this.env.GITHUB_APP_INSTALLATION_ID && this.env.GITHUB_APP_PRIVATE_KEY && this.env.GITHUB_CLIENT_ID && this.env.GITHUB_CLIENT_SECRET),
-      telegramConfigured: Boolean(this.env.TELEGRAM_BOT_TOKEN),
       aiRouterMode: String(this.env.AI_ROUTER_MODE || "mock"),
       aiDataPolicy: String(this.env.AI_DATA_POLICY || "deny"),
       providers: {
