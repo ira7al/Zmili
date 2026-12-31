@@ -1,0 +1,106 @@
+name: Deploy Zmili production (source-attested)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: Type deploy to publish the selected main commit to production
+        type: choice
+        required: true
+        default: no
+        options:
+          - no
+          - deploy
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zmili-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: inputs.confirm_production == 'deploy' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Check out the exact main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate deployment credentials and source ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF}" = "refs/heads/main"
+          test -n "${CLOUDFLARE_ACCOUNT_ID}" || { echo "Set the production environment variable CLOUDFLARE_ACCOUNT_ID."; exit 1; }
+          test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Set the production environment secret CLOUDFLARE_API_TOKEN with Workers Scripts Write permission."; exit 1; }
+          echo "Deploying immutable source commit ${GITHUB_SHA}."
+
+      - name: Validate the complete Worker bundle
+        run: npx --yes wrangler@4.177.0 deploy --dry-run --config wrangler.jsonc
+
+      - name: Deploy the exact commit with provenance markers
+        run: |
+          npx --yes wrangler@4.177.0 deploy --config wrangler.jsonc \
+            --var "ZMILI_BUILD_COMMIT:${GITHUB_SHA}" \
+            --var "ZMILI_BUILD_RUN_ID:${GITHUB_RUN_ID}"
+
+      - name: Verify Cloudflare version, commit marker, and 100 percent traffic
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+          const token = process.env.CLOUDFLARE_API_TOKEN;
+          const base = `https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts/smart-agent`;
+          async function api(path) {
+            const response = await fetch(base + path, {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            assert.equal(response.ok, true, `Cloudflare API returned HTTP ${response.status} for ${path}`);
+            const body = await response.json();
+            assert.equal(body.success, true, JSON.stringify(body.errors || []));
+            return body.result;
+          }
+          const versions = await api("/versions?per_page=5");
+          const candidate = versions.items?.[0];
+          assert.ok(candidate?.id, "Cloudflare did not return the latest Worker version");
+          const detail = await api(`/versions/${candidate.id}`);
+          const bindings = detail.resources?.bindings || [];
+          const commit = bindings.find((item) => item.name === "ZMILI_BUILD_COMMIT")?.text;
+          const runId = bindings.find((item) => item.name === "ZMILI_BUILD_RUN_ID")?.text;
+          assert.equal(commit, process.env.GITHUB_SHA, "deployed Worker commit marker does not match this workflow run");
+          assert.equal(runId, process.env.GITHUB_RUN_ID, "deployed Worker run marker does not match this workflow run");
+          const deployments = await api("/deployments?per_page=5");
+          const active = deployments.deployments?.[0];
+          assert.ok(active?.versions?.some((item) => item.version_id === candidate.id && item.percentage === 100),
+            "the verified source version is not receiving 100 percent traffic");
+          await import("node:fs").then(({ appendFileSync }) => appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            `## Production deployment verified\n- Commit: ${commit}\n- GitHub Actions run: ${runId}\n- Cloudflare Worker version: ${candidate.number} (${candidate.id})\n- Deployment: ${active.id}\n- Traffic: 100%\n`));
+          console.log(JSON.stringify({ commit, runId, version: candidate.number, versionId: candidate.id, deploymentId: active.id, traffic: 100 }));
+          NODE
+
+      - name: Smoke-test public and protected production routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in / /repo /manifest.webmanifest; do
+            code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
+            test "${code}" = "200" || { echo "Expected HTTP 200 for ${path}, got ${code}"; exit 1; }
+          done
+          for path in /command-center /mission-control; do
+            code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
+            test "${code}" = "302" || { echo "Expected HTTP 302 for unauthenticated ${path}, got ${code}"; exit 1; }
+          done
