@@ -1,11 +1,12 @@
 # Zmili source of truth
 
-**Reviewed:** 2026-12-31 13:10 UTC  
+**Reviewed:** 2026-12-31 14:25 UTC  
 **Canonical repository:** `ira7al/Zmili`  
-**Latest verified GitHub main commit:** `5ab8cedf3b82ce7cc9e56e5610c4bcc8bd5a9f92`  
-**Latest observed production Worker:** `smart-agent`, version `dd6dcb26-c5aa-4b01-8a76-8a3c52e61d96`, 100% traffic  
-**Latest observed deployment:** `ac30fd8e-8530-443d-aca6-e176d1eac639`  
-**Worker source parity:** **unverified** — Cloudflare deployment metadata has no Git SHA/build attestation. A read-only Cloudflare Builds lookup returned 404 code 12040 (no build configuration for `smart-agent`). Do not infer that the current production version matches GitHub main.
+**Latest GitHub main commit:** `078d4864c24d5c73228aef6395e8a7045bd9b9a3`  
+**Latest completed source-attested production build:** `d78a3600646cfb15c53ff8875e79b6fbc881c055` (Workers Build `2ff32a58-98dd-4e39-8e20-65f04b618cba`, success)  
+**Production Worker at that attested checkpoint:** version 141 (`6afc13ad-300a-42ef-96a8-8699b42633fa`), 100% traffic under deployment `a1f71b9e-dbbf-4b9a-b2da-d3e9bd0366af`  
+**Current main build:** Workers Build `54e69de6-5a43-44a3-adc0-4c2e85be0c32` queued for commit `078d4864c24d5c73228aef6395e8a7045bd9b9a3` at this checkpoint  
+**Worker source parity:** verified for the latest completed build commit `d78a360...`; the current `078d486...` main commit changes CI configuration only and its production build is still queued.
 
 
 
@@ -164,3 +165,15 @@ The post-merge Worker Validation run for `1bd0a753d9cc059eaecb10ac11200680fa8354
 - PR #138 added `tests/public-about-page.test.mjs` to Agent Core workflow path filters for both pushes and pull requests. On current main commit `5ab8cedf3b82ce7cc9e56e5610c4bcc8bd5a9f92`, Agent Core passed (run #52970330859) and Worker Validation passed (run #52970328593).
 - The latest production deployment is `ac30fd8e-8530-443d-aca6-e176d1eac639`, Worker version `dd6dcb26-c5aa-4b01-8a76-8a3c52e61d96`, 100% traffic. Exact source parity remains unverified until Cloudflare Builds is connected to the confirmed repository and a commit-attested build is recorded.
 - Keep objective progress at 62.5% (25/40) until the remaining authenticated acceptance gates, tenant-isolation evidence, and reproducible release provenance are closed.
+
+
+## Execution checkpoint — 2026-12-31 14:25 UTC
+
+- Owner confirmed the production start CTA now opens the Zmili application.
+- Cloudflare Workers Builds configuration is present and connected to GitHub repository `ira7al/Zmili`, branch `main`, with automatic production builds enabled. The earlier note claiming that no build configuration existed was stale.
+- Workers Build `2ff32a58-98dd-4e39-8e20-65f04b618cba` completed successfully and records exact source commit `d78a3600646cfb15c53ff8875e79b6fbc881c055`. The corresponding latest production deployment observed at this checkpoint routes 100% to Worker version 141 (`6afc13ad-300a-42ef-96a8-8699b42633fa`).
+- Cloudflare production and preview deploy commands are now pinned to Wrangler `4.177.0`, matching the version used by Worker Validation.
+- PR #140 aligned Agent Core workflow path filters for push and pull_request, expanded coverage to JavaScript, tests and migrations, and added concurrency cancellation. Agent Core and Worker Validation both passed on the PR before merge. It merged as `078d4864c24d5c73228aef6395e8a7045bd9b9a3`.
+- Post-merge Agent Core and Worker Validation both passed on `078d486...`. Cloudflare Build `54e69de6-5a43-44a3-adc0-4c2e85be0c32` was queued for this main commit; do not claim the newer commit is deployed until that build succeeds and its resulting Worker deployment is confirmed.
+- The owner-confirmed splash flow is closed. The remaining authenticated/device acceptance gates are: reload/session persistence and logout; live repository list/branch/file/PR operations; memory CRUD and two-account isolation; approval lifecycle; real Telegram delivery; Android PWA install/update/offline; and production APK signing/update. These cannot be truthfully closed using synthetic CI alone.
+- Objective progress remains `62.5% (25/40)` until the above acceptance evidence is collected. Shared workspace memory and real coordinator/specialist multi-agent execution remain planned, not implemented.
