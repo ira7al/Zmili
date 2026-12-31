@@ -52,6 +52,13 @@ test("workflow draft creation validates steps and stores the authenticated owner
   assert.deepEqual(retention.params,["alice","alice"]);
 });
 
+test("workflow draft creation rejects malformed identifiers",async()=>{
+  const DB=makeDb();
+  const response=await workflowDraftsApi(request("POST","/workflow-drafts",{id:"not-a-uuid",name:"Bad id",steps:["test"]}),{DB},{uid:"alice"});
+  assert.equal(response.status,400);
+  assert.equal(DB.calls.some(call=>call.sql.startsWith("INSERT INTO workflow_drafts")),false);
+});
+
 test("workflow draft creation rejects unknown steps and oversized plans",async()=>{
   const DB=makeDb();
   const invalid=await workflowDraftsApi(request("POST","/workflow-drafts",{name:"Bad",steps:["run-shell"]}),{DB},{uid:"alice"});
@@ -67,7 +74,7 @@ test("workflow draft updates are owner-scoped and reject another user's draft",a
   const response=await workflowDraftsApi(request("POST","/workflow-drafts",{id,name:"Changed",steps:["analysis"]}),{DB},{uid:"bob"});
   assert.equal(response.status,404);
   const update=DB.calls.find(call=>call.sql.startsWith("UPDATE workflow_drafts"));
-  assert.match(update.sql,/WHERE draft_id=\\? AND user_id=\\?/);
+  assert.match(update.sql,/WHERE draft_id=\? AND user_id=\?/);
   assert.deepEqual(update.params.slice(3),[id,"bob"]);
 });
 
