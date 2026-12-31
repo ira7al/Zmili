@@ -44,3 +44,8 @@ tests/activity-bridge.test.mjs checks the private snapshot RPC, bounded GitHub d
 ## Current release gate
 
 The activity Worker is not deployed by a PR preview. It must be deployed using the protected source-attested workflow after this PR is merged. The public /activity path remains inactive until the follow-up route-delegation PR is merged and deployed. The GitHub App's Issues: read permission is not changed by code; issue collection remains explicitly partial until that permission is granted.
+
+
+## Production GitHub App credential blocker
+
+A read-only D1 inspection of the latest eight ops_discovery_cycles records on 2026-12-31 found all eight in degraded state with zero documents scanned and the same error: github_app_private_key_invalid. This means the existing GITHUB_APP_PRIVATE_KEY binding is present but its value cannot currently be imported as a valid RSA PEM/DER key. The ActivityBridge uses the same GitHub App signing path, so the scheduled repository sync cannot authenticate until the owner updates that Worker secret with a valid private key generated from the GitHub App settings. Never send the PEM in chat, commit it, or log it. No secret was read or changed in this audit.
