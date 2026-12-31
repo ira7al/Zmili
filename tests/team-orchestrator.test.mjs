@@ -8,7 +8,7 @@ function makeDb({runs=[],artifacts=[],count=0}={}){
     return {sql,bind(...values){params=values;return this;},
       async run(){
         db.calls.push({method:"run",sql,params});
-        if(sql.startsWith("INSERT INTO team_runs"))db.runs.push({run_id:params[0],user_id:params[1],goal:params[2],status:"planning",summary:null,created_at:params[4],updated_at:params[5]});
+        if(sql.startsWith("INSERT INTO team_runs")){if(db.count>=5)return {meta:{changes:0}};db.runs.push({run_id:params[0],user_id:params[1],goal:params[2],status:"planning",summary:null,created_at:params[3],updated_at:params[4]});}
         if(sql.startsWith("UPDATE team_runs")){
           const row=db.runs.find(x=>x.run_id===params[params.length-2]&&x.user_id===params[params.length-1]);
           if(row){if(sql.includes("SET status='running'")){row.status="running";row.plan_json=params[0]}else if(sql.includes("SET status='failed'")){row.status="failed";row.summary=params[0]}else{row.status=params[0];row.summary=params[1]}}
@@ -18,7 +18,7 @@ function makeDb({runs=[],artifacts=[],count=0}={}){
       },
       async first(){
         db.calls.push({method:"first",sql,params});
-        if(sql.includes("COUNT(*) AS n"))return {n:db.count};
+        
         if(sql.includes("FROM team_runs WHERE run_id=?"))return db.runs.find(x=>x.run_id===params[0]&&x.user_id===params[1])||null;
         return null;
       },
