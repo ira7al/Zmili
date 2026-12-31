@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-12-31  
 **Canonical repository:** `ira7al/Zmili`  
-**Latest verified GitHub main:** `db32dcafb5b2c90c7b0139520736bba03933956d`  
+**Latest verified Worker source commit:** `db32dcafb5b2c90c7b0139520736bba03933956d`  
 **Latest observed production Worker:** `smart-agent`, version 112, 100% traffic  
 **Latest observed deployment:** `574777ad-6f07-46fa-be62-0b1e7d0ed5ca`  
 **Worker source parity:** **verified** — the live Worker source map's `sourcesContent` was compared byte-for-byte with all 10 source modules in the exact GitHub main commit above; all 10 matched. Cloudflare metadata itself still has no Git SHA/build attestation. Static asset contents were not independently hash-verified.
