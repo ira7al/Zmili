@@ -48,7 +48,7 @@ export class ReleaseAuditWorkflow extends WorkflowEntrypoint {
       const checks=[
         {path:"/memory/api",expectedStatus:401},{path:"/agent/runs",expectedStatus:401},
         {path:"/integrations/api",expectedStatus:401},{path:"/admin/api",expectedStatus:401},
-        {path:"/repo/file?repo=ira7hal%2FZmili&path=worker.js",expectedStatus:401},{path:"/upgrade",expectedStatus:302}
+        {path:"/repo/file?repo=ira7al%2FZmili&path=worker.js",expectedStatus:401},{path:"/upgrade",expectedStatus:302}
       ];
       return Promise.all(checks.map(async ({path,expectedStatus})=>{
         try { const response=await fetch(baseUrl+path,{method:"GET",redirect:"manual",signal:AbortSignal.timeout(10000)}); return {path,httpStatus:response.status,expectedStatus,ok:response.status===expectedStatus}; }
