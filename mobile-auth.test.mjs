@@ -110,7 +110,7 @@ async function beginMobileLogin(env, appState, verifier) {
   const oauthState = authorize.searchParams.get("state");
   const cookie = response.headers.get("set-cookie") || "";
   assert.ok(cookie.includes("HttpOnly") && cookie.includes("Secure") && cookie.includes("SameSite=Lax"));
-  return { oauthState, cookieValue: cookie.match(/zo=([^;]+)/)?.[1] };
+  return { oauthState, cookieValue: cookie.match(/zm=([^;]+)/)?.[1] };
 }
 
 test("mobile PKCE OAuth exchanges a one-time code for a hashed, revocable Bearer session", async () => {
@@ -138,7 +138,7 @@ test("mobile PKCE OAuth exchanges a one-time code for a hashed, revocable Bearer
     const { oauthState, cookieValue } = await beginMobileLogin(env, appState, verifier);
     const callback = await worker.fetch(new Request(
       "https://zmili.irahal.online/callback/github?" + new URLSearchParams({ code: "synthetic-github-code", state: oauthState }),
-      { headers: { cookie: "zo=" + cookieValue } },
+      { headers: { cookie: "zm=" + cookieValue } },
     ), env, {});
     assert.equal(callback.status, 302);
     const deepLink = new URL(callback.headers.get("location"));
@@ -214,7 +214,7 @@ test("mobile PKCE callback rejects a mismatched browser state cookie", async () 
   try {
     const response = await worker.fetch(new Request(
       "https://zmili.irahal.online/callback/github?" + new URLSearchParams({ code: "synthetic-code", state: oauthState }),
-      { headers: { cookie: "zo=attacker-state" } },
+      { headers: { cookie: "zm=attacker-state" } },
     ), env, {});
     assert.equal(response.status, 400);
     assert.equal(providerCalls, 0);
