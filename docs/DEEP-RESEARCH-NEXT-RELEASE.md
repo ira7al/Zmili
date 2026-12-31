@@ -170,3 +170,8 @@ Every adapter receives a server-created principal context. No connector may acce
 - No broad OAuth permission grants.
 - No automatic email sending, destructive operations, or autonomous production deployment.
 - No claim of full penetration-test coverage.
+
+
+## 10. Production AI routing configuration verified — 2026-12-31
+
+The connected Cloudflare Worker currently reports `AI_ROUTER_MODE=live` and `AI_DATA_POLICY=allow_external`. The Cloudflare AI binding is configured. The inspected production binding inventory did not include OpenAI, Anthropic, or Hugging Face API secrets, so those providers were not shown as configured in the live status check. This means the production router is permitted to send prompts to configured providers; it does not mean every provider is active or that every connector receives all data. The Development Launchpad now displays the effective mode, policy and provider-configuration booleans without returning secret values. This documentation records the existing setting; it does not change it.
