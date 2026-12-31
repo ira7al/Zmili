@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const workflow = readFileSync(new URL("../release-audit-workflow.js", import.meta.url), "utf8");
+const worker = readFileSync(new URL("../worker.js", import.meta.url), "utf8");
+const page = readFileSync(new URL("../upgrade.js", import.meta.url), "utf8");
+const config = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
+
+test("release audit is owner-bound and only reads schema/config/public routes", () => {
+  assert.match(workflow, /WorkflowEntrypoint/);
+  assert.match(workflow, /requestedBy !== "github:" \+ ownerId/);
+  assert.match(workflow, /inspect-d1-schema/);
+  assert.match(workflow, /inspect-runtime-bindings/);
+  assert.match(workflow, /probe-public-routes/);
+  assert.match(workflow, /sqlite_master/);
+  assert.doesNotMatch(workflow, /SELECT \* FROM (memories|sessions|tokens)/i);
+  assert.match(workflow, /providers:/);
+});
+
+test("release audit endpoints require authenticated owner and workflow binding", () => {
+  assert.match(worker, /\/upgrade\/health/);
+  assert.match(worker, /canAccessRepository\(u,env,"ira7al\/Zmili"\)/);
+  assert.match(worker, /RELEASE_AUDIT/);
+});
+
+test("release audit button is separate from prompt handoff actions", () => {
+  assert.match(page, /id="release-audit"/);
+  assert.match(page, /فحص جاهزية الإصدار/);
+  assert.match(page, /\/upgrade\/health/);
+});
+
+test("Wrangler declares the release audit workflow binding", () => {
+  assert.match(config, /"name": "zmili-release-audit"/);
+  assert.match(config, /"binding": "RELEASE_AUDIT"/);
+  assert.match(config, /"class_name": "ReleaseAuditWorkflow"/);
+});
