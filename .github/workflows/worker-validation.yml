@@ -110,6 +110,23 @@ jobs:
             test "$code" = "200" || { echo "Expected HTTP 200 for ${path}, got ${code}"; exit 1; }
           done
 
+      - name: Verify live start and GitHub sign-in CTA handlers
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const [homeResponse, aboutResponse] = await Promise.all([
+            fetch('https://zmili.irahal.online/'),
+            fetch('https://zmili.irahal.online/about')
+          ]);
+          assert.equal(homeResponse.status, 200, 'production homepage must return HTTP 200');
+          assert.equal(aboutResponse.status, 200, 'production about page must return HTTP 200');
+          const [home, about] = await Promise.all([homeResponse.text(), aboutResponse.text()]);
+          assert.match(home, /<button id="splash"[^>]*onclick="this\.hidden=true;document\.getElementById\('t'\)\?\.focus\(\)"/);
+          const ctas = [...about.matchAll(/<a class="btn" href="\/login\/github" onclick="window\.location\.assign\('\/login\/github'\);return false">/g)];
+          assert.equal(ctas.length, 3, 'all three production GitHub sign-in CTAs must have explicit click handlers');
+          console.log('Production start and GitHub sign-in handlers verified.');
+          NODE
+
       - name: Verify protected routes and GitHub App token setup
         run: |
           set -euo pipefail
