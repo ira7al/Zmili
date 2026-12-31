@@ -6,6 +6,7 @@ const workflow = readFileSync(new URL("../release-audit-workflow.js", import.met
 const worker = readFileSync(new URL("../worker.js", import.meta.url), "utf8");
 const page = readFileSync(new URL("../upgrade.js", import.meta.url), "utf8");
 const config = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
+const workflowConfig = readFileSync(new URL("../wrangler.release-audit.jsonc", import.meta.url), "utf8");
 
 test("release audit is owner-bound and only reads schema/config/public routes", () => {
   assert.match(workflow, /WorkflowEntrypoint/);
@@ -35,4 +36,7 @@ test("Wrangler declares the release audit workflow binding", () => {
   assert.match(config, /"name": "zmili-release-audit"/);
   assert.match(config, /"binding": "RELEASE_AUDIT"/);
   assert.match(config, /"class_name": "ReleaseAuditWorkflow"/);
+  assert.match(config, /"script_name": "zmili-release-audit"/);
+  assert.match(workflowConfig, /"name": "zmili-release-audit"/);
+  assert.match(workflowConfig, /"RELEASE_AUDIT_BASE_URL"/);
 });
