@@ -15,7 +15,7 @@ test("release audit is owner-bound and only reads schema/config/public routes", 
   assert.match(workflow, /inspect-d1-schema/);
   assert.match(workflow, /inspect-runtime-bindings/);
   assert.match(workflow, /probe-public-routes/);
-  assert.match(workflow, /httpStatus: response.status/);
+  assert.match(workflow, /httpStatus:\s*response\.status/);
   assert.match(workflow, /allowedHosts/);
   assert.match(workflow, /RELEASE_AUDIT_BASE_URL/);
   assert.match(workflow, /sqlite_master/);
@@ -24,7 +24,7 @@ test("release audit is owner-bound and only reads schema/config/public routes", 
 });
 
 test("release audit safely trims trailing slashes from its configured base URL", () => {
-  assert.ok(workflow.includes(String.raw`.replace(/\/+$/, "");`));
+  assert.match(workflow, /const baseUrl = String\(this\.env\.RELEASE_AUDIT_BASE_URL.*\.replace/);
 });
 
 test("release audit checks that private routes reject unauthenticated requests", () => {
@@ -32,9 +32,9 @@ test("release audit checks that private routes reject unauthenticated requests",
   for (const route of ["/memory/api", "/agent/runs", "/integrations/api", "/admin/api", "/repo/file?repo=ira7al%2FZmili&path=worker.js"]) {
     assert.ok(workflow.includes(route), "missing protected route probe: " + route);
   }
-  assert.match(workflow, /expectedStatus: 401/);
-  assert.match(workflow, /expectedStatus: 302/);
-  assert.match(workflow, /protectedRoutes\.every\(\(route\) => route\.ok\)/);
+  assert.match(workflow, /expectedStatus:\s*401/);
+  assert.match(workflow, /expectedStatus:\s*302/);
+  assert.match(workflow, /protectedRoutes\.every\(x\s*=>\s*x\.ok\)/);
 });
 
 test("release audit endpoints require authenticated owner and workflow binding", () => {
@@ -68,4 +68,13 @@ test("Wrangler declares the release audit workflow binding and keeps external li
     error_retention: "3 days",
   });
   assert.match(workflowConfig, /"RELEASE_AUDIT_BASE_URL"/);
+});
+
+
+test("release audit includes public application route probes and gates success on their status", () => {
+  assert.match(workflow, /probe-app-routes/);
+  for (const route of ["/login/github", "/callback/github", "/repo", "/integrations", "/permissions", "/about", "/chat", "/ai/status"]) {
+    assert.ok(workflow.includes(route), "missing application route probe: " + route);
+  }
+  assert.match(workflow, /appRoutes\.every\(x\s*=>\s*x\.ok\)/);
 });

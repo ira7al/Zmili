@@ -128,7 +128,8 @@ jobs:
           assert.equal(homeResponse.status, 200, 'production homepage must return HTTP 200');
           assert.equal(aboutResponse.status, 200, 'production about page must return HTTP 200');
           const [home, about] = await Promise.all([homeResponse.text(), aboutResponse.text()]);
-          assert.match(home, /<button id="splash"[^>]*onclick="this\.hidden=true;document\.getElementById\('t'\)\?\.focus\(\)"/);
+          assert.match(home, /<button id="splash"[^>]*onclick="window\.location\.assign\('\/login\/github'\)"/);
+          assert.ok(home.includes('if(me){$("splash").hidden=true;return}window.location.assign("/login/github")'));
           const ctas = [...about.matchAll(/<a class="btn" href="\/login\/github" onclick="window\.location\.assign\('\/login\/github'\);return false">/g)];
           assert.equal(ctas.length, 3, 'all three production GitHub sign-in CTAs must have explicit click handlers');
           console.log('Production start and GitHub sign-in handlers verified.');
