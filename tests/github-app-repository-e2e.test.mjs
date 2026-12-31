@@ -44,7 +44,7 @@ test("owner session mints a GitHub App installation token and reads the allowed 
   const fileText = "export const safe = true;\n";
   globalThis.fetch = async (input, init = {}) => {
     const url = new URL(String(input));
-    calls.push({ url: url.toString(), method: init.method || "GET", headers: init.headers || {} });
+    calls.push({ url: url.toString(), method: init.method || "GET", headers: init.headers || {}, body: init.body || null });
     if (url.pathname === "/app/installations/67890/access_tokens" && init.method === "POST") {
       return new Response(JSON.stringify({ token: "ghs_synthetic_installation_token" }), {
         status: 201,
