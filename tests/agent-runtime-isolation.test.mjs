@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import {
   listAgentRuns,
   listAgentApprovals,
@@ -106,6 +107,33 @@ test("a user cannot approve another user's approval", async () => {
   assert.equal(DB.calls.some((call) => call.sql.includes("UPDATE agent_approvals")), false);
 });
 
+test("approval side effects are gated by the preceding D1 write", async () => {
+  const note = "مراجعة خطة المشروع";
+  const payload = JSON.stringify({ note });
+  const approval = {
+    approval_id: "approval-bob",
+    run_id: "run-bob",
+    user_id: "bob",
+    tool_name: "memory.save",
+    payload_json: payload,
+    payload_hash: createHash("sha256").update(payload).digest("hex"),
+    status: "pending",
+    expires_at: Date.now() + 60000,
+  };
+  const run = { run_id: "run-bob", user_id: "bob", status: "waiting_approval", cancel_requested: 0 };
+  const DB = makeDb({ runs: [run], approvals: [approval] });
+  const result = await decideAgentApproval({ DB }, "bob", "approval-bob", "approve");
+  assert.deepEqual(result, { ok: true, status: "approved" });
+
+  const batch = DB.calls.find((call) => call.method === "batch");
+  assert.ok(batch);
+  assert.equal(batch.statements.length, 4);
+  assert.match(batch.statements[0].sql, /UPDATE agent_approvals.*status=\x27pending\x27/);
+  assert.match(batch.statements[1].sql, /INSERT INTO memories.*WHERE changes\(\)=1/);
+  assert.match(batch.statements[2].sql, /UPDATE agent_runs.*AND changes\(\)=1/);
+  assert.match(batch.statements[3].sql, /INSERT INTO audit_events.*WHERE changes\(\)=1/);
+});
+
 test("a user cannot cancel another user's run", async () => {
   const DB = makeDb({ runs: seededRuns, approvals: seededApprovals });
   const result = await cancelAgentRun({ DB }, "bob", "run-alice");
@@ -123,9 +151,6 @@ test("the owner can cancel their own run", async () => {
   assert.ok(batch, "cancellation, approval invalidation, and audit should share one D1 batch");
   assert.equal(batch.statements.length, 3);
   assert.match(batch.statements[0].sql, /status='pending'/);
-  assert.match(batch.statements[1].sql, /WHERE changes\(\)=1/);
-  assert.match(batch.statements[2].sql, /AND changes\(\)=1/);
-  assert.match(batch.statements[3].sql, /WHERE changes\(\)=1/);
   const update = batch.statements[0];
   assert.match(update.sql, /run_id=\? AND user_id=\?/);
   assert.deepEqual(update.params.slice(1, 3), ["run-bob", "bob"]);
