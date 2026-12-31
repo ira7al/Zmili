@@ -242,6 +242,13 @@ test("mobile Bearer session can use tenant-scoped memory without browser Origin 
   }), env, {});
   assert.equal((await other.json()).memories.length, 0);
 
+  const nativeNullOrigin = await worker.fetch(new Request("https://zmili.irahal.online/memory/api", {
+    method: "POST",
+    headers: { authorization: "Bearer " + tokenOne, origin: "null", "content-type": "application/json" },
+    body: JSON.stringify({ text: "native null-origin request" }),
+  }), env, {});
+  assert.equal(nativeNullOrigin.status, 200);
+
   const crossOrigin = await worker.fetch(new Request("https://zmili.irahal.online/memory/api", {
     method: "POST",
     headers: { authorization: "Bearer " + tokenOne, origin: "https://attacker.example", "content-type": "application/json" },
