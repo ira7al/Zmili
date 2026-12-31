@@ -13,7 +13,7 @@ button{border:1px solid var(--line);background:transparent;border-radius:10px;pa
 button.danger{border-color:#b65a43;color:#9b3f2c}button:disabled{opacity:.55;cursor:wait}
 #message{min-height:24px;color:var(--muted)}@media(max-width:560px){main{padding:18px 12px 40px}header{align-items:flex-start;flex-direction:column}.grant{align-items:flex-start;flex-direction:column}}
 </style></head><body><main>
-<header><div><a href="/">← الرجوع لزميلي</a><h1>صلاحيات الأدوات</h1><p>تقدر تلغي منح الأدوات الخاصة بحسابك. إلغاء الصلاحية يمنع استخدامها في المهام الجديدة.</p></div><button id="refresh">تحديث</button></header>
+<header><div><a href="/">← الرجوع لزميلي</a><h1>صلاحيات الأدوات</h1><p>تقدر تمنح أو تلغي صلاحيات الأدوات الخاصة بحسابك. إلغاء الصلاحية يمنع استخدامها في المهام الجديدة.</p></div><button id="refresh">تحديث</button></header>
 <p id="message" role="status">بنحمّل الصلاحيات…</p><section id="list" class="list" aria-live="polite"></section>
 </main><script>
 const $=id=>document.getElementById(id);
@@ -51,7 +51,7 @@ async function load(){
    }
    $("list").append(card);
   }
-  $("message").textContent="تم تحميل "+(d.items||[]).length+" أداة. إلغاء المنح لا يحذف بياناتك.";
+  $("message").textContent="تم تحميل "+(d.items||[]).length+" أداة. إدارة المنح لا تحذف بياناتك.";
  }catch(e){$("message").textContent=e.message}
 }
 $("refresh").addEventListener("click",load);load();
