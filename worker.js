@@ -1,5 +1,5 @@
 import { ask as routeAI, getAIStatus, canUseExternalTools, billableTokens } from "./ai-router.js";
-import { runSharedAgent, decideAgentApproval, cancelAgentRun, listAgentRuns, listAgentRunSteps, listAgentApprovals, listAgentTools, revokeAgentToolGrant } from "./agent-runtime.js";
+import { runSharedAgent, decideAgentApproval, cancelAgentRun, listAgentRuns, listAgentRunSteps, listAgentApprovals, listAgentTools, grantAgentTool, revokeAgentToolGrant } from "./agent-runtime.js";
 import { integrationsPage, getConnectorStatuses } from "./connectors.js";
 import { permissionsPage } from "./permissions.js";
 import { upgradePage } from "./upgrade.js";
@@ -180,6 +180,11 @@ const baseWorker={async fetch(req,env,ctx){
   const steps=path.match(/^\/agent\/runs\/([a-f0-9-]+)\/steps$/);
   if(steps&&req.method==="GET"){const items=await listAgentRunSteps(env,u.uid,steps[1]);return items?json({items}):json({error:"المهمة غير موجودة"},404);}
   if(path==="/agent/tools"&&req.method==="GET")return json({items:await listAgentTools(env,u.uid)});
+  const grant=path.match(/^\\/agent\\/tools\\/([a-z0-9_.-]+)\\/grant$/i);
+  if(grant&&req.method==="POST"){
+   let body;try{body=await req.json()}catch{return json({error:"طلب غير صالح"},400)}
+   return json(await grantAgentTool(env,u.uid,grant[1],body.scope));
+  }
   const revoke=path.match(/^\/agent\/tools\/([a-z0-9_.-]+)\/revoke$/i);
   if(revoke&&req.method==="POST"){
    let body;try{body=await req.json()}catch{return json({error:"طلب غير صالح"},400)}
