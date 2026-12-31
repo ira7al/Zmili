@@ -48,6 +48,8 @@ test("workflow draft creation validates steps and stores the authenticated owner
   const insert=DB.calls.find(call=>call.sql.startsWith("INSERT INTO workflow_drafts"));
   assert.equal(insert.params[1],"alice");
   assert.deepEqual(JSON.parse(insert.params[3]),{version:1,steps:["research","analysis"]});
+  const retention=DB.calls.find(call=>call.sql.startsWith("DELETE FROM workflow_drafts WHERE user_id=? AND draft_id NOT IN"));
+  assert.deepEqual(retention.params,["alice","alice"]);
 });
 
 test("workflow draft creation rejects unknown steps and oversized plans",async()=>{
@@ -57,6 +59,16 @@ test("workflow draft creation rejects unknown steps and oversized plans",async()
   const tooMany=await workflowDraftsApi(request("POST","/workflow-drafts",{name:"Too many",steps:Array(21).fill("test")}),{DB},{uid:"alice"});
   assert.equal(tooMany.status,400);
   assert.equal(DB.calls.some(call=>call.sql.startsWith("INSERT INTO workflow_drafts")),false);
+});
+
+test("workflow draft updates are owner-scoped and reject another user's draft",async()=>{
+  const DB=makeDb({changes:0});
+  const id="11111111-1111-4111-8111-111111111111";
+  const response=await workflowDraftsApi(request("POST","/workflow-drafts",{id,name:"Changed",steps:["analysis"]}),{DB},{uid:"bob"});
+  assert.equal(response.status,404);
+  const update=DB.calls.find(call=>call.sql.startsWith("UPDATE workflow_drafts"));
+  assert.match(update.sql,/WHERE draft_id=\\? AND user_id=\\?/);
+  assert.deepEqual(update.params.slice(3),[id,"bob"]);
 });
 
 test("workflow draft delete is owner-scoped and returns 404 for another user's draft",async()=>{
