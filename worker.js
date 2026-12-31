@@ -1,5 +1,5 @@
 import { ask as routeAI, getAIStatus, canUseExternalTools, billableTokens } from "./ai-router.js";
-import { runSharedAgent, decideAgentApproval, cancelAgentRun, listAgentRuns, listAgentApprovals, listAgentTools, revokeAgentToolGrant } from "./agent-runtime.js";
+import { runSharedAgent, decideAgentApproval, cancelAgentRun, listAgentRuns, listAgentRunSteps, listAgentApprovals, listAgentTools, revokeAgentToolGrant } from "./agent-runtime.js";
 import { integrationsPage, getConnectorStatuses } from "./connectors.js";
 import { permissionsPage } from "./permissions.js";
 import { upgradePage } from "./upgrade.js";
@@ -177,6 +177,8 @@ const baseWorker={async fetch(req,env,ctx){
   const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
   if(path==="/agent/runs"&&req.method==="GET")return json({items:await listAgentRuns(env,u.uid)});
   if(path==="/agent/approvals"&&req.method==="GET")return json({items:await listAgentApprovals(env,u.uid)});
+  const steps=path.match(/^\\/agent\\/runs\\/([a-f0-9-]+)\\/steps$/);
+  if(steps&&req.method==="GET"){const items=await listAgentRunSteps(env,u.uid,steps[1]);return items?json({items}):json({error:"المهمة غير موجودة"},404);}
   if(path==="/agent/tools"&&req.method==="GET")return json({items:await listAgentTools(env,u.uid)});
   const revoke=path.match(/^\/agent\/tools\/([a-z0-9_.-]+)\/revoke$/i);
   if(revoke&&req.method==="POST"){
