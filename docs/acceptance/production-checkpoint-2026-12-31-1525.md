@@ -10,7 +10,7 @@ GitLab remains deferred by owner direction. Active delivery path: GitHub Actions
 - Latest main commit: `99d6a9c942341a9425a188da57e11a20e1ece4fa`.
 - Main Worker Validation run `52990120226`: success.
 - Main Agent Core run `52990120201`: success.
-- PRs #147, #148, #149, and #150 are merged.
+- PRs #147, #148, #149, #150, #152, and #153 are merged. PR #152 adds Worker-level route E2E tests; PR #153 adds workflow-draft security checks to the source-attested production deployment smoke tests.
 
 ## Production Worker
 
@@ -22,7 +22,7 @@ GitLab remains deferred by owner direction. Active delivery path: GitHub Actions
 - Read-only inspection of the deployed bundle confirms the account-backed `/workflow-drafts` route, owner-scoped SQL, 20-draft retention, and premium CSS for Command Center, Mission Control, Connectors, and Permissions.
 - The version has no `ZMILI_BUILD_COMMIT` marker. Its content is consistent with the merged main changes, but exact source-to-deployment parity is not cryptographically attested yet.
 - The source-attested deployment workflow from PR #147 is active in GitHub Actions but has not been dispatched. Version 151 was deployed by Wrangler outside that workflow.
-- D1 currently has 21 tables. The new `workflow_drafts` table is initialized lazily on the first authenticated draft API call; it has not yet appeared in the live schema, so real-account persistence is not yet proven.
+- D1 schema was initialized additively: `workflow_drafts` and `idx_workflow_drafts_owner_updated` now exist. No user rows were inserted, updated, or deleted. Live authenticated save/load/delete remains untested.
 
 ## Feature acceptance
 
@@ -30,7 +30,7 @@ GitLab remains deferred by owner direction. Active delivery path: GitHub Actions
 |---|---|---|
 | CI and regression tests | PR #150 validation and main Worker/Agent Core checks succeeded; workflow draft tests cover owner scoping, validation, update/delete denial, and retention | Automated tests passed |
 | Premium UI | Updated CSS is present in deployed Worker bundle for Command Center, Mission Control, Connectors, and Permissions | Deployed; visual device review open |
-| Workflow drafts | Account-scoped D1 API and cross-device UI are present in deployed bundle; no authenticated real-user read/write performed | Code deployed; live acceptance open |
+| Workflow drafts | Account-scoped D1 API and cross-device UI are present in deployed bundle; D1 table/index initialized; module and Worker-route E2E tests passed; no authenticated real-user read/write performed | Code deployed; live acceptance open |
 | Workflow execution | Not implemented; UI clearly states drafts do not run | Open |
 | Worker source provenance | v151 has no Git commit/run markers; source-attested release workflow exists but has not run | Open |
 | PWA/offline | Automated service-worker/cache tests pass | Android device acceptance open |
@@ -41,6 +41,13 @@ GitLab remains deferred by owner direction. Active delivery path: GitHub Actions
 | Multi-agent collaboration | Role cards remain proposals; no coordinator delegation/handoffs are active | Not implemented |
 | Android APK | Current workflow produces a debug-only APK with a fresh debug key | Not a production upgrade; original signing key required |
 | Visual reference | Pinterest short link could not be inspected | Reference parity not assessed |
+
+## Additional automated coverage merged after v151
+
+- PR #152: Worker-route E2E tests prove unauthenticated requests return 401, cross-origin writes return 403 before D1 access, and authenticated list/create operations are owner-scoped.
+- PR #153: source-attested production deployment smoke tests now include `/workflow-drafts` unauthorized and cross-origin mutation checks.
+- PR #152 Worker Validation run succeeded: https://github.com/ira7al/Zmili/actions/runs/52991272128
+- PR #153 Worker Validation run succeeded: https://github.com/ira7al/Zmili/actions/runs/52991363529
 
 ## Required production environment for source-attested release
 
@@ -60,4 +67,4 @@ The workflow is manual and main-only. It dry-runs Wrangler, deploys with commit/
 - PR #144 remains separate and requires review.
 - Do not increase the verified project completion percentage based only on merged code or synthetic tests.
 
-Remaining real acceptance gates: authenticated draft save/load/delete on two real sessions, GitHub branch/file/PR from inside Zmili, actual Telegram reply and replay test, PWA offline/reload/logout on Android, two-account memory/approval isolation, real coordinator/specialist execution, and an original-keystore-signed APK with update compatibility.
+Remaining real acceptance gates: authenticated draft save/load/delete on two real sessions, source-attested production deployment, GitHub branch/file/PR from inside Zmili, actual Telegram reply and replay test, PWA offline/reload/logout on Android, two-account memory/approval isolation, real coordinator/specialist execution, and an original-keystore-signed APK with update compatibility.
