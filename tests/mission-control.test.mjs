@@ -45,3 +45,23 @@ test("self-healing creates only one proposal per failed run even when it has mul
  assert.equal(body.created,1);
  assert.equal(DB.calls.filter(x=>x.sql.startsWith("INSERT INTO repair_proposals")).length,1);
 });
+
+test("Mission Control read APIs bind every query to the authenticated owner", async () => {
+ const DB=dbProbe(),user={uid:"github:owner-read"};
+ const req=new Request("https://zmili.irahal.online/mission/api");
+ const response=await missionControlApi(req,{DB},user);
+ assert.equal(response.status,200);
+ const selects=DB.calls.filter(x=>x.sql.startsWith("SELECT"));
+ assert.equal(selects.length,5);
+ assert.ok(selects.every(x=>x.sql.includes("WHERE user_id=?")&&x.params[0]===user.uid));
+});
+
+test("task updates include the authenticated owner in the UPDATE predicate", async () => {
+ const DB=dbProbe(),user={uid:"github:owner-task"};
+ const req=new Request("https://zmili.irahal.online/mission/api/tasks/task-123",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({status:"done"})});
+ const response=await missionControlApi(req,{DB},user);
+ assert.equal(response.status,200);
+ const write=DB.calls.find(x=>x.sql.startsWith("UPDATE mission_tasks"));
+ assert.match(write.sql,/WHERE task_id=\\? AND user_id=\\?/);
+ assert.equal(write.params.at(-1),user.uid);
+});
