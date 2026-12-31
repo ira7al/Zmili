@@ -75,7 +75,7 @@ export class ReleaseAuditWorkflow extends WorkflowEntrypoint {
         timeout: "30 seconds",
       },
       async () => {
-        const baseUrl = String(this.env.RELEASE_AUDIT_BASE_URL || "").replace(/\\/+$/, "");
+        const baseUrl = String(this.env.RELEASE_AUDIT_BASE_URL || "").replace(/\/+$/, "");
         const parsed = new URL(baseUrl);
         const allowedHosts = new Set(["zmili.irahal.online", "smart-agent-staging.ira9al.workers.dev"]);
         if (parsed.protocol !== "https:" || !allowedHosts.has(parsed.hostname)) throw new Error("invalid_audit_base_url");
