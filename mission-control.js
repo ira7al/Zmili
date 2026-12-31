@@ -5,6 +5,7 @@ const SCHEMA = [
 "CREATE INDEX IF NOT EXISTS idx_mission_tasks_owner ON mission_tasks(user_id,mission_id,position)",
 "CREATE TABLE IF NOT EXISTS repair_proposals(proposal_id TEXT PRIMARY KEY,user_id TEXT NOT NULL,run_id TEXT NOT NULL,summary TEXT NOT NULL,evidence_json TEXT NOT NULL,status TEXT NOT NULL,created_at INTEGER NOT NULL,decided_at INTEGER)",
 "CREATE INDEX IF NOT EXISTS idx_repair_proposals_owner ON repair_proposals(user_id,status,created_at DESC)",
+"CREATE UNIQUE INDEX IF NOT EXISTS idx_repair_proposals_owner_run ON repair_proposals(user_id,run_id)",
 "CREATE TABLE IF NOT EXISTS usage_ledger(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,run_id TEXT NOT NULL UNIQUE,provider TEXT NOT NULL,model TEXT,input_tokens INTEGER NOT NULL,output_tokens INTEGER NOT NULL,total_tokens INTEGER NOT NULL,estimated_cost_usd REAL,created_at INTEGER NOT NULL)",
 "CREATE INDEX IF NOT EXISTS idx_usage_owner ON usage_ledger(user_id,created_at DESC)",
 "CREATE TABLE IF NOT EXISTS sandbox_runs(sandbox_id TEXT PRIMARY KEY,user_id TEXT NOT NULL,name TEXT NOT NULL,status TEXT NOT NULL,input_json TEXT NOT NULL,result_json TEXT NOT NULL,created_at INTEGER NOT NULL)"
@@ -71,10 +72,10 @@ export async function missionControlApi(req,env,user) {
  const review=path==="/mission/api/self-heal/review"&&method==="POST";
  if(review){
   const failed=await env.DB.prepare("SELECT r.run_id,r.goal,r.status,r.updated_at,s.details_json FROM agent_runs r LEFT JOIN agent_steps s ON s.run_id=r.run_id AND s.user_id=r.user_id WHERE r.user_id=? AND r.status IN ('failed','blocked') ORDER BY r.updated_at DESC LIMIT 20").bind(user.uid).all();
-  const existing=await env.DB.prepare("SELECT run_id FROM repair_proposals WHERE user_id=? AND status='pending'").bind(user.uid).all();
+  const existing=await env.DB.prepare("SELECT run_id FROM repair_proposals WHERE user_id=?").bind(user.uid).all();
   const seen=new Set((existing.results||[]).map(x=>x.run_id));let created=0;
   for(const row of failed.results||[]){if(seen.has(row.run_id))continue;const id=uid(),details=String(row.details_json||"{}").slice(0,1000);
-   await env.DB.prepare("INSERT INTO repair_proposals(proposal_id,user_id,run_id,summary,evidence_json,status,created_at) VALUES(?,?,?,?,?,'pending',?)").bind(id,user.uid,row.run_id,"مراجعة فشل المهمة: "+String(row.goal||"").slice(0,120),JSON.stringify({status:row.status,updatedAt:row.updated_at,details}),now()).run();seen.add(row.run_id);created++;}
+   const inserted=await env.DB.prepare("INSERT INTO repair_proposals(proposal_id,user_id,run_id,summary,evidence_json,status,created_at) VALUES(?,?,?,?,?,'pending',?) ON CONFLICT(user_id,run_id) DO NOTHING").bind(id,user.uid,row.run_id,"مراجعة فشل المهمة: "+String(row.goal||"").slice(0,120),JSON.stringify({status:row.status,updatedAt:row.updated_at,details}),now()).run();seen.add(row.run_id);if(Number(inserted.meta?.changes||0)===1)created++;}
   return json({ok:true,created,scanned:(failed.results||[]).length});
  }
  const decision=path.match(/^\/mission\/api\/self-heal\/([a-f0-9-]+)\/(approve|reject)$/);
