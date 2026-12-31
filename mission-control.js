@@ -74,7 +74,7 @@ export async function missionControlApi(req,env,user) {
   const existing=await env.DB.prepare("SELECT run_id FROM repair_proposals WHERE user_id=? AND status='pending'").bind(user.uid).all();
   const seen=new Set((existing.results||[]).map(x=>x.run_id));let created=0;
   for(const row of failed.results||[]){if(seen.has(row.run_id))continue;const id=uid(),details=String(row.details_json||"{}").slice(0,1000);
-   await env.DB.prepare("INSERT INTO repair_proposals(proposal_id,user_id,run_id,summary,evidence_json,status,created_at) VALUES(?,?,?,?,?,'pending',?)").bind(id,user.uid,row.run_id,"مراجعة فشل المهمة: "+String(row.goal||"").slice(0,120),JSON.stringify({status:row.status,updatedAt:row.updated_at,details}),now()).run();created++;}
+   await env.DB.prepare("INSERT INTO repair_proposals(proposal_id,user_id,run_id,summary,evidence_json,status,created_at) VALUES(?,?,?,?,?,'pending',?)").bind(id,user.uid,row.run_id,"مراجعة فشل المهمة: "+String(row.goal||"").slice(0,120),JSON.stringify({status:row.status,updatedAt:row.updated_at,details}),now()).run();seen.add(row.run_id);created++;}
   return json({ok:true,created,scanned:(failed.results||[]).length});
  }
  const decision=path.match(/^\/mission\/api\/self-heal\/([a-f0-9-]+)\/(approve|reject)$/);
