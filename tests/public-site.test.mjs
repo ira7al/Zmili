@@ -10,8 +10,8 @@ test("public site returns a cacheable, protected HTML landing page", async () =>
   assert.match(response.headers.get("cache-control") || "", /public/);
   const html = await response.text();
   assert.match(html, /YOUR AI\.<br>YOUR TEAM\./);
-  assert.match(html, /START BUILDING/);
-  assert.match(html, /EXPLORE ZMILI/);
+  assert.match(html, /Start Building/i);
+  assert.match(html, /Explore Zmili/i);
 });
 
 test("public site includes the requested product sections and app entry points", async () => {
