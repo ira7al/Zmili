@@ -153,6 +153,12 @@ export async function listAgentRunSteps(env,userId,runId){
  });
 }
 
+export async function listAgentAuditEvents(env,userId){
+ await init(env);
+ const result=await env.DB.prepare("SELECT run_id AS runId,event_type AS eventType,details_json AS detailsJson,created_at AS createdAt FROM audit_events WHERE user_id=? ORDER BY created_at DESC,id DESC LIMIT 50").bind(userId).all();
+ return (result.results||[]).map(row=>{let details={};try{const parsed=JSON.parse(row.detailsJson||"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))details=parsed}catch{}return{runId:String(row.runId||""),eventType:String(row.eventType||""),details,createdAt:Number(row.createdAt)}});
+}
+
 export async function listAgentApprovals(env,userId){
  await init(env);const r=await env.DB.prepare("SELECT approval_id AS approvalId,run_id AS runId,tool_name AS tool,status,created_at AS createdAt,expires_at AS expiresAt FROM agent_approvals WHERE user_id=? AND status='pending' ORDER BY created_at DESC LIMIT 30").bind(userId).all();return r.results||[];
 }
