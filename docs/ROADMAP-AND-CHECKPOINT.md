@@ -182,3 +182,16 @@ The historical 60% section above remains as a dated checkpoint. The latest proje
 - The current APK workflow is debug-only test artifact, not a production signed release.
 - Shared workspace memory, real coordinator/specialist multi-agent execution, and durable long-running workflow orchestration remain planned; they are not counted as implemented.
 - Objective progress remains **62.5% (25/40)** until owner acceptance and evidence are complete.
+
+
+## Telegram regression checkpoint — 2026-12-31 15:05 UTC
+
+- Production main HEAD is `dc8411f571a306e61b217d164598bf53eb46cd7b`; PR #145 (PWA public-shell offline fallback) is merged.
+- Cloudflare Worker `smart-agent` deployment `541b399b-8b7a-4dcd-940d-ee8c3f303e94` is active at 100% traffic; deployed version ID `174c32a6-e603-48c9-b0ee-ce1b071f7537`. The custom domain `zmili.irahal.online` is attached.
+- Read-only D1 inspection found exactly two historical Telegram agent runs failed with `messages is not iterable`: 2026-12-30 23:29:19 UTC and 2026-12-31 10:25:10 UTC. Both precede the current v146 deployment.
+- Current main source wires Telegram through `bindAgentAsk(env, ask)` into `runSharedAgent`; the adapter test exists at `tests/agent-provider-adapter.test.mjs`. This is consistent with the earlier callback-argument-order correction, but is not proof of a live Telegram reply.
+- A post-deployment D1 query found **zero** Telegram agent runs after the v146 deployment timestamp. Real Telegram message/reply acceptance therefore remains open.
+- CI now explicitly runs the provider-adapter contract test in addition to webhook security tests. This checkpoint branch contains no runtime behavior change; it must not be described as a Telegram production fix.
+- Objective progress remains **65.0% (26/40)**; no percentage increase is claimed from this documentation/CI wiring alone.
+- GitLab connector discovery returned no visible projects for the connected account, so no GitLab push or mirror is evidenced in this checkpoint.
+- Remaining owner/device gates: real Telegram private-message reply and replay test; Android standalone/offline/update acceptance; two real account isolation; in-product GitHub branch/file/PR flow; production APK signed with the original keystore; actual coordinator/specialist delegation and scoped shared workspace memory.

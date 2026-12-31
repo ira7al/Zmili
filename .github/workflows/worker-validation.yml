@@ -125,6 +125,8 @@ jobs:
         run: node --test tests/agent-approval-payload-integrity.test.mjs
       - name: Test Telegram webhook authentication, private-chat policy and replay protection
         run: node --test tests/telegram-webhook-security.test.mjs
+      - name: Test shared Agent provider adapter contract used by web and Telegram
+        run: node --test tests/agent-provider-adapter.test.mjs
 
       - name: Smoke-test public production pages
         run: |
