@@ -175,7 +175,7 @@ export async function listAgentTools(env, userId) {
   risk: tool.risk,
   description: tool.description,
   enabled: Number(tool.enabled) === 1,
-  availableScopes: tool.name === "memory.search" ? ["read:own_memory"] : [],
+  availableScopes: tool.name === "memory.search" && Number(tool.enabled) === 1 ? ["read:own_memory"] : [],
   grants: byTool.get(tool.name) || [],
  }));
 }
