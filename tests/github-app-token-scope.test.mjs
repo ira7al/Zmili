@@ -1,8 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { importGitHubAppPrivateKey } from "../github-app-key.js";
-import assert from "node:assert/strict";
-import { generateKeyPairSync } from "node:crypto";
+import { generateKeyPairSync, webcrypto } from "node:crypto";
 import worker from "../worker.js";
 
 function makeEnv() {
@@ -81,9 +80,6 @@ test("GitHub App installation token is limited to the Zmili repository and requi
   }
 });
 
-
-import { generateKeyPairSync, webcrypto } from "node:crypto";
-import { importGitHubAppPrivateKey } from "../github-app-key.js";
 
 function createPem(type) {
   const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
