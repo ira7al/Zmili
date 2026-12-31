@@ -38,9 +38,11 @@ function wrapPkcs1AsPkcs8(pkcs1) {
     0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00
   );
   const privateKeyOctets = derSequence(0x04, pkcs1);
-  const body = new Uint8Array(algorithmIdentifier.length + privateKeyOctets.length);
-  body.set(algorithmIdentifier);
-  body.set(privateKeyOctets, algorithmIdentifier.length);
+  const version = Uint8Array.of(0x02, 0x01, 0x00);
+  const body = new Uint8Array(version.length + algorithmIdentifier.length + privateKeyOctets.length);
+  body.set(version);
+  body.set(algorithmIdentifier, version.length);
+  body.set(privateKeyOctets, version.length + algorithmIdentifier.length);
   return derSequence(0x30, body);
 }
 
@@ -51,7 +53,12 @@ export async function importGitHubAppPrivateKey(value, cryptoImpl = globalThis.c
 
   let pem = value.trim();
   if (pem.length >= 2 && pem.startsWith('"') && pem.endsWith('"')) {
-    pem = pem.slice(1, -1);
+    try {
+      const decoded = JSON.parse(pem);
+      pem = typeof decoded === "string" ? decoded : pem.slice(1, -1);
+    } catch {
+      pem = pem.slice(1, -1);
+    }
   }
   // GitHub secrets are sometimes pasted with literal escaped newlines instead of line breaks.
   pem = pem
