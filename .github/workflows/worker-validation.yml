@@ -63,6 +63,8 @@ jobs:
 
       - name: Test development launchpad module
         run: node --test tests/upgrade-page.test.mjs
+      - name: Test Mission Control self-healing, mission ownership, usage and sandbox
+        run: node --test tests/mission-control.test.mjs
       - name: Validate release audit workflow module syntax
         run: node --check release-audit-workflow.js
       - name: Test owner-bound read-only release audit workflow
