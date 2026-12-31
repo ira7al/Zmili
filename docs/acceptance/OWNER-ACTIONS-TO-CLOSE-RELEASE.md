@@ -2,6 +2,8 @@
 
 GitLab is intentionally excluded from this release checkpoint. The remaining owner actions are limited to protected credentials, real-user acceptance, and device-only verification.
 
+All GitHub Actions workflow YAML files are linted by Worker Validation before merge, including the release candidate workflow.
+
 ## 1. Configure the protected GitHub production environment
 
 Open: https://github.com/ira7al/Zmili/settings/environments
