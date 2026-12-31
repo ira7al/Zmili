@@ -92,6 +92,49 @@ jobs:
           console.log(JSON.stringify({ commit, runId, version: candidate.number, versionId: candidate.id, deploymentId: active.id, traffic: 100 }));
           NODE
 
+      - name: Deploy the private hourly repository activity Worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.177.0 deploy --config wrangler.activity.jsonc \\
+            --var "ZMILI_ACTIVITY_BUILD_COMMIT:${GITHUB_SHA}" \\
+            --var "ZMILI_ACTIVITY_BUILD_RUN_ID:${GITHUB_RUN_ID}"
+
+      - name: Verify activity Worker source, version, and 100 percent deployment
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { appendFileSync } from "node:fs";
+          const base = `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/zmili-activity`;
+          const token = process.env.CLOUDFLARE_API_TOKEN;
+          async function api(path) {
+            const response = await fetch(base + path, { headers: { Authorization: `Bearer ${token}` } });
+            assert.equal(response.ok, true, `Cloudflare API returned HTTP ${response.status} for ${path}`);
+            const body = await response.json();
+            assert.equal(body.success, true, JSON.stringify(body.errors || []));
+            return body.result;
+          }
+          const versions = await api("/versions?per_page=5");
+          const candidate = versions.items?.[0];
+          assert.ok(candidate?.id, "Cloudflare did not return the activity Worker version");
+          const detail = await api(`/versions/${candidate.id}`);
+          const bindings = detail.resources?.bindings || [];
+          const commit = bindings.find((item) => item.name === "ZMILI_ACTIVITY_BUILD_COMMIT")?.text;
+          const runId = bindings.find((item) => item.name === "ZMILI_ACTIVITY_BUILD_RUN_ID")?.text;
+          assert.equal(commit, process.env.GITHUB_SHA, "activity Worker commit marker mismatch");
+          assert.equal(runId, process.env.GITHUB_RUN_ID, "activity Worker run marker mismatch");
+          assert.ok(bindings.some((item) => item.type === "d1" && item.name === "DB"), "activity Worker D1 binding missing");
+          assert.ok(bindings.some((item) => item.type === "ai" && item.name === "AI"), "activity Worker AI binding missing");
+          const deployments = await api("/deployments?per_page=5");
+          const active = deployments.deployments?.[0];
+          assert.ok(active?.versions?.some((item) => item.version_id === candidate.id && item.percentage === 100),
+            "verified activity Worker version is not receiving 100 percent traffic");
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            `## Repository activity Worker verified\\n- Commit: ${commit}\\n- Run: ${runId}\\n- Version: ${candidate.number} (${candidate.id})\\n- Deployment: ${active.id}\\n- Traffic: 100%\\n`);
+          console.log(JSON.stringify({ commit, runId, version: candidate.number, versionId: candidate.id, deploymentId: active.id, traffic: 100 }));
+          NODE
+
       - name: Smoke-test public and protected production routes
         shell: bash
         run: |
