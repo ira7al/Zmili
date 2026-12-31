@@ -65,3 +65,15 @@ The repository discovery PR is merged and CI passed on its PR head. The unified 
 - D1 currently has 0 team runs, 0 team artifacts, and 0 workflow drafts. Telegram has 2 historical failed runs and no successful live reply. Real two-account isolation, Telegram, Android PWA/offline, original-key APK upgrade, live multi-agent acceptance, and rollback rehearsal remain open.
 - Memory page search is implemented and covered by automated tests for searchable note cards, Arabic search normalization, accessibility, and no private note content in the page HTML.
 - Next: owner updates GITHUB_APP_PRIVATE_KEY securely; verify a healthy scheduled discovery cycle; then complete live acceptance and source-marker verification. Do not claim 100% before all gates have evidence.
+
+
+## Consolidated execution reference — 2026-12-31
+
+- Read [docs/EXECUTION-REFERENCE.md](docs/EXECUTION-REFERENCE.md) for the canonical architecture, D1 inventory, safety boundaries, acceptance gates and objective-progress rules.
+- PR #181 merged as `2bc2e9f6f063c47d62093a137b67c7f73b73afc2`: Expo PKCE OAuth and revocable mobile sessions. All four CI workflows passed; Cloudflare Build `3559c7e0-2d48-47aa-a270-156df178da82` succeeded from that exact commit and Worker 189 received 100% traffic.
+- PR #182 merged as `5834492d19453fd7b9a9137baa3a04af5720cdeb`: private read-only ActivityBridge RPC. All four CI workflows passed; Cloudflare Build `48962909-a55a-43a5-90df-30ab8d03f0cd` succeeded from that exact commit and Worker 190 received 100% traffic.
+- PR #183 is open: private `zmili-activity` Worker with D1, Workers AI, hourly cron, unique activity upserts, Arabic digest and a protected source-attested deploy step. It is not merged or deployed; public `/activity` delegation is intentionally deferred to a follow-up PR.
+- Live OAuth checks: `/login/github` redirects to GitHub; the request carries callback `https://zmili.irahal.online/callback/github`; invalid mobile PKCE input returns HTTP 400, and an incomplete callback returns a controlled redirect instead of the disabled OAuth 503. These do not prove a completed real-user login or saved callback setting inside GitHub Developer Settings.
+- D1 inspection: the latest eight `ops_discovery_cycles` rows are degraded with `github_app_private_key_invalid`, scanning/importing zero records. The secret binding exists but its current value is not a valid importable RSA PEM/DER key. Owner must update `GITHUB_APP_PRIVATE_KEY` securely in Cloudflare; never paste the PEM in chat or Git.
+- GitHub App Issues: read remains a separate permission requirement. No permission was expanded.
+- Objective progress remains **65.0% (26/40)**. New merged code and CI do not close owner-run Android, account-isolation, Telegram, PWA, APK or activity-Worker acceptance.
