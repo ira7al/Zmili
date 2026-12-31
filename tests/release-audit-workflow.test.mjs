@@ -50,13 +50,22 @@ test("release audit button is separate from prompt handoff actions", () => {
   assert.match(page, /\/upgrade\/health/);
 });
 
-test("Wrangler declares the release audit workflow binding", () => {
-  assert.doesNotThrow(() => JSON.parse(config));
-  assert.doesNotThrow(() => JSON.parse(workflowConfig));
-  assert.match(config, /"name": "zmili-release-audit"/);
-  assert.match(config, /"binding": "RELEASE_AUDIT"/);
-  assert.match(config, /"class_name": "ReleaseAuditWorkflow"/);
-  assert.match(config, /"script_name": "zmili-release-audit"/);
-  assert.match(workflowConfig, /"name": "zmili-release-audit"/);
+test("Wrangler declares the release audit workflow binding and keeps external limits on its defining Worker", () => {
+  const caller = JSON.parse(config);
+  const definition = JSON.parse(workflowConfig);
+  assert.deepEqual(caller.workflows[0], {
+    name: "zmili-release-audit",
+    binding: "RELEASE_AUDIT",
+    class_name: "ReleaseAuditWorkflow",
+    script_name: "zmili-release-audit",
+  });
+  assert.equal(definition.exports.ReleaseAuditWorkflow.type, "workflow");
+  assert.equal(definition.exports.ReleaseAuditWorkflow.name, "zmili-release-audit");
+  assert.equal(definition.exports.ReleaseAuditWorkflow.limits.steps, 12);
+  assert.equal(definition.exports.ReleaseAuditWorkflow.concurrency.limit, 2);
+  assert.deepEqual(definition.exports.ReleaseAuditWorkflow.default_retention, {
+    success_retention: "3 days",
+    error_retention: "7 days",
+  });
   assert.match(workflowConfig, /"RELEASE_AUDIT_BASE_URL"/);
 });
