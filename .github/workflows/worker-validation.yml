@@ -76,6 +76,8 @@ jobs:
         run: node --check security.js
       - name: Test SEO metadata, indexing routes and accessibility labels
         run: node --test tests/seo-basics.test.mjs
+      - name: Test public Arabic about page and sitemap
+        run: node --test tests/public-about-page.test.mjs
       - name: Test owner-only GitHub App repository access
         run: node --test tests/repo-owner-access.test.mjs
       - name: Test connector capability catalog and status boundaries
