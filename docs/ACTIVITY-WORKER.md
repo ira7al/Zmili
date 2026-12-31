@@ -49,3 +49,12 @@ The activity Worker is not deployed by a PR preview. It must be deployed using t
 ## Production GitHub App credential blocker
 
 A read-only D1 inspection of the latest eight ops_discovery_cycles records on 2026-12-31 found all eight in degraded state with zero documents scanned and the same error: github_app_private_key_invalid. This means the existing GITHUB_APP_PRIVATE_KEY binding is present but its value cannot currently be imported as a valid RSA PEM/DER key. The ActivityBridge uses the same GitHub App signing path, so the scheduled repository sync cannot authenticate until the owner updates that Worker secret with a valid private key generated from the GitHub App settings. Never send the PEM in chat, commit it, or log it. No secret was read or changed in this audit.
+
+
+## Authenticated public route delegation (pending deployment gate)
+
+- The follow-up route branch adds a service binding named ACTIVITY from smart-agent to zmili-activity.
+- smart-agent forwards only GET /activity and /activity/* requests after validating the existing GitHub cookie/native Bearer session and confirming the repository owner identity. Anonymous requests redirect to GitHub login; other accounts receive 403; a missing Worker binding returns 503.
+- The activity Worker has no workers.dev URL, preview URL or direct public route. The existing custom-domain smart-agent remains the only public entry point; it delegates the protected path over the service binding.
+- The branch adds tests for anonymous redirect, non-owner denial, owner forwarding, missing binding, non-GET rejection and robots exclusion.
+- Do not merge or deploy this route binding until Cloudflare confirms zmili-activity exists and the GitHub App private key has been repaired. Otherwise the smart-agent production build could point at a missing Worker or route users to an activity service that cannot authenticate to GitHub.
