@@ -97,6 +97,9 @@ jobs:
       - name: Test authenticated Agent approval routes and tenant isolation
         run: node --test tests/agent-approvals-route-e2e.test.mjs
 
+      - name: Test Agent approval input validation
+        run: node --test tests/agent-approval-input-validation.test.mjs
+
       - name: Smoke-test public production pages
         run: |
           set -euo pipefail
