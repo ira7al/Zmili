@@ -30,6 +30,12 @@ footer{margin-top:22px;color:var(--muted);font-size:12px}
 <div class="actions"><button type="button" data-task="foundation">ابدأ المرحلة الأولى</button><button type="button" class="secondary" data-task="full-plan">اطلب تنفيذ الخطة كاملة</button></div>
 </section>
 <section class="card" style="margin-bottom:14px">
+<h2>فحص جاهزية الإصدار</h2>
+<p>فحص خلفي دائم يراجع أسماء جداول D1 والفهارس وإعدادات التشغيل وحالة الصفحة العامة وملفات SEO. قراءة فقط؛ لا يقرأ محتوى المستخدمين ولا يغيّر قاعدة البيانات أو الإعدادات.</p>
+<div class="actions"><button type="button" id="release-audit">ابدأ فحص الجاهزية</button></div>
+<p id="release-audit-status" role="status" aria-live="polite">لم يبدأ الفحص بعد.</p>
+</section>
+<section class="card" style="margin-bottom:14px">
 <h2>حالة الخدمات المتاحة</h2><p id="status-message" role="status">بنراجع حالة الاتصالات…</p><p id="ai-policy" class="notice" role="status">بنراجع سياسة مزود الذكاء الاصطناعي…</p><div id="connectors"></div>
 </section>
 <section class="grid">
@@ -80,6 +86,31 @@ const tasks={
 document.querySelectorAll("[data-task]").forEach(button=>button.addEventListener("click",()=>{
  const prompt=tasks[button.dataset.task];if(prompt)location.href="/?task="+encodeURIComponent(button.dataset.task);
 }));
+async function runReleaseAudit(){
+ const button=$("release-audit"),status=$("release-audit-status");
+ button.disabled=true;status.textContent="بنبدأ فحص جاهزية الإصدار…";
+ try{
+  const response=await fetch("/upgrade/health",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:"{}"});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر بدء الفحص");
+  status.textContent="الفحص بدأ: "+data.id;
+  for(let attempt=0;attempt<30;attempt++){
+   await new Promise(resolve=>setTimeout(resolve,1000));
+   const poll=await fetch("/upgrade/health/"+encodeURIComponent(data.id),{credentials:"same-origin",cache:"no-store"});
+   const state=await poll.json();if(!poll.ok)throw new Error(state.error||"تعذر قراءة حالة الفحص");
+   if(state.status==="complete"){
+    const output=state.output||{},schema=output.schema||{},routes=output.publicRoutes||[];
+    const passed=routes.filter(x=>x.ok).length,missing=(schema.missingTables||[]).length+(schema.missingIndexes||[]).length;
+    status.textContent="اكتمل الفحص: "+(output.ok?"جاهزية مبدئية":"ملاحظات تحتاج مراجعة")+" · نواقص المخطط: "+missing+" · الروابط العامة الناجحة: "+passed+"/3 · سياسة AI: "+(output.runtime?.aiDataPolicy||"غير متاحة");
+    return;
+   }
+   if(["errored","terminated"].includes(state.status)){status.textContent="فشل الفحص. راجع سجل التشغيل أو أعد المحاولة.";return}
+   status.textContent="الفحص شغال… "+state.status;
+  }
+  status.textContent="الفحص ما زال جاريًا. رقم الفحص: "+data.id;
+ }catch(error){status.textContent=error.message}
+ finally{button.disabled=false}
+}
+$("release-audit").addEventListener("click",runReleaseAudit);
 load();
 </script></body></html>`;
 
