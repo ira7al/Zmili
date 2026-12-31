@@ -10,6 +10,7 @@ import { upgradePage } from "./upgrade.js";
 import { pwaRoute } from "./pwa.js";
 import { canAccessRepository } from "./repo-access.js";
 import { withSecurityHeaders } from "./security.js";
+import { applyDesignSystem, designSystemRoute } from "./design-system.js";
 import { runOperationsCycle } from "./ops-manager.js";
 import { runScheduledOpsDiscovery } from "./ops-scheduled-discovery.js";
 import { buildOpsTaskCandidates } from "./ops-task-discovery.js";
@@ -136,6 +137,7 @@ async function oauth(req,env,url,name,back){
  return go("/",[setC("zs",s,2592000),setC("zo","",0)])}
 const baseWorker={async fetch(req,env,ctx){
  const url=new URL(req.url),path=url.pathname;
+ const design=designSystemRoute(path);if(design)return design;
  const app=pwaRoute(path,ICONS);if(app)return app;
  if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nDisallow: /repo\nDisallow: /memory\nDisallow: /approvals\nDisallow: /admin\nDisallow: /agent\nDisallow: /integrations\nDisallow: /permissions\nDisallow: /upgrade\nDisallow: /logout\nDisallow: /callback\nDisallow: /login\nDisallow: /chat\nDisallow: /me\nDisallow: /ai\nDisallow: /telegram\nDisallow: /command-center\nDisallow: /mission\nSitemap: https://zmili.irahal.online/sitemap.xml\n",{headers:{"content-type":"text/plain;charset=utf-8","cache-control":"public, max-age=3600"}});
  if(path==="/about")return new Response(ABOUT_HTML,{headers:{"content-type":"text/html;charset=utf-8","cache-control":"public, max-age=3600","x-frame-options":"DENY"}});
@@ -323,7 +325,7 @@ async function operationsCyclesApi(req,env,url){
   return json({error:"سجل التشغيل لم يبدأ بعد؛ انتظر أول دورة Cron."},503);
  }
 }
-export default{async fetch(req,env,ctx){const url=new URL(req.url);const response=url.pathname==="/ops/cycles"?await operationsCyclesApi(req,env,url):(url.pathname==="/ops/tasks"||url.pathname==="/ops/tasks/import"||url.pathname==="/ops/tasks/approval")?await operationsTasksApi(req,env,url):await baseWorker.fetch(req,env,ctx);return withSecurityHeaders(response)},async scheduled(controller,env,ctx){const jobs=[runOperationsCycle(env,{scheduledTime:controller.scheduledTime}),runScheduledOpsDiscovery(env,{scheduledTime:controller.scheduledTime,tokenProvider:()=>githubAppToken(env,{contents:"read",issues:"read"})})];ctx.waitUntil(Promise.allSettled(jobs).then(results=>{for(let i=0;i<results.length;i++){const result=results[i];if(result.status==="rejected")console.error(i===0?"Zmili ops cycle failed":"Zmili scheduled repository discovery failed",String(result.reason?.message||result.reason).slice(0,180));else if(i===1)console.log("Zmili scheduled repository discovery",JSON.stringify(result.value))}}))}};
+export default{async fetch(req,env,ctx){const url=new URL(req.url);const response=url.pathname==="/ops/cycles"?await operationsCyclesApi(req,env,url):(url.pathname==="/ops/tasks"||url.pathname==="/ops/tasks/import"||url.pathname==="/ops/tasks/approval")?await operationsTasksApi(req,env,url):await baseWorker.fetch(req,env,ctx);return withSecurityHeaders(await applyDesignSystem(response))},async scheduled(controller,env,ctx){const jobs=[runOperationsCycle(env,{scheduledTime:controller.scheduledTime}),runScheduledOpsDiscovery(env,{scheduledTime:controller.scheduledTime,tokenProvider:()=>githubAppToken(env,{contents:"read",issues:"read"})})];ctx.waitUntil(Promise.allSettled(jobs).then(results=>{for(let i=0;i<results.length;i++){const result=results[i];if(result.status==="rejected")console.error(i===0?"Zmili ops cycle failed":"Zmili scheduled repository discovery failed",String(result.reason?.message||result.reason).slice(0,180));else if(i===1)console.log("Zmili scheduled repository discovery",JSON.stringify(result.value))}}))}};
 
 // تعديل المستودعات: بيشتغل بس لو TOKEN_KEY متضاف. الكتابة على فرع جديد + Pull Request.
 const b64=u=>{let s="";for(const c of u)s+=String.fromCharCode(c);return btoa(s)};

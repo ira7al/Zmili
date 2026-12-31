@@ -9,6 +9,8 @@ test("PWA manifest and offline fallback routes are served safely", async () => {
   const data = await manifest.json();
   assert.equal(data.display, "standalone");
   assert.equal(data.scope, "/");
+  assert.equal(data.theme_color, "#fbf5ec");
+  assert.equal(data.background_color, "#fbf5ec");
   assert.equal(data.icons.length, 4);
 
   const worker = pwaRoute("/sw.js");
@@ -67,6 +69,8 @@ test("service worker caches only the offline shell and public static assets", as
   await installPromise;
   assert.equal(skipWaiting, true);
   assert.ok(stored.has("/offline.html"));
+  assert.ok(stored.has("/design-system.css"));
+  assert.ok(stored.has("/design-system-client.js"));
   assert.ok(stored.has("/"), "install should cache the public root app shell");
 
   let activatePromise;
