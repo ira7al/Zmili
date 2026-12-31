@@ -232,3 +232,13 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 - The OAuth client ID and secret bindings are present; live login start redirects to GitHub, and incomplete callback/invalid mobile PKCE checks no longer return the disabled OAuth 503. Real successful owner login/device acceptance remains open.
 - GitHub App Issues: read is not automatically granted. The activity Worker reports permission_required unless that read-only permission already exists.
 - Objective progress remains **65.0% (26/40)**; synthetic tests and merged code do not close real Android, tenant-isolation, Telegram, PWA, APK or activity-sync acceptance.
+
+
+## Production provenance and route gate — 2026-12-31
+
+- Latest confirmed Worker: smart-agent version 193, Version ID 9587aa45-3373-46f5-9e72-99178498871e, 100% traffic.
+- Cloudflare Git Build b9a630c7-5e29-4b62-bc80-2714d8069ad7 succeeded with build_trigger_metadata.commit_hash = a8633b9a5851f2a82bda1594ce1db2a0e266c9c1.
+- Important: Worker193's embedded ZMILI_BUILD_COMMIT and ZMILI_BUILD_RUN_ID bindings are stale (7c120728e5419672aa2ddee57990e528131a7754 and direct-cloudflare-api-20261231-1528). The protected source-attested workflow has not refreshed these markers. Cloudflare Git Build metadata confirms the source commit, but the project's protected release-attestation gate remains open.
+- The latest main commit d9fb1a04466a3e0325e022ba39028db56828a821 is a documentation checkpoint after the build above; it has not yet been confirmed in a newer Cloudflare build.
+- PR #186 is open and all four CI workflows pass. It adds authenticated owner-only /activity and /activity/api delegation. It is intentionally not merged until the separate zmili-activity Worker is deployed and the GitHub App private key is repaired.
+- Cloudflare confirms zmili-activity does not exist, repo_activity/repo_digest do not exist, and smart-agent has no ACTIVITY service binding.
