@@ -93,3 +93,20 @@ test("repair decisions return not-found for missing or already-decided proposals
  const response=await missionControlApi(req,{DB},user);
  assert.equal(response.status,404);
 });
+
+test("self-healing redacts historical answer payloads and secrets before storing evidence", async () => {
+ const secret="ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+ const DB=dbProbe({failedRuns:[{run_id:"run-secret",goal:"Fix api_key=do-not-store",status:"failed",updated_at:20,details_json:JSON.stringify({answer:"private raw answer",reason:"Bearer "+secret,tool:"memory.search"})}]});
+ const req=new Request("https://zmili.irahal.online/mission/api/self-heal/review",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+ const response=await missionControlApi(req,{DB},{uid:"github:owner-secret"});
+ assert.equal(response.status,200);
+ const write=DB.calls.find(x=>x.sql?.startsWith("INSERT INTO repair_proposals"));
+ assert.ok(write);
+ const evidence=JSON.parse(write.params[4]);
+ assert.equal(evidence.details.answer,undefined);
+ assert.equal(JSON.stringify(evidence).includes(secret),false);
+ assert.equal(write.params[3].includes("do-not-store"),false);
+ const scan=DB.calls.find(x=>x.sql?.includes("FROM agent_runs"));
+ assert.ok(scan);
+ assert.doesNotMatch(scan.sql,/LEFT JOIN agent_steps/);
+});
