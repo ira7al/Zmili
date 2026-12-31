@@ -106,3 +106,21 @@ The post-merge Worker Validation run for `1bd0a753d9cc059eaecb10ac11200680fa8354
 - Cloudflare later reported `smart-agent` version 118 (`b87fbca4-2a48-4e11-b114-f4039752053f`) at 100% traffic under deployment `a6371be8-db38-4e88-909c-3fceff22c57b`. Its metadata does not expose a Git SHA. The earlier byte-for-byte source parity result for version 112 does not prove version 118 matches current main.
 - Treat the 10-module byte-for-byte parity check above as evidence for the specific version 112 observation only. Do not extrapolate it to later Worker versions without fetching and comparing their source maps.
 - Authenticated production acceptance remains open in issue #26. No claim is made that all OAuth, repository-write, memory, approval, Telegram, PWA, or APK flows have passed.
+
+
+## Verified production checkpoint — 2026-12-31 11:18 UTC
+
+- Current GitHub `main` HEAD: `f10be9734d3b50cbd63f5339429dd62cd115d919` (Command Center dashboard expansion).
+- PR #116 merged the Command Center / Trust & Security design specification.
+- PR #118 merged the authenticated, read-only Command Center and owner-scoped audit reader.
+- PR #119 merged Mission Control: atomic per-user mission/task creation, owner-scoped task updates, deduplicated repair proposals, usage ledger and a declarative no-side-effect sandbox.
+- PR #121 merged additional hardening: D1 batch transaction for mission plus tasks, explicit 404 responses for missing/out-of-scope task updates and repair decisions, and authenticated route / same-origin tests.
+- PR #123 merged the full Command Center view set: local-only workflow drafts, personal-memory graph, proposed specialist roles, development-studio handoffs, Trust & Security controls, and recent owner-scoped audit events.
+- PRs #115, #117, #120 and #122 were closed as superseded after their useful changes were ported into the merged PRs above.
+- Worker Validation passed on the latest main commit. Cloudflare Workers Build `110775cb-cdd9-4dd9-87c9-dbf39309549d` completed successfully with trigger commit `f10be9734d3b50cbd63f5339429dd62cd115d919`.
+- Production `smart-agent` is on Worker version **123**, 100% traffic, deployment `576a21cb-22a8-4ac9-9385-07194d98a6a1`. Cloudflare version metadata itself does not contain the Git SHA; the Workers Build trigger record is the source-provenance evidence.
+- Live anonymous requests to `/command-center` and `/mission-control` redirect to GitHub OAuth. This verifies route presence and the authentication gate, not an authenticated owner workflow.
+- Command Center workflow drafts remain browser-local and are not executable. Specialist roles are proposals, not running multi-agent workers. The memory graph reads the current user's personal memory only; workspace shared memory is not implemented.
+- Mission Control repair proposals require explicit approval and do not automatically edit code or deploy. Sandbox is dry-run only. USD cost remains unknown unless explicit token rates are configured.
+- Issue #26 remains open for owner-run OAuth, repository write/PR, memory and approval lifecycle, two-account isolation, Telegram, PWA and APK acceptance. Do not mark those complete based on anonymous redirects or unit tests alone.
+- Objective progress remains **62.5% (25/40)** until the authenticated acceptance criteria and evidence are completed.
