@@ -33,14 +33,16 @@ test("sitemap lists the public about page while robots leaves it crawlable", asy
 });
 
 
-test("workspace splash has an inline fallback that dismisses and focuses the composer", async () => {
+test("workspace splash sends unauthenticated visitors to GitHub and auto-dismisses for signed-in users", async () => {
   const response = await worker.fetch(new Request("https://zmili.irahal.online/"), {}, {});
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(
     html,
-    /<button id="splash"[^>]*onclick="this\.hidden=true;document\.getElementById\('t'\)\?\.focus\(\)"/,
+    /<button id="splash"[^>]*onclick="window\.location\.assign\('\/login\/github'\)"/,
   );
+  assert.ok(html.includes('if(me){$("splash").hidden=true;return}window.location.assign("/login/github")'));
+  assert.ok(html.includes('if(d.name){me=d;$("splash").hidden=true;'));
 });
 
 test("all public GitHub sign-in CTAs explicitly navigate on click and retain href fallback", async () => {
