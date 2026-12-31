@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { applyDesignSystem, designSystemRoute, DESIGN_SYSTEM_CSS, DESIGN_SYSTEM_CLIENT } from "../design-system.js";
+
+test("shared design system serves reusable CSS and theme runtime", async () => {
+  const css = designSystemRoute("/design-system.css");
+  const js = designSystemRoute("/design-system-client.js");
+  assert.match(css.headers.get("content-type") || "", /text\/css/);
+  assert.match(js.headers.get("content-type") || "", /javascript/);
+  assert.match(await css.text(), /--zm-accent/);
+  assert.match(await js.text(), /zmili-theme/);
+  assert.match(DESIGN_SYSTEM_CSS, /prefers-reduced-motion/);
+  assert.match(DESIGN_SYSTEM_CSS, /\[dir="ltr"\]/);
+  assert.match(DESIGN_SYSTEM_CLIENT, /aria-label/);
+  assert.equal(designSystemRoute("/unknown"), null);
+});
+
+test("design system decorates HTML responses while preserving status and headers", async () => {
+  const source = new Response("<!doctype html><html><head></head><body><main>Zmili</main></body></html>", {
+    status: 202, headers: { "content-type": "text/html;charset=utf-8", "x-test": "preserved" }
+  });
+  const result = await applyDesignSystem(source);
+  const html = await result.text();
+  assert.equal(result.status, 202);
+  assert.equal(result.headers.get("x-test"), "preserved");
+  assert.match(html, /id="zmili-design-system"/);
+  assert.match(html, /design-system-client\.js/);
+  assert.equal((html.match(/zmili-design-system/g) || []).length, 1);
+});
+
+test("design system leaves non-HTML and already decorated HTML untouched", async () => {
+  const json = new Response("{\"ok\":true}", { headers: { "content-type": "application/json" } });
+  assert.equal(await (await applyDesignSystem(json)).text(), "{\"ok\":true}");
+  const html = '<html><head><link id="zmili-design-system"></head><body></body></html>';
+  assert.equal(await (await applyDesignSystem(new Response(html,{headers:{"content-type":"text/html"}}))).text(), html);
+});
