@@ -65,7 +65,7 @@ test("Wrangler declares the release audit workflow binding and keeps external li
   assert.equal(definition.exports.ReleaseAuditWorkflow.concurrency.limit, 2);
   assert.deepEqual(definition.exports.ReleaseAuditWorkflow.default_retention, {
     success_retention: "3 days",
-    error_retention: "7 days",
+    error_retention: "3 days",
   });
   assert.match(workflowConfig, /"RELEASE_AUDIT_BASE_URL"/);
 });
