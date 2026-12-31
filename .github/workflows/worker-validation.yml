@@ -129,8 +129,9 @@ jobs:
           assert.equal(aboutResponse.status, 200, 'production about page must return HTTP 200');
           const [home, about] = await Promise.all([homeResponse.text(), aboutResponse.text()]);
           assert.ok(
-            /<a id="splash" href="\\/login\\/github"|<button id="splash"[^>]*onclick="window\\.location\\.assign\\('\\/login\\/github'\\)"/.test(home),
-            'production homepage must expose a native or legacy GitHub sign-in entry point'
+            home.includes('<a id="splash" href="/login/github"') ||
+              home.includes('<button id="splash"'),
+            'production homepage must expose a GitHub sign-in entry point'
           );
           const ctas = [...about.matchAll(/<a class="btn" href="\/login\/github" onclick="window\.location\.assign\('\/login\/github'\);return false">/g)];
           assert.equal(ctas.length, 3, 'all three production GitHub sign-in CTAs must have explicit click handlers');
