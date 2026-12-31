@@ -262,3 +262,54 @@ test("a user cannot revoke another user's grant by guessing its scope", async ()
   assert.equal(DB.state.grants.find((item) => item.user_id === "bob").revoked_at, null);
   assert.equal(DB.state.audit.length, 0);
 });
+
+test("approval side effects are gated by the preceding D1 write", async () => {
+  const note = "مراجعة خطة المشروع";
+  const payload = JSON.stringify({ note });
+  const approval = {
+    approval_id: "approval-bob",
+    run_id: "run-bob",
+    user_id: "bob",
+    tool_name: "memory.save",
+    payload_json: payload,
+    payload_hash: createHash("sha256").update(payload).digest("hex"),
+    status: "pending",
+    expires_at: Date.now() + 60000,
+  };
+  const run = { run_id: "run-bob", user_id: "bob", status: "waiting_approval", cancel_requested: 0 };
+  const DB = makeDb({ runs: [run], approvals: [approval] });
+  const result = await decideAgentApproval({ DB }, "bob", "approval-bob", "approve");
+  assert.deepEqual(result, { ok: true, status: "approved" });
+
+  const batch = DB.calls.find((call) => call.method === "batch");
+  assert.ok(batch);
+  assert.equal(batch.statements.length, 4);
+  assert.match(batch.statements[0].sql, /UPDATE agent_approvals.*status=\\x27pending\\x27/);
+  assert.match(batch.statements[1].sql, /INSERT INTO memories.*WHERE changes\\(\\)=1/);
+  assert.match(batch.statements[2].sql, /UPDATE agent_runs.*AND changes\\(\\)=1/);
+  assert.match(batch.statements[3].sql, /INSERT INTO audit_events.*WHERE changes\\(\\)=1/);
+});
+
+test("a replayed approval cannot repeat side effects after the pending-state compare-and-set loses", async () => {
+  const payload = JSON.stringify({ note: "مراجعة خطة المشروع" });
+  const approval = {
+    approval_id: "approval-bob",
+    run_id: "run-bob",
+    user_id: "bob",
+    tool_name: "memory.save",
+    payload_json: payload,
+    payload_hash: createHash("sha256").update(payload).digest("hex"),
+    status: "pending",
+    expires_at: Date.now() + 60000,
+  };
+  const run = { run_id: "run-bob", user_id: "bob", status: "waiting_approval", cancel_requested: 0 };
+  const DB = makeDb({ runs: [run], approvals: [approval], batchChanges: [0, 0, 0, 0] });
+  const result = await decideAgentApproval({ DB }, "bob", "approval-bob", "approve");
+  assert.deepEqual(result, { ok: false, error: "الموافقة انتهت أو أُلغيت أو وصلت الذاكرة للحد الأقصى" });
+  const batch = DB.calls.find((call) => call.method === "batch");
+  assert.ok(batch);
+  assert.match(batch.statements[0].sql, /status=\\x27pending\\x27.*expires_at>=\\?/);
+  assert.match(batch.statements[1].sql, /WHERE changes\\(\\)=1/);
+  assert.match(batch.statements[2].sql, /AND changes\\(\\)=1/);
+  assert.match(batch.statements[3].sql, /WHERE changes\\(\\)=1/);
+});
