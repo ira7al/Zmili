@@ -1,4 +1,4 @@
-const PAGE = String.raw\`<!doctype html>
+const PAGE = String.raw`<!doctype html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
@@ -65,5 +65,5 @@ const toggle=document.getElementById("langToggle");toggle?.addEventListener("cli
 const clock=document.getElementById("clock");function tick(){if(clock)clock.textContent="UTC / "+new Date().toISOString().slice(11,19)}tick();setInterval(tick,1000);
 })();
 </script>
-</body></html>\`;
+</body></html>`;
 export function publicSitePage(){return new Response(PAGE,{headers:{"content-type":"text/html;charset=utf-8","cache-control":"public, max-age=300","x-frame-options":"DENY","referrer-policy":"strict-origin-when-cross-origin"}});}
