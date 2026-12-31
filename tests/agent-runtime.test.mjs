@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {parseAgentProposal} from "../agent-runtime.js";
+import test from "node:test";import assert from "node:assert/strict";import {parseAgentProposal, normalizeAgentMessages} from "../agent-runtime.js";
 test("parses final model output",()=>assert.deepEqual(parseAgentProposal('{"type":"final","content":"done"}'),{type:"final",content:"done"}));
 test("parses tool calls",()=>assert.deepEqual(parseAgentProposal('{"type":"tool_call","tool":"memory.search","input":{"query":"abc"}}'),{type:"tool_call",tool:"memory.search",input:{query:"abc"}}));
 test("falls back safely for malformed output",()=>assert.deepEqual(parseAgentProposal("plain text"),{type:"final",content:"plain text"}));
@@ -21,4 +21,12 @@ test("approval is actionable only for a live waiting run", () => {
   assert.equal(isApprovalActionable({ ...base, runStatus: "completed" }), false);
   assert.equal(isApprovalActionable({ ...base, approvalStatus: "approved" }), false);
   assert.equal(isApprovalActionable({ ...base, expiresAt: 999 }), false);
+});
+
+
+test("normalizes malformed agent message payloads safely",()=>{
+ assert.deepEqual(normalizeAgentMessages(undefined),[]);
+ assert.deepEqual(normalizeAgentMessages(null),[]);
+ assert.deepEqual(normalizeAgentMessages({role:"user",content:"bad"}),[]);
+ assert.deepEqual(normalizeAgentMessages([{role:"user",content:"hello"}]),[{role:"user",content:"hello"}]);
 });

@@ -6,6 +6,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-28",
   "workers_dev": false,
+  "preview_urls": false,
   "keep_vars": true,
   "vars": {
     "GITHUB_REPO_OWNER_ID": "360656783"
@@ -38,6 +39,8 @@
     }
   ],
   "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1,
     "redact_query_string": true,
     "logs": {
       "enabled": true,
