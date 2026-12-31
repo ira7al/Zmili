@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { listAgentAuditEvents, listAgentRunSteps, redactAuditText } from "../agent-runtime.js";
 
-const secrets=["ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789","github_pat_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789","sk-ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789","xoxb-123456789012-abcdefghijklmnop","AKIA1234567890ABCDEF"];
+const secrets=["ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789","github_pat_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789","sk-ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789","xoxb-123456789012-abcdefghijklmnop","AKIA1234567890ABCDEF","glpat-ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789","AIzaABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCD","123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature12345678901234567890"];
 test("redacts common bearer, provider, GitHub, Slack, AWS and key-value secrets",()=>{
  const raw="Bearer "+secrets[0]+" api_key="+secrets[2]+" password=topsecret access_token=abc123 "+secrets[1]+" "+secrets[3]+" "+secrets[4]+" https://example.test/?token=secret123";
  const safe=redactAuditText(raw);
