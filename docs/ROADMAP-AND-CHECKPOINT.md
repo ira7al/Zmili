@@ -113,3 +113,33 @@ Threat model, privacy/data-flow review, accessibility, performance, mobile/PWA, 
 ### Next work after the 60% target
 
 Prioritize real-user acceptance with a dedicated test account, GitHub App least-privilege review, Google sitemap submission, and implementation of actual in-app adapters (not merely ChatGPT handoffs). Do not mark Issue #26 complete until its end-to-end acceptance evidence exists.
+
+
+## Command Center & Trust / Security design — 2026-12-31
+
+**Design spec:** [docs/COMMAND-CENTER-TRUST-SECURITY.md](COMMAND-CENTER-TRUST-SECURITY.md)
+
+Zmili's differentiator is coordinated work by specialized agents under an accountable coordinator, with scoped shared memory, explicit authorization, and an inspectable audit trail. This is a design direction, not a claim that multi-agent collaboration or workspace memory is already implemented.
+
+### Product surfaces
+- Command Center: overview, task queue/timeline, agent roles, collaboration/handoffs, shared memory, approvals, audit/activity, workspace and trust settings.
+- Trust & Security: identity and membership, least-privilege grants, risk tiers, payload-bound one-time approvals, audit visibility, connector revocation, pause/emergency controls.
+- Collaboration: coordinator plus bounded researcher/builder/reviewer/verifier roles; explicit subtask dependencies, minimal handoff context, independent verification.
+
+### Architecture constraints
+- Reuse current Agent Core/Runtime, D1 run/step/approval/grant/audit records, and existing cancellation; do not rewrite stable modules.
+- Preserve the current personal-memory contract. Shared memory is a separate, opt-in workspace-scoped store with item-level ACLs and provenance; never global across users.
+- Agent roles are policy profiles, not privileged identities. Effective capabilities are the intersection of human grants, workspace policy, task delegation, and tool scopes.
+- Start with a read-only Command Center slice. Do not add D1 schema or new execution privileges in Slice A.
+- Introduce additive workspace/assignment/memory tables only in later slices, with tenant-isolation tests and rollback-compatible migrations.
+- Keep D1 SQLite; application-enforced isolation must be tested explicitly. Do not claim native RLS.
+
+### Delivery order
+A. Read-only Command Center using existing run/step/approval/grant/audit endpoints.  
+B. Trust & Security visibility and exact approval payload preview.  
+C. Workspace membership and separate shared-memory store.  
+D. Coordinator and bounded specialist delegation with durable handoffs and verification.  
+E. Production hardening, threat model, prompt-injection/escalation tests, recovery, and authenticated acceptance.
+
+### Current checkpoint correction
+The historical 60% section above remains as a dated checkpoint. The latest project tracker currently records 62.5% (25/40); this design document and roadmap update do not increase that verified implementation percentage. No feature in this design is counted complete until merged code, passing CI, and acceptance evidence exist.
