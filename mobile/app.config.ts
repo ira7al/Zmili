@@ -14,7 +14,6 @@ const config: ExpoConfig = {
   },
   android: {
     package: "online.irahal.zmili",
-    edgeToEdgeEnabled: true,
   },
   plugins: [
     "expo-router",
