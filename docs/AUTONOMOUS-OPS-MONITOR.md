@@ -17,3 +17,8 @@ Run `node --test tests/ops-manager.test.mjs`. The Worker Validation workflow mus
 ## Next gated capabilities
 
 Repository analysis, task creation, proposed patches, PR creation, and release orchestration must be introduced as separate least-privilege capabilities. Any code write, merge, secret change, privacy-policy change, or production deployment requires an explicit approval gate and an auditable action record.
+
+
+## Command Center operations history
+
+The owner-only Command Center tab `التشغيل الآلي` reads `GET /ops/cycles` (latest 30 rows by default, maximum 100). The route requires a GitHub-authenticated session and `canAccessRepository(..., "ira7al/Zmili")`; it is read-only and sends `Cache-Control: no-store`. Before the first scheduled cycle creates `ops_cycles`, the endpoint returns HTTP 503 with a clear not-yet-initialized message. No task creation, repository writes, approvals, merges, or deployments are performed by this endpoint.
