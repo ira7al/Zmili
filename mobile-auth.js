@@ -50,6 +50,7 @@ async function ensureSchema(db) {
         "CREATE TABLE IF NOT EXISTS mobile_auth_codes (code_hash TEXT PRIMARY KEY, uid TEXT NOT NULL, name TEXT NOT NULL, code_challenge TEXT NOT NULL, app_state TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS mobile_sessions (token_hash TEXT PRIMARY KEY, uid TEXT NOT NULL, name TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL, revoked_at INTEGER)",
         "CREATE INDEX IF NOT EXISTS idx_mobile_sessions_uid ON mobile_sessions(uid, expires_at)",
+        "CREATE TABLE IF NOT EXISTS audit_events (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, run_id TEXT NOT NULL, event_type TEXT NOT NULL, details_json TEXT NOT NULL, created_at INTEGER NOT NULL)",
       ];
       for (const statement of statements) await db.prepare(statement).run();
     })();
@@ -68,6 +69,23 @@ function githubConfig(env) {
     userUrl: "https://api.github.com/user",
     callbackUrl: API_ORIGIN + "/callback/github",
   };
+}
+
+
+async function writeAuthAudit(env, uid, eventType, details, at = Date.now()) {
+  try {
+    await env.DB.prepare(
+      "INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)",
+    ).bind(
+      uid,
+      "mobile-auth:" + randomToken(12),
+      eventType,
+      JSON.stringify(details),
+      at,
+    ).run();
+  } catch {
+    // Authentication must not fail because optional audit storage is unavailable.
+  }
 }
 
 export async function mobileAuthRoute(request, env, url) {
@@ -132,6 +150,7 @@ export async function mobileAuthRoute(request, env, url) {
     await env.DB.prepare(
       "INSERT INTO mobile_sessions(token_hash,uid,name,expires_at,created_at,revoked_at) VALUES(?,?,?,?,?,NULL)",
     ).bind(tokenHash, authCode.uid, authCode.name, expiresAt, now).run();
+    await writeAuthAudit(env, authCode.uid, "mobile.session.created", { sessionType: "mobile", expiresAt }, now);
     return json({
       access_token: accessToken,
       token_type: "Bearer",
@@ -150,11 +169,15 @@ export async function mobileAuthRoute(request, env, url) {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     const raw = bearerToken(request);
     if (!raw) return json({ error: "unauthorized" }, 401);
+    const user = await mobileBearerSession(request, env);
+    if (!user) return json({ error: "unauthorized" }, 401);
     await ensureSchema(env.DB);
     const tokenHash = await sha256(raw);
+    const revokedAt = Date.now();
     const result = await env.DB.prepare(
       "UPDATE mobile_sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL",
-    ).bind(Date.now(), tokenHash).run();
+    ).bind(revokedAt, tokenHash).run();
+    if (result?.meta?.changes) await writeAuthAudit(env, user.uid, "mobile.session.revoked", { sessionType: "mobile" }, revokedAt);
     return new Response(null, {
       status: result?.meta?.changes ? 204 : 401,
       headers: { "cache-control": "no-store" },
