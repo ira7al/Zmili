@@ -2,6 +2,7 @@ import { ask as routeAI, getAIStatus, canUseExternalTools, billableTokens } from
 import { runSharedAgent, bindAgentAsk, decideAgentApproval, cancelAgentRun, listAgentRuns, listAgentRunSteps, listAgentApprovals, listAgentAuditEvents, listAgentTools, grantAgentTool, revokeAgentToolGrant } from "./agent-runtime.js";
 import { commandCenterPage } from "./command-center.js";
 import { workflowDraftsApi } from "./workflow-drafts.js";
+import { teamApi } from "./team-orchestrator.js";
 import { missionControlPage, missionControlApi, recordAgentUsage } from "./mission-control.js";
 import { integrationsPage, getConnectorStatuses } from "./connectors.js";
 import { permissionsPage } from "./permissions.js";
@@ -186,6 +187,11 @@ const baseWorker={async fetch(req,env,ctx){
   if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
   const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
   return workflowDraftsApi(req,env,u);
+ }
+ if(path.startsWith("/team/")){
+  if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+  const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
+  return teamApi(req,env,u,ask);
  }
  if(path.startsWith("/agent/")){
   if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
