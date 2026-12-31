@@ -129,8 +129,8 @@ async function oauth(req,env,url,name,back){
  catch(e){console.error("oauth_session_storage_failed",String(e));return fail("session_storage_failed")}
  return go("/",[setC("zs",s,2592000),setC("zo","",0)])}
 const baseWorker={async fetch(req,env,ctx){
- const mobile=await mobileAuthRoute(req,env,url);if(mobile)return mobile;
  const url=new URL(req.url),path=url.pathname;
+ const mobile=await mobileAuthRoute(req,env,url);if(mobile)return mobile;
  const design=designSystemRoute(path);if(design)return design;
  const app=pwaRoute(path,ICONS);if(app)return app;
  if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nDisallow: /repo\nDisallow: /memory\nDisallow: /approvals\nDisallow: /admin\nDisallow: /agent\nDisallow: /integrations\nDisallow: /permissions\nDisallow: /upgrade\nDisallow: /logout\nDisallow: /callback\nDisallow: /login\nDisallow: /chat\nDisallow: /me\nDisallow: /ai\nDisallow: /telegram\nDisallow: /command-center\nDisallow: /mission\nDisallow: /studio\nSitemap: https://zmili.irahal.online/sitemap.xml\n",{headers:{"content-type":"text/plain;charset=utf-8","cache-control":"public, max-age=3600"}});
