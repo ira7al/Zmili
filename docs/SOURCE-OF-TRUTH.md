@@ -1,8 +1,8 @@
 # Zmili source of truth
 
 **Reviewed:** 2026-12-31  
-**Production Worker:** `smart-agent`, observed version 107 (100% traffic)  
-**Production deployment:** `289230ca-d18f-4d0e-bfba-b5e1a6bdefcb`  
+**Production Worker:** `smart-agent`, observed version 108 (100% traffic)  
+**Production deployment:** `104c652c-6cc9-4673-85fe-4df9ecc32f13`  
 **Production source commit:** **unverified** — Cloudflare version metadata does not expose a Git SHA, and no Cloudflare Builds configuration or trigger is associated with this Worker. Do not infer source identity from deployment timestamps.  
 **Latest verified GitHub main at review:** `03c7da564b0a2abcadb7ace68dceff617566981c`
 
@@ -65,3 +65,10 @@ The security follow-up PR #103 removed automatic recreation of the `memory.searc
 Cloudflare reports Worker version 107 at 100% traffic under deployment `289230ca-d18f-4d0e-bfba-b5e1a6bdefcb`. It was created at 09:37:09Z, before PR #105 was merged to main at 09:39:12Z. Its metadata is a Wrangler upload and contains no Git SHA or build attestation. Therefore, it is not evidence that current main commit `107a8d514209010ddcbfa3e4705aca7392df756e` is running in production.
 
 PR #105 added synthetic Telegram webhook security tests and merged to main as `107a8d514209010ddcbfa3e4705aca7392df756e`. The post-merge Worker Validation run is still pending at this checkpoint. The production source remains unverified until a controlled build/deploy workflow records the exact Git SHA and resulting Cloudflare version/deployment ID, followed by a live smoke check.
+
+
+## Latest observation after PR #106 merge — 2026-12-31
+
+Cloudflare now reports Worker version 108 at 100% traffic, deployment `104c652c-6cc9-4673-85fe-4df9ecc32f13`, created at 09:40:19Z. This predates the PR #106 merge to main at 09:40:36Z and contains no Git SHA or build attestation. It is therefore not proof that main commit `1bd0a753d9cc059eaecb10ac11200680fa835438` is running in production.
+
+The post-merge Worker Validation run for `1bd0a753d9cc059eaecb10ac11200680fa835438` was queued/in progress at the time of this observation. Keep production provenance marked unverified until a controlled deployment records the exact source SHA and resulting Cloudflare version/deployment ID.
