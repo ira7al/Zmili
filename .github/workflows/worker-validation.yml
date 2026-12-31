@@ -84,6 +84,8 @@ jobs:
         run: node --test tests/connectors.test.mjs
       - name: Test agent runtime tenant isolation and tool grants
         run: node --test tests/agent-runtime-isolation.test.mjs
+      - name: Test agent run step history tenant isolation
+        run: node --test tests/agent-run-steps-isolation.test.mjs
 
       - name: Smoke-test public production pages
         run: |
