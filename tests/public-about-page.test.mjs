@@ -68,3 +68,29 @@ test("all public GitHub sign-in CTAs explicitly navigate on click and retain hre
   assert.equal(ctas.length, 3, "header, hero, and footer sign-in CTAs must all have the explicit click handler");
   assert.equal((html.match(/href="\/login\/github"/g) || []).length, 3);
 });
+
+
+test("cosmic landing page exposes the progressive 3D neural experience and preserves fallbacks", async () => {
+  const response = await worker.fetch(new Request("https://zmili.irahal.online/about"), {}, {});
+  const html = await response.text();
+  assert.ok(html.includes('id="cosmos"'), "2D particle fallback canvas must remain available");
+  assert.ok(html.includes("three@0.180.0/build/three.module.js"), "Three.js must be pinned to a stable version");
+  assert.ok(html.includes("new THREE.WebGLRenderer"), "landing page must create a WebGL renderer");
+  assert.ok(html.includes("prefers-reduced-motion"), "motion preferences must be respected");
+  assert.ok(html.includes("scrollY/Math.max"), "particle forms must react to scroll progress");
+  assert.ok(html.includes("cosmic-landing"), "cosmic page must be isolated from workspace theme overrides");
+});
+
+test("workspace design-system routes include the cosmic theme and optional WebGL backdrop", async () => {
+  const css = await worker.fetch(new Request("https://zmili.irahal.online/design-system.css"), {}, {});
+  assert.equal(css.status, 200);
+  const cssText = await css.text();
+  assert.ok(cssText.includes("--bg:#050810"));
+  assert.ok(cssText.includes("body:not(.cosmic-landing)"));
+  const script = await worker.fetch(new Request("https://zmili.irahal.online/design-system-client.js"), {}, {});
+  assert.equal(script.status, 200);
+  const scriptText = await script.text();
+  assert.ok(scriptText.includes("three@0.180.0/build/three.module.js"));
+  assert.ok(scriptText.includes("zmili-neural-webgl"));
+  assert.ok(scriptText.includes("prefers-reduced-motion"));
+});
