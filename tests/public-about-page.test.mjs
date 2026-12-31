@@ -62,6 +62,9 @@ test("cosmic landing page exposes the progressive 3D neural experience and prese
   assert.ok(html.includes("prefers-reduced-motion"), "motion preferences must be respected");
   assert.ok(html.includes("scrollY/Math.max"), "particle forms must react to scroll progress");
   assert.ok(html.includes("cosmic-landing"), "cosmic page must be isolated from workspace theme overrides");
+  assert.ok(html.includes('data-ar="افهم"'), "execution stages must include Arabic copy");
+  assert.ok(html.includes('data-ar="هندسة البرمجيات"'), "agent capabilities must include Arabic copy");
+  assert.ok(html.includes('data-ar="تنسيق الوكلاء"'), "project status labels must include Arabic copy");
 });
 
 test("workspace design-system routes include the cosmic theme and optional WebGL backdrop", async () => {
@@ -76,4 +79,7 @@ test("workspace design-system routes include the cosmic theme and optional WebGL
   assert.ok(scriptText.includes("three@0.180.0/build/three.module.js"));
   assert.ok(scriptText.includes("zmili-neural-webgl"));
   assert.ok(scriptText.includes("prefers-reduced-motion"));
+  assert.ok(cssText.includes("--bg:#05070d"), "public landing must keep its near-black cosmic palette");
+  assert.ok(cssText.includes("#zmili-global-theme-toggle{display:none!important}"), "public landing must not show the workspace theme switcher");
+  assert.ok(scriptText.includes("root.dataset.theme=\"dark\""), "public landing must force the cosmic dark theme");
 });
