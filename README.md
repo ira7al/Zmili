@@ -88,7 +88,9 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 
 ## Autonomous Operations Monitor (initial safe release)
 
-- [ ] Monitor-only Cloudflare Cron runs every five minutes after the reviewed release is deployed.
+- [x] Monitor-only Cloudflare Cron is configured every five minutes; activation requires the reviewed release to be deployed.
+- [x] Owner-only Command Center Operations tab reads the latest `ops_cycles` rows through `/ops/cycles` without exposing the log to other accounts.
+- [x] Read-only task discovery converts unchecked README checklist items and open GitHub Issues into prioritized proposals; the GitHub App needs `Issues: Read` for the issue portion.
 - Checks the public homepage, about page, PWA manifest, and a read-only D1 probe; records each cycle in `ops_cycles`.
 - It does not call AI providers, read repository secrets, edit code, push commits, merge PRs, or deploy. See [docs/AUTONOMOUS-OPS-MONITOR.md](docs/AUTONOMOUS-OPS-MONITOR.md).
-- Tests: `node --test tests/ops-manager.test.mjs`.
+- Tests: `node --test tests/ops-manager.test.mjs tests/ops-task-discovery.test.mjs tests/ops-cycles-route-e2e.test.mjs`.
