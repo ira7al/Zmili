@@ -51,8 +51,9 @@ export async function workflowDraftsApi(req, env, user) {
     const body = await bodyOf(req);
     const normalized = normalizeDraft(body);
     if (normalized.error) return json({error:normalized.error},400);
+    if (body?.id !== undefined && (typeof body.id !== "string" || !/^[a-f0-9-]{36}$/i.test(body.id))) return json({error:"معرّف المسودة غير صالح"},400);
     const now = Date.now();
-    const id = typeof body.id === "string" && /^[a-f0-9-]{36}$/i.test(body.id) ? body.id : null;
+    const id = body?.id || null;
     const definition = JSON.stringify({version:1,steps:normalized.steps});
     if (id) {
       const result = await env.DB.prepare(
@@ -65,6 +66,7 @@ export async function workflowDraftsApi(req, env, user) {
     await env.DB.prepare(
       "INSERT INTO workflow_drafts(draft_id,user_id,name,definition_json,created_at,updated_at) VALUES(?,?,?,?,?,?)"
     ).bind(draftId,user.uid,normalized.name,definition,now,now).run();
+    await env.DB.prepare("DELETE FROM workflow_drafts WHERE user_id=? AND draft_id NOT IN (SELECT draft_id FROM workflow_drafts WHERE user_id=? ORDER BY updated_at DESC LIMIT 20)").bind(user.uid,user.uid).run();
     return json({ok:true,item:{id:draftId,name:normalized.name,steps:normalized.steps,createdAt:now,updatedAt:now}},201);
   }
   const match = url.pathname.match(/^\/workflow-drafts\/([a-f0-9-]{36})$/i);
