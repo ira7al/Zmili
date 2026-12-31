@@ -41,7 +41,7 @@ In the same protected `production` environment, add:
 
 The candidate workflow refuses to build if the certificate fingerprint does not match. It creates a short-lived GitHub Actions artifact only; it does not publish to Google Play.
 
-After PR #154 is merged, open: https://github.com/ira7al/Zmili/actions/workflows/apk-production-candidate.yml
+After PR #156 is merged, open: https://github.com/ira7al/Zmili/actions/workflows/apk-production-candidate.yml
 
 Run it from `main` with a version code higher than the currently installed APK and the intended version name. Download the artifact only after signature verification passes. Install it over the existing app on a test device to verify upgrade compatibility before any store release.
 
@@ -55,8 +55,9 @@ Open: https://zmili.irahal.online
 
 Using the primary account:
 
-- Open Command Center and create a workflow draft with two steps.
+- Open [Command Center](https://zmili.irahal.online/command-center) and create a workflow draft with two steps.
 - Save it, reload the page, open it again, and delete it.
+- Open the Multi-Agent Team tab, submit a harmless planning goal, and verify the coordinator summary and specialist artifacts appear in the history. This requires the optional live AI/privacy opt-in above; if it remains off, the team API should return its explicit safe-mode message without sending task data.
 - Open the same account on another browser/device and confirm the saved draft appears.
 - Sign out, sign back in, and verify the session behavior.
 - Install/open the PWA, then test offline fallback and return online.
@@ -72,7 +73,7 @@ Record the observed result and, if a test fails, share the exact failing screen 
 ## 6. Current boundaries
 
 - Workflow drafts are stored; workflow execution is not enabled.
-- The current APK workflow in `apk.yml` is debug-only and must not be installed as an upgrade over a production-signed APK.
-- Multi-agent coordinator/specialist execution still requires implementation and separate acceptance.
+- The legacy APK workflow in `apk.yml` is debug-only and must not be installed as an upgrade. Use only `apk-production-candidate.yml` with the original release key and matching certificate fingerprint.
+- Multi-agent coordinator/specialist analysis is implemented on main but requires the source-attested production deployment and real-account acceptance; it is text-only and does not execute tools or make changes.
 - Telegram has no verified post-fix live reply yet.
 - The Pinterest reference was not accessible, so exact visual parity is not certified.
