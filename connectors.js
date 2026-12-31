@@ -48,6 +48,24 @@ ul{margin:0;padding-inline-start:20px;color:var(--muted);font-size:13px}.details
 button{border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 12px;color:var(--ink);font:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #message{min-height:24px;color:var(--muted)}@media(max-width:560px){main{padding:18px 12px 40px}header{align-items:flex-start;flex-direction:column}}
+
+/* Zmili premium workspace system — connector directory */
+:root{color-scheme:light;--bg:#fbf5ec;--paper:#fffaf3;--paper2:#f6e8d8;--ink:#35271f;--muted:#806d60;--line:#eedbc7;--accent:#b84f30;--accent2:#963d27;--shadow:0 14px 36px #71401b12}
+:root[data-theme=dark]{color-scheme:dark;--bg:#211d1a;--paper:#2b2521;--paper2:#3b3029;--ink:#f8eadc;--muted:#c4aa96;--line:#4b3b31;--accent:#d17a59;--accent2:#e29472;--shadow:0 14px 36px #0005}
+body{background:radial-gradient(ellipse at 50% -18%,#f5dfc8 0,transparent 48%),var(--bg);font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif}
+main{max-width:1160px;padding:clamp(14px,2vw,28px) 18px 60px}
+header{padding:18px 20px;border:1px solid var(--line);border-radius:22px;background:var(--paper);box-shadow:var(--shadow)}
+h1{font-size:30px;letter-spacing:-.5px}
+.grid{gap:16px}
+article{border-radius:20px;padding:20px;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease}
+article:hover{transform:translateY(-2px);box-shadow:0 18px 42px #71401b18}
+.status{background:var(--paper2);border:1px solid var(--line);font-weight:600}
+button{border-radius:12px;padding:9px 14px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 7px 18px #71401b16;background:var(--paper2)}
+#message{padding:8px 0}
+button:focus-visible,a:focus-visible{outline:3px solid #bd795c;outline-offset:3px}
+@media(max-width:560px){main{padding:16px 12px 40px}header{padding:15px;border-radius:18px}article{padding:16px;border-radius:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style></head><body><main>
 <header><div><a href="/">← الرجوع لزميلي</a><h1>التكاملات والموصلات</h1><p>حالة كل خدمة وصلاحياتها. ظهور الخدمة هنا لا يعني أنها متصلة أو أن بياناتك تُرسل إليها.</p></div><button id="refresh">تحديث الحالة</button></header>
 <p id="message" role="status">بنحمّل حالة الاتصالات…</p><section class="grid" id="grid" aria-live="polite"></section>
