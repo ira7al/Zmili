@@ -35,3 +35,10 @@ The owner can save normalized README and open GitHub Issue proposals using `POST
 
 
 Repository document discovery uses the Git Trees API and only downloads matching Markdown/text checklist documents up to 100 KB each, capped at 25 files per scan. A truncated Git tree is surfaced as `treeTruncated`; it is never treated as a complete repository scan.
+
+
+## Scheduled repository analysis (proposal-only)
+
+The five-minute Cron now runs two independent cycles: the existing production/D1 health monitor and `runScheduledOpsDiscovery`. The discovery cycle requests a short-lived GitHub App installation token with only `Contents: Read` and `Issues: Read`, scans at most 25 bounded README/CHANGELOG/TODO/FIXME text files (100 KB each), reads up to 50 open issues, and turns unchecked checklist items and open issues into prioritized proposals. It saves those proposals under the repository owner's GitHub user ID using the existing unique source key, so repeat scans do not create duplicates. A separate `ops_discovery_cycles` table records only cycle status and bounded counts, including truncated-tree and failure indicators.
+
+The scheduled scan does not call AI providers, access repository secrets, change source files, create branches/commits/PRs, merge, change Cloudflare settings, or deploy. If the GitHub App lacks the read scopes or its token cannot be issued, the cycle records `degraded` and does not attempt an alternate credential or broader permission. This scheduled capability becomes active in production only after the source-attested production workflow deploys this branch's reviewed commit.
