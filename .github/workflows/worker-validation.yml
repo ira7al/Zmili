@@ -59,6 +59,10 @@ jobs:
         run: node --test tests/upgrade-page.test.mjs
       - name: Test PWA offline fallback and cache isolation
         run: node --test tests/pwa-offline.test.mjs
+      - name: Test shared HTTP security headers and OAuth cookie preservation
+        run: node --test tests/worker-security-headers.test.mjs
+      - name: Validate security headers module syntax
+        run: node --check security.js
       - name: Test SEO metadata, indexing routes and accessibility labels
         run: node --test tests/seo-basics.test.mjs
       - name: Test owner-only GitHub App repository access
