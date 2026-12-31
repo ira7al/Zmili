@@ -23,6 +23,16 @@ test("release audit is owner-bound and only reads schema/config/public routes", 
   assert.match(workflow, /providers:/);
 });
 
+test("release audit checks that private routes reject unauthenticated requests", () => {
+  assert.match(workflow, /probe-protected-routes/);
+  for (const route of ["/memory/api", "/agent/runs", "/integrations/api", "/admin/api", "/repo/file?repo=ira7al%2FZmili&path=worker.js"]) {
+    assert.ok(workflow.includes(route), "missing protected route probe: " + route);
+  }
+  assert.match(workflow, /expectedStatus: 401/);
+  assert.match(workflow, /expectedStatus: 302/);
+  assert.match(workflow, /protectedRoutes\.every\(\(route\) => route\.ok\)/);
+});
+
 test("release audit endpoints require authenticated owner and workflow binding", () => {
   assert.match(worker, /\/upgrade\/health/);
   assert.match(worker, /canAccessRepository\(u,env,"ira7al\/Zmili"\)/);
