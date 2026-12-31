@@ -201,3 +201,11 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 - Live Firecrawl verification returned HTTP 200 for `/about`; page HTML carries `cosmic-landing`, dark theme, no workspace theme toggle, the Three.js r180 renderer marker, all requested section IDs and Arabic labels for stages/agents.
 - [PR #173](https://github.com/ira7al/Zmili/pull/173) was closed as superseded by #174.
 - Outstanding acceptance: physical Android/desktop visual review, low-memory WebGL failure/reduced-motion test, accessibility/performance profiling and rollback rehearsal. The separate Expo mobile app and Next.js/R3F/GSAP extraction have not yet been built; they remain a separate phase.
+
+
+### Contact CTA correction — 2026-12-31
+- PR #178 merged as `725523be42a6467975e13e1aae10e1f93fc8d01b`; the public contact CTA now opens the existing workspace rather than using an unverified email address.
+- Agent Core and Worker Validation both passed on the merge commit.
+- Cloudflare Build `bf8bbbcc-8cc5-4796-83dd-39f3c19172ad` succeeded from the exact commit. Worker `smart-agent` version **186** receives **100%** traffic; Version ID `0d10a476-f49a-40f8-ad90-8f69f7766141`, Deployment ID `382c0329-087b-4ea9-9e69-6d43b6a1c558`.
+- Live scrape of `/about` returned HTTP 200 and confirmed dark theme, Three.js r180, Arabic labels, all requested section IDs, no workspace theme toggle and no placeholder contact email.
+- Pricing anchor exists, but verified plan names/prices/entitlements have not been supplied; a commercial pricing table remains intentionally unpublished.

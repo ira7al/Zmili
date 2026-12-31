@@ -48,3 +48,11 @@ No secrets, OAuth scopes, GitHub App permissions, D1 schema/data, DNS, Cloudflar
 
 - The final contact CTA routes to the existing Zmili workspace instead of exposing an unverified email address.
 - The navigation currently includes the requested Pricing anchor, but there is no published pricing catalogue or verified plan pricing in the source. Do not invent prices; define plans and entitlements before enabling a commercial pricing table.
+
+
+### Contact CTA correction — 2026-12-31
+- PR #178 merged as `725523be42a6467975e13e1aae10e1f93fc8d01b`; the public contact CTA now opens the existing workspace rather than using an unverified email address.
+- Agent Core and Worker Validation both passed on the merge commit.
+- Cloudflare Build `bf8bbbcc-8cc5-4796-83dd-39f3c19172ad` succeeded from the exact commit. Worker `smart-agent` version **186** receives **100%** traffic; Version ID `0d10a476-f49a-40f8-ad90-8f69f7766141`, Deployment ID `382c0329-087b-4ea9-9e69-6d43b6a1c558`.
+- Live scrape of `/about` returned HTTP 200 and confirmed dark theme, Three.js r180, Arabic labels, all requested section IDs, no workspace theme toggle and no placeholder contact email.
+- Pricing anchor exists, but verified plan names/prices/entitlements have not been supplied; a commercial pricing table remains intentionally unpublished.
