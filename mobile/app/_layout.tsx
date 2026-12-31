@@ -7,7 +7,7 @@ WebBrowser.maybeCompleteAuthSession();
 export default function RootLayout() {
   return (
     <>
-      <StatusBar barStyle="light-content" backgroundColor="#050812" />
+      <StatusBar barStyle="light-content" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#050812" } }} />
     </>
   );
