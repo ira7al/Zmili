@@ -10,7 +10,7 @@ GitLab remains deferred by owner direction. Active delivery path: GitHub Actions
 - Latest main commit: `99d6a9c942341a9425a188da57e11a20e1ece4fa`.
 - Main Worker Validation run `52990120226`: success.
 - Main Agent Core run `52990120201`: success.
-- PRs #147, #148, #149, #150, #152, and #153 are merged. PR #152 adds Worker-level route E2E tests; PR #153 adds workflow-draft security checks to the source-attested production deployment smoke tests.
+- PRs #147, #148, #149, #150, #152, #153, #155, and #156 are merged. PR #152 adds Worker-level route E2E tests; PR #153 adds workflow-draft security checks to source-attested production smoke tests; PR #155 adds actionlint to validate all GitHub Actions workflows; PR #156 adds a fail-closed APK candidate workflow using only the original signing key, a reproducible D1 migration, and a direct owner runbook.
 
 ## Production Worker
 
@@ -48,8 +48,13 @@ GitLab remains deferred by owner direction. Active delivery path: GitHub Actions
 - PR #153: source-attested production deployment smoke tests now include `/workflow-drafts` unauthorized and cross-origin mutation checks.
 - PR #152 Worker Validation run succeeded: https://github.com/ira7al/Zmili/actions/runs/52991272128
 - PR #153 Worker Validation run succeeded: https://github.com/ira7al/Zmili/actions/runs/52991363529
+- PR #155 Worker Validation (including actionlint across all existing workflows) succeeded: https://github.com/ira7al/Zmili/actions/runs/52991900464
+- PR #156 Worker Validation (including actionlint of the new production APK workflow) succeeded: https://github.com/ira7al/Zmili/actions/runs/52992378078
+- PR #156 Agent Core checks succeeded: https://github.com/ira7al/Zmili/actions/runs/52992378071
 
 ## Required production environment for source-attested release
+
+The owner-facing exact steps and direct workflow/settings links are now in [OWNER-ACTIONS-TO-CLOSE-RELEASE.md](OWNER-ACTIONS-TO-CLOSE-RELEASE.md).
 
 The GitHub `production` environment must have:
 - `CLOUDFLARE_ACCOUNT_ID` variable.
@@ -67,4 +72,4 @@ The workflow is manual and main-only. It dry-runs Wrangler, deploys with commit/
 - PR #144 remains separate and requires review.
 - Do not increase the verified project completion percentage based only on merged code or synthetic tests.
 
-Remaining real acceptance gates: authenticated draft save/load/delete on two real sessions, source-attested production deployment, GitHub branch/file/PR from inside Zmili, actual Telegram reply and replay test, PWA offline/reload/logout on Android, two-account memory/approval isolation, real coordinator/specialist execution, and an original-keystore-signed APK with update compatibility.
+Remaining real acceptance gates: authenticated draft save/load/delete on two real sessions, source-attested production deployment, GitHub branch/file/PR from inside Zmili, actual Telegram reply and replay test, PWA offline/reload/logout on Android, two-account memory/approval isolation, real coordinator/specialist execution, and running the new original-keystore APK candidate workflow after the owner configures the original key and expected fingerprint.
