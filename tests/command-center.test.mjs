@@ -12,8 +12,10 @@ test("Command Center serves a private, non-cacheable Arabic dashboard", async ()
   for (const feature of ["Visual Workflow Builder", "Smart Memory Graph", "Multi-Agent Team", "Autonomous Development Studio", "Trust & Security Center", "سجل المراجعة", "/agent/runs", "/agent/approvals", "/agent/tools", "/memory/api", "/agent/audit", "/mission-control"]) {
     assert.ok(html.includes(feature), "missing Command Center feature: " + feature);
   }
-  assert.match(html, /localStorage/);
+  assert.match(html, /\/workflow-drafts/ , "workflow drafts must sync through the authenticated account API");
+  assert.match(html, /data-delete=/, "account-backed drafts must support owner-initiated deletion");
+  assert.doesNotMatch(html, /localStorage/, "workflow drafts must not remain browser-local");
   assert.match(html, /Array\.isArray\(x\.grants\)/, "tool grant rendering must read the actual grants array");
   assert.match(html, /g\.active===true/, "only active scopes should show revoke controls");
-  assert.match(html, /لم يتم تشغيلها/);
+  assert.match(html, /تشغيل التدفقات غير مفعّل بعد/, "draft persistence must not imply workflow execution is enabled");
 });
