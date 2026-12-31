@@ -1,0 +1,161 @@
+name: Build Zmili production-signed APK candidate
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: Monotonically increasing Android version code
+        required: true
+        type: number
+      version_name:
+        description: User-visible release version, for example 1.0.1
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: zmili-production-apk
+  cancel-in-progress: false
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      EXPECTED_SIGNING_CERT_SHA256: ${{ vars.EXPECTED_SIGNING_CERT_SHA256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Validate original signing identity (fail closed)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD EXPECTED_SIGNING_CERT_SHA256; do
+            test -n "${!name:-}" || { echo "Missing production environment secret/variable: ${name}"; exit 1; }
+          done
+          mkdir -p "$RUNNER_TEMP/zmili-signing" artifacts
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/zmili-signing/release.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/zmili-signing/release.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          ACTUAL="$(keytool -exportcert -keystore "$RUNNER_TEMP/zmili-signing/release.keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | openssl dgst -sha256 | awk '{print toupper($NF)}')"
+          EXPECTED="$(printf '%s' "$EXPECTED_SIGNING_CERT_SHA256" | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')"
+          test "$ACTUAL" = "$EXPECTED" || { echo "Signing certificate fingerprint mismatch; refusing to build a candidate."; exit 1; }
+          echo "Original signing certificate fingerprint matched."
+      - name: Generate Android wrapper sources
+        run: |
+          mkdir -p app/res/drawable app/src/online/irahal/zmili
+          cat > app/AndroidManifest.xml <<'XML'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="online.irahal.zmili">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <application android:label="ZMILI" android:icon="@drawable/icon" android:allowBackup="false" android:supportsRtl="true"
+                android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+              <activity android:name=".Main" android:exported="true" android:windowSoftInputMode="adjustResize"
+                  android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          XML
+          cat > app/res/drawable/icon.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="512" android:viewportHeight="512">
+            <path android:fillColor="#171238" android:pathData="M96,0h320q96,0 96,96v320q0,96 -96,96H96q-96,0 -96,-96V96q0,-96 96,-96z"/>
+            <path android:fillColor="#FF9A59" android:pathData="M312,144a112,112 0,0 1,112 112v91q0,21 -21,21H312a112,112 0,0 1,0 -224z"/>
+            <path android:fillColor="#E65A8FD8" android:pathData="M200,144a112,112 0,0 1,0 224h-91q-21,0 -21,-21V256a112,112 0,0 1,112 -112z"/>
+          </vector>
+          XML
+          cat > app/src/online/irahal/zmili/Main.java <<'JAVA'
+          package online.irahal.zmili;
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.webkit.*;
+          public class Main extends Activity {
+              private static final String HOME = "https://zmili.irahal.online/";
+              private WebView web;
+              private ValueCallback<Uri[]> files;
+              @Override protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  getWindow().setStatusBarColor(0xFF171238);
+                  web = new WebView(this);
+                  setContentView(web);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setAllowFileAccess(false);
+                  s.setUserAgentString(s.getUserAgentString() + " ZMILIApp");
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                          Uri u = r.getUrl(); String host = u.getHost();
+                          if ("https".equals(u.getScheme()) && ("zmili.irahal.online".equals(host) || "github.com".equals(host))
+                                  && !u.getPath().endsWith(".apk")) return false;
+                          try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                          return true;
+                      }
+                      @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                          if (r.isForMainFrame()) v.loadDataWithBaseURL(null,
+                              "<meta charset=utf-8><meta name=viewport content='width=device-width'><p dir=rtl>مفيش اتصال بالنت. <a href='" + HOME + "'>جرب تاني</a></p>",
+                              "text/html", "utf-8", null);
+                      }
+                  });
+                  web.setWebChromeClient(new WebChromeClient() {
+                      @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                          if (files != null) files.onReceiveValue(null);
+                          files = cb;
+                          try { startActivityForResult(p.createIntent().setType("*/*"), 1); }
+                          catch (Exception e) { files = null; return false; }
+                          return true;
+                      }
+                  });
+                  if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+              }
+              @Override protected void onActivityResult(int code, int result, Intent data) {
+                  super.onActivityResult(code, result, data);
+                  if (code == 1 && files != null) { files.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data)); files = null; }
+              }
+              @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
+              @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+          }
+          JAVA
+      - name: Build, sign with the original key, and verify
+        shell: bash
+        env:
+          VERSION_CODE: ${{ inputs.version_code }}
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION_CODE" =~ ^[1-9][0-9]*$ ]]
+          [[ "$VERSION_NAME" =~ ^[0-9A-Za-z][0-9A-Za-z._+-]{0,31}$ ]]
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          JAR="$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)/android.jar"
+          mkdir -p out/classes artifacts
+          "$BT/aapt2" compile --dir app/res -o out/res.zip
+          "$BT/aapt2" link -o out/base.apk -I "$JAR" --manifest app/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" out/res.zip
+          javac -encoding utf-8 -source 11 -target 11 -classpath "$JAR" -d out/classes app/src/online/irahal/zmili/Main.java
+          "$BT/d8" --lib "$JAR" --min-api 24 --output out $(find out/classes -name '*.class')
+          (cd out && zip -j base.apk classes.dex)
+          "$BT/zipalign" -f 4 out/base.apk out/aligned.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/zmili-signing/release.keystore" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --ks-key-alias "$ANDROID_KEY_ALIAS" --key-pass env:ANDROID_KEY_PASSWORD --v4-signing-enabled false --out artifacts/zmili-release-candidate.apk out/aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs artifacts/zmili-release-candidate.apk
+          ACTUAL="$( "$BT/apksigner" verify --print-certs artifacts/zmili-release-candidate.apk | awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print toupper($2)}' )"
+          EXPECTED="$(printf '%s' "$EXPECTED_SIGNING_CERT_SHA256" | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')"
+          test "$ACTUAL" = "$EXPECTED"
+          echo "## APK candidate verified" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Package: online.irahal.zmili" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Version: $VERSION_NAME ($VERSION_CODE)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Original signing certificate fingerprint matched." >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload signed candidate (not published to a store)
+        uses: actions/upload-artifact@v4
+        with:
+          name: zmili-release-candidate
+          path: artifacts/zmili-release-candidate.apk
+          if-no-files-found: error
+          retention-days: 7
