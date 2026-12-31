@@ -115,3 +115,11 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 - **Next actions for the next developer:** run all three CI suites; review and merge only if green; deploy through the protected source-attested workflow; verify the exact GitHub SHA and Worker traffic; then complete real two-account, Telegram, Android PWA, agent-provider, production-signed APK upgrade and rollback acceptance tests.
 - **Do not declare 100%:** real-device, live integration, production provenance, screenshot comparison, and original-signing-key acceptance evidence remain outstanding. The Pinterest short URL is not yet verified.
 - Full handoff and exact next steps: [docs/PROJECT-CHECKPOINT.md](docs/PROJECT-CHECKPOINT.md).
+
+
+## Approved plan execution (branch + PR only)
+
+- A separate 15-minute owner approval is bound to the exact file contents and test plan using SHA-256; the existing backlog-only approval does not authorize code execution.
+- After confirmation, the API uses the installed GitHub App's existing `Contents: Write` and `Pull requests: Write` permissions to create a branch, commit and PR. It never merges or deploys.
+- Protected paths, path traversal, oversized changes, replay, expiry, hash mismatch and cross-owner execution are rejected. Missing App write permission fails closed without a PAT/OAuth fallback.
+- Implementation and owner workflow: [docs/APPROVED-PLAN-EXECUTION.md](docs/APPROVED-PLAN-EXECUTION.md).
