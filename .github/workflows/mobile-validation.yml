@@ -6,7 +6,7 @@ on:
       - "mobile/**"
       - "mobile-auth.js"
       - "worker.js"
-      - "tests/mobile-auth-pkce.test.mjs"
+      - "mobile-auth.test.mjs"
       - ".github/workflows/mobile-validation.yml"
   push:
     branches: [main]
