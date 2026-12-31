@@ -51,7 +51,9 @@ jobs:
             '/integrations/api',
             '/upgrade',
             '/upgrade/health',
-            '/agent/tools'
+            '/agent/tools',
+            '/mission-control',
+            '/mission/api'
           ];
           const missing = required.filter(route => !source.includes(route));
           if (missing.length) {
@@ -63,6 +65,10 @@ jobs:
 
       - name: Test development launchpad module
         run: node --test tests/upgrade-page.test.mjs
+      - name: Validate Mission Control module syntax
+        run: node --check mission-control.js
+      - name: Test Mission Control ownership, same-origin protection and dry-run sandbox
+        run: node --test tests/mission-control.test.mjs tests/mission-control-route-e2e.test.mjs
       - name: Validate release audit workflow module syntax
         run: node --check release-audit-workflow.js
       - name: Test owner-bound read-only release audit workflow
@@ -146,7 +152,7 @@ jobs:
       - name: Verify protected routes and GitHub App token setup
         run: |
           set -euo pipefail
-          for path in /memory/api /approvals/api /admin/api "/repo/file?repo=ira7al%2FZmili&path=worker.js"; do
+          for path in /memory/api /mission/api /approvals/api /admin/api "/repo/file?repo=ira7al%2FZmili&path=worker.js"; do
             code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
             test "$code" = "401" || { echo "Expected HTTP 401 for unauthenticated ${path}, got ${code}"; exit 1; }
           done
