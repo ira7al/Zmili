@@ -71,12 +71,13 @@ This change does not alter authentication, sessions, OAuth scopes, GitHub App pe
 - [x] Shared design tokens, CSS route, theme client and HTML response decoration added.
 - [x] PWA colors and offline cache updated for the shared design assets.
 - [x] Automated unit tests added and wired into Worker Validation.
-- [ ] CI pass on the final branch head.
+- [x] CI pass on the final branch head (Worker Validation, Agent Core and AI Router checks succeeded for the branch head before this documentation-only status update).
 - [ ] Authenticated visual checks for every private route.
 - [ ] Real Android browser/PWA installation, offline, touch and notification tests.
 - [ ] Before/after screenshots and visual comparison against the approved Pinterest reference.
 - [ ] Owner-supplied Pinterest screenshots/video or an accessible reference URL.
-- [ ] Review/approval, merge and source-attested production deployment.
+- [x] PR #164 opened and marked ready for review; all three CI workflows passed.
+- [ ] Owner review/approval, merge and source-attested production deployment.
 - [ ] Post-deployment smoke tests, rollback rehearsal and release provenance proof.
 
 Do not mark the redesign 100% complete until the open acceptance items above have evidence.
