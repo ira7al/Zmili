@@ -12,7 +12,7 @@
       "bundleIdentifier": "online.irahal.zmili"
     },
     "android": {
-      "package": "online.irahal.zmili",
+      "package": "online.irahal.zmili"
     },
     "plugins": [
       "expo-router",
