@@ -71,7 +71,11 @@ jobs:
             '/team/',
             '/agent/audit',
             '/mission-control',
-            '/mission/api'
+            '/mission/api',
+            '/mobile/auth/start',
+            '/mobile/auth/exchange',
+            '/mobile/auth/me',
+            '/mobile/auth/revoke'
           ];
           const missing = required.filter(route => !source.includes(route));
           if (missing.length) {
