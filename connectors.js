@@ -15,6 +15,7 @@ export const CONNECTOR_CATALOG = Object.freeze([
   { id: "google-search-console-windsor", name: "Google Search Console · Windsor.ai", group: "analytics", description: "تحليل النقرات والظهور والاستعلامات والصفحات عبر ChatGPT؛ قراءة فقط وغير مدمج كـ API داخل زميلي.", capabilities: ["search_analytics.read", "pages.read", "queries.read", "seo_analysis.read"], requiredEnv: [], mode: "handoff" },
   { id: "google-ads-meta-hypd", name: "Google Ads & Meta · HYPD", group: "marketing", description: "تحليل الحملات والإعلانات والميزانيات وإعداد مسودات عبر ChatGPT؛ لا توجد حسابات إعلانية متصلة حاليًا ولا يتم إنفاق أي ميزانية.", capabilities: ["accounts.read", "campaigns.read", "insights.read", "campaigns.draft", "campaigns.manage"], requiredEnv: [], mode: "handoff" },
   { id: "crm-connector", name: "AI Agents · CRM Connector", group: "automation", description: "إعداد وكلاء وتحليل سجلات وأتمتة أنظمة الأعمال عبر ChatGPT؛ الوكيل الحالي لـ Google Calendar قراءة فقط، وليس موصلًا مباشرًا داخل زميلي.", capabilities: ["agents.plan", "records.search", "records.read", "records.propose", "automations.plan"], requiredEnv: [], mode: "handoff" },
+  { id: "telegram", name: "Telegram Bot", group: "automation", description: "استقبال الرسائل الخاصة عبر Webhook محمي. تسجيل Webhook إجراء مقيّد بمالك المشروع.", capabilities: ["webhook.register", "messages.receive", "replay_protection"], requiredEnv: ["TELEGRAM_BOT_TOKEN"], mode: "api_token" },
   { id: "google-calendar", name: "Google Calendar", group: "productivity", description: "قوائم التقويم وقراءة الأحداث وإدارتها عبر ChatGPT؛ وكيل CRM الحالي يقرأ المواعيد فقط.", capabilities: ["calendars.list", "events.search", "events.read"], requiredEnv: [], mode: "handoff" },
   { id: "website-generator", name: "Website Generator", group: "creation", description: "تخطيط الصفحات والهوية البصرية والمحتوى وخريطة الموقع وإنشاء موقع تسويقي عبر ChatGPT؛ لا يستبدل تطبيق زميلي الحالي.", capabilities: ["site.plan", "pages.plan", "site.design", "site.build"], requiredEnv: [], mode: "handoff" },
   { id: "video-generator", name: "Video Generator", group: "creation", description: "إنشاء فيديوهات شرائح أو فيديو AI وتحويل المقاطع وإضافة العناوين والترجمة عبر ChatGPT؛ ليس مشغل فيديو داخل زميلي.", capabilities: ["video.create", "video.convert", "video.captions", "video.gif"], requiredEnv: [], mode: "handoff" }
@@ -66,6 +67,20 @@ async function load(){
    if(item.missing?.length)card.append(el("div","details","إعدادات مطلوبة: "+item.missing.join(", ")));
    if(item.mode==="handoff")card.append(el("div","details","هذا مسار تسليم/مساعدة خارجية وليس اتصال API مباشر."));
    if(item.mode==="planned")card.append(el("div","details","لم يتم تفعيل التنفيذ داخل زميلي بعد."));
+   if(item.id==="telegram"&&item.status==="credentials_configured"){
+    const setup=el("button","","تسجيل Webhook بأمان");
+    setup.addEventListener("click",async()=>{
+     setup.disabled=true;
+     try{
+      const response=await fetch("/telegram/setup",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"}});
+      const result=await response.json();
+      if(!response.ok||!result.ok)throw new Error(result.error||"تعذر تسجيل Webhook");
+      $("message").textContent="تم تسجيل Webhook بنجاح"+(result.bot?" للبوت @"+result.bot:"")+".";
+     }catch(error){$("message").textContent=error.message}
+     finally{setup.disabled=false}
+    });
+    card.append(setup,el("div","details","يتطلب تسجيل الدخول بحساب مالك المستودع. لا يتم عرض رمز البوت."));
+   }
    $("grid").append(card);
   }
   $("message").textContent="تم تحميل "+d.items.length+" خدمة. لا يتم عرض أي مفاتيح أو أسرار.";
