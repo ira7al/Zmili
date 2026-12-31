@@ -27,7 +27,7 @@ This repository currently ships a modular Cloudflare Worker, not a standalone Ne
 
 ## Safety and deployment
 
-No secrets, OAuth scopes, GitHub App permissions, D1 schema/data, DNS, Cloudflare bindings, AI external-data policy or APK signing keys are changed. This PR does not deploy production. Use the protected source-attested deployment path after CI and review.
+No secrets, OAuth scopes, GitHub App permissions, D1 schema/data, DNS, Cloudflare bindings, AI external-data policy or APK signing keys were changed. After PR #174 merged as `a107a91ad1c28ee59369cb418ab64c9fc6f1fb38`, Cloudflare Workers Build `f31e4097-9e3f-4e19-9276-9a04b19696b4` succeeded from that exact GitHub commit and deployed Worker `smart-agent` version **182** (Version ID `eb80e65d-1cf4-42f7-892a-03b6e99efebe`, Deployment ID `a3723de5-ddec-452a-b200-9ed4d0556a9d`) to **100%** traffic. The Cloudflare build metadata establishes the source commit; production visual/device review, release-marker verification and rollback rehearsal remain open.
 
 ## Acceptance
 
