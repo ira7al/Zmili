@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Lint every GitHub Actions workflow
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/*.yml
+
       - name: Validate Worker JavaScript syntax
         run: node --input-type=module --check < worker.js
 
