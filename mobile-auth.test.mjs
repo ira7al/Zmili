@@ -72,6 +72,7 @@ function makeDb() {
         },
         async all() {
           calls.push({ sql, params, method: "all" });
+          if (sql.startsWith("SELECT COUNT(*) n FROM memories WHERE uid=?")) return { results: [{ n: (memories.get(params[0]) || []).length }] };
           if (sql.startsWith("SELECT id,text,at FROM memories WHERE uid=?")) return { results: memories.get(params[0]) || [] };
           if (sql.startsWith("SELECT kind,info,at FROM events WHERE uid=?")) return { results: [] };
           return { results: [] };
