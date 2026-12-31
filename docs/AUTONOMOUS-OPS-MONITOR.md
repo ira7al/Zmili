@@ -26,9 +26,12 @@ The owner-only Command Center tab `التشغيل الآلي` reads `GET /ops/cy
 
 ## README and GitHub Issue task discovery
 
-`GET /ops/tasks` is owner-only and read-only. It requests a short-lived installation token scoped to `Contents: Read` and `Issues: Read`, reads the current README and up to 50 open issues, and returns normalized task proposals with P0–P3 priority, assignee, affected-file placeholders, implementation plan, test plan, source reference, and empty execution evidence fields. It never creates GitHub issues, writes D1, commits, opens PRs, merges, or deploys. If the GitHub App installation does not grant `Issues: Read`, the endpoint fails closed with a clear setup message; the existing repository editing token permissions remain unchanged.
+`GET /ops/tasks` is owner-only and read-only. It requests a short-lived installation token scoped to `Contents: Read` and `Issues: Read`, scans up to 25 bounded README, CHANGELOG, TODO, and FIXME documents plus up to 50 open issues, and returns normalized task proposals with P0–P3 priority, assignee, affected-file placeholders, implementation plan, test plan, source reference, and empty execution evidence fields. It never creates GitHub issues, writes D1, commits, opens PRs, merges, or deploys. If the GitHub App installation does not grant `Issues: Read`, the endpoint fails closed with a clear setup message; the existing repository editing token permissions remain unchanged.
 
 
 ## Durable task backlog (proposal-only)
 
 The owner can save normalized README and open GitHub Issue proposals using `POST /ops/tasks/import` (dispatched through the owner-only `/ops/tasks` handler). The Worker revalidates the authenticated owner, requires an exact same-origin `Origin`, caps the request at 100 items, validates source/priority/lengths, accepts source URLs only on `github.com/ira7al/Zmili`, and inserts with a unique `(user_id, source, source_id)` key so repeated imports are idempotent. `ops_tasks` stores the task summary, priority, assignee, plan, tests, status, and `approval_status`; `ops_task_events` records each successful import. Reads are always filtered by `user_id`. This is a proposal-only backlog: it does not grant permission to edit source, create a branch, commit, open a PR, merge, or deploy. Those execution permissions must be bound to a separate, exact plan and approval payload in a later stage.
+
+
+Repository document discovery uses the Git Trees API and only downloads matching Markdown/text checklist documents up to 100 KB each, capped at 25 files per scan. A truncated Git tree is surfaced as `treeTruncated`; it is never treated as a complete repository scan.
