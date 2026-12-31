@@ -55,6 +55,7 @@ test("workspace splash sends unauthenticated visitors to GitHub and auto-dismiss
   assert.equal((logoMarkup.match(/<circle/g) || []).length, 13, "logo must retain 11 neural nodes and 2 signal particles");
   assert.ok(!html.includes('$("splash").onclick='));
   assert.ok(html.includes('if(d.name){me=d;$("splash").hidden=true;'));
+  assert.ok(html.includes("#splash[hidden]{display:none!important}"), "hidden splash must override the author display:flex rule");
 });
 
 test("all public GitHub sign-in CTAs explicitly navigate on click and retain href fallback", async () => {
