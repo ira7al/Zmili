@@ -107,6 +107,8 @@ jobs:
         run: node --test tests/agent-runtime-isolation.test.mjs
       - name: Test agent run step history tenant isolation
         run: node --test tests/agent-run-steps-isolation.test.mjs
+      - name: Test audit and step history secret redaction
+        run: node --test tests/agent-audit-redaction.test.mjs
       - name: Test authenticated read-only Command Center and audit tenant isolation
         run: node --test tests/command-center-route-e2e.test.mjs
 
