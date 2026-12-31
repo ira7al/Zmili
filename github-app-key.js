@@ -46,6 +46,20 @@ function wrapPkcs1AsPkcs8(pkcs1) {
   return derSequence(0x30, body);
 }
 
+async function importPkcs8Der(der, cryptoImpl) {
+  try {
+    return await cryptoImpl.subtle.importKey(
+      "pkcs8",
+      der,
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+  } catch {
+    throw new Error("github_app_private_key_invalid");
+  }
+}
+
 export async function importGitHubAppPrivateKey(value, cryptoImpl = globalThis.crypto) {
   if (typeof value !== "string" || !value.trim() || !cryptoImpl?.subtle) {
     throw new Error("github_app_private_key_missing_or_invalid");
@@ -69,7 +83,31 @@ export async function importGitHubAppPrivateKey(value, cryptoImpl = globalThis.c
     .trim();
 
   const header = /^-----BEGIN (RSA )?PRIVATE KEY-----/.exec(pem);
-  if (!header) throw new Error("github_app_private_key_format_invalid");
+  if (!header) {
+    // Some secret stores keep the DER bytes as a single base64 value rather than PEM.
+    const rawDer = decodePemBody(pem);
+    try {
+      const decodedText = new TextDecoder("utf-8", { fatal: true }).decode(rawDer).trim();
+      if (
+        decodedText.startsWith("-----BEGIN ") ||
+        (decodedText.startsWith('"') && decodedText.endsWith('"'))
+      ) {
+        return await importGitHubAppPrivateKey(decodedText, cryptoImpl);
+      }
+    } catch {
+      // Binary DER is expected here; continue with the DER import attempts.
+    }
+    try {
+      return await importPkcs8Der(rawDer, cryptoImpl);
+    } catch {
+      try {
+        return await importPkcs8Der(wrapPkcs1AsPkcs8(rawDer), cryptoImpl);
+      } catch {
+        throw new Error("github_app_private_key_invalid");
+      }
+    }
+  }
+
   const isPkcs1 = header[1] === "RSA ";
   const footer = isPkcs1 ? "-----END RSA PRIVATE KEY-----" : "-----END PRIVATE KEY-----";
   const footerIndex = pem.lastIndexOf(footer);
@@ -80,16 +118,5 @@ export async function importGitHubAppPrivateKey(value, cryptoImpl = globalThis.c
 
   const der = decodePemBody(pem.slice(header[0].length, footerIndex));
   const pkcs8 = isPkcs1 ? wrapPkcs1AsPkcs8(der) : der;
-  try {
-    return await cryptoImpl.subtle.importKey(
-      "pkcs8",
-      pkcs8,
-      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-      false,
-      ["sign"]
-    );
-  } catch {
-    // Never include key material or parser internals in an error/log message.
-    throw new Error("github_app_private_key_invalid");
-  }
+  return importPkcs8Der(pkcs8, cryptoImpl);
 }

@@ -116,3 +116,25 @@ test("GitHub App private key rejects malformed PEM without exposing input", asyn
       !error.message.includes("not-a-key")
   );
 });
+
+
+test("GitHub App private key imports base64-encoded PKCS8 DER", async () => {
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const der = privateKey.export({ type: "pkcs8", format: "der" }).toString("base64");
+  const key = await importGitHubAppPrivateKey(der, webcrypto);
+  assert.deepEqual(key.usages, ["sign"]);
+});
+
+test("GitHub App private key imports base64-encoded PKCS1 DER", async () => {
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const der = privateKey.export({ type: "pkcs1", format: "der" }).toString("base64");
+  const key = await importGitHubAppPrivateKey(der, webcrypto);
+  assert.deepEqual(key.usages, ["sign"]);
+});
+
+test("GitHub App private key imports base64-encoded PEM text", async () => {
+  const pem = createPem("pkcs8");
+  const encodedPem = Buffer.from(pem, "utf8").toString("base64");
+  const key = await importGitHubAppPrivateKey(encodedPem, webcrypto);
+  assert.deepEqual(key.usages, ["sign"]);
+});
