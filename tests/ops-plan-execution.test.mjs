@@ -25,7 +25,8 @@ function makeDb() {
         },
         async run() {
           if (sql.includes("INSERT INTO ops_plan_executions")) {
-            const [approval_id,task_id,user_id,payload_json,payload_hash,status,created_at,expires_at] = args;
+            const [approval_id,task_id,user_id,payload_json,payload_hash,created_at,expires_at] = args;
+            const status = "pending";
             approvals.set(approval_id,{approval_id,task_id,user_id,payload_json,payload_hash,status,created_at,expires_at});
             return {meta:{changes:1}};
           }
