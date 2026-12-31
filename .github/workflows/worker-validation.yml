@@ -37,6 +37,9 @@ jobs:
           npx --yes wrangler@4.177.0 deploy --dry-run --config wrangler.release-audit.jsonc
           npx --yes wrangler@4.177.0 deploy --dry-run --config wrangler.jsonc
 
+      - name: Test five-minute autonomous operations monitor
+        run: node --check ops-manager.js && node --test tests/ops-manager.test.mjs
+
       - name: Check required route handlers are present
         run: |
           node --input-type=module <<'NODE'
