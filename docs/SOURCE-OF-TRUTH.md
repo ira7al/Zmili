@@ -1,8 +1,10 @@
 # Zmili source of truth
 
 **Reviewed:** 2026-12-31  
-**Production Worker:** `smart-agent`, version 76  
-**Production source commit:** `bffb7e76b4d4c81539c921208bfc5ce3ea7142b5`
+**Production Worker:** `smart-agent`, observed version 106 (100% traffic)  
+**Production deployment:** `9c97a313-43ab-4bd5-8564-fc543c405f18`  
+**Production source commit:** **unverified** — Cloudflare version metadata does not expose a Git SHA, and no Cloudflare Builds configuration or trigger is associated with this Worker. Do not infer source identity from deployment timestamps.  
+**Latest verified GitHub main at review:** `03c7da564b0a2abcadb7ace68dceff617566981c`
 
 ## Current production module graph
 
@@ -47,3 +49,12 @@ Do not copy the archive's old `lite/worker.js` over the root Worker and do not d
 ## Remaining source/build work
 
 The current module graph is now documented, but a fully reproducible build/release manifest and end-to-end authenticated acceptance suite remain open. No production Worker deployment was performed by the source-recovery or test-coverage PRs.
+
+
+## Production provenance checkpoint — 2026-12-31
+
+The latest observed Cloudflare deployment is Worker version 106, routed to 100% of traffic. Its version metadata identifies a Wrangler upload but contains no Git commit SHA or build attestation. A read-only Cloudflare Builds lookup for `smart-agent` returned 404 code 12040 (no build configuration), and the Worker trigger list was empty.
+
+Therefore, the current production source cannot be asserted to equal the latest GitHub main commit. Before enabling automated deployment, an owner must connect the confirmed GitHub repository to Cloudflare Builds and provision a dedicated least-privilege build token through the approved secret-management flow. Do not reuse broad personal API tokens, and do not create or expose token values in source control.
+
+The security follow-up PR #103 removed automatic recreation of the `memory.search` grant on each agent run. Its Agent Core and Worker Validation PR checks passed before merge; the merged main commit is `03c7da564b0a2abcadb7ace68dceff617566981c`. A post-merge CI run and a new Cloudflare deployment for this SHA have not yet been verified.
