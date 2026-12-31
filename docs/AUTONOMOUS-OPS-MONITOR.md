@@ -22,3 +22,8 @@ Repository analysis, task creation, proposed patches, PR creation, and release o
 ## Command Center operations history
 
 The owner-only Command Center tab `التشغيل الآلي` reads `GET /ops/cycles` (latest 30 rows by default, maximum 100). The route requires a GitHub-authenticated session and `canAccessRepository(..., "ira7al/Zmili")`; it is read-only and sends `Cache-Control: no-store`. Before the first scheduled cycle creates `ops_cycles`, the endpoint returns HTTP 503 with a clear not-yet-initialized message. No task creation, repository writes, approvals, merges, or deployments are performed by this endpoint.
+
+
+## README and GitHub Issue task discovery
+
+`GET /ops/tasks` is owner-only and read-only. It requests a short-lived installation token scoped to `Contents: Read` and `Issues: Read`, reads the current README and up to 50 open issues, and returns normalized task proposals with P0–P3 priority, assignee, affected-file placeholders, implementation plan, test plan, source reference, and empty execution evidence fields. It never creates GitHub issues, writes D1, commits, opens PRs, merges, or deploys. If the GitHub App installation does not grant `Issues: Read`, the endpoint fails closed with a clear setup message; the existing repository editing token permissions remain unchanged.
