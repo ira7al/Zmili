@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { missionControlApi, missionControlPage, recordAgentUsage } from "../mission-control.js";
 
-function dbProbe({ failedRuns = [] } = {}) {
+function dbProbe({ failedRuns = [], existingProposals = [] } = {}) {
   const calls=[];
-  return {calls,prepare(sql){let params=[];return{bind(...v){params=v;return this},async run(){calls.push({sql,params});return{meta:{changes:1}}},async all(){calls.push({sql,params});return{results:sql.includes("FROM agent_runs")?failedRuns:[]}},async first(){calls.push({sql,params});return{runs:0,input_tokens:0,output_tokens:0,total_tokens:0,estimated_cost_usd:0,priced_runs:0}}}}};
+  return {calls,prepare(sql){let params=[];return{bind(...v){params=v;return this},async run(){calls.push({sql,params});return{meta:{changes:1}}},async all(){calls.push({sql,params});return{results:sql.includes("FROM agent_runs")?failedRuns:sql.includes("FROM repair_proposals")?existingProposals:[]}},async first(){calls.push({sql,params});return{runs:0,input_tokens:0,output_tokens:0,total_tokens:0,estimated_cost_usd:0,priced_runs:0}}}}};
 }
 test("Mission Control page is private and not cacheable",async()=>{
  const r=await missionControlPage();assert.equal(r.status,200);assert.equal(r.headers.get("cache-control"),"no-store");assert.match(await r.text(),/Self-Healing/);
@@ -64,4 +64,16 @@ test("task updates include the authenticated owner in the UPDATE predicate", asy
  const write=DB.calls.find(x=>x.sql.startsWith("UPDATE mission_tasks"));
  assert.match(write.sql,/WHERE task_id=\\? AND user_id=\\?/);
  assert.equal(write.params.at(-1),user.uid);
+});
+
+test("self-healing does not recreate a proposal after a previous decision", async () => {
+ const DB=dbProbe({
+  failedRuns:[{run_id:"run-already-reviewed",goal:"Fix app",status:"failed",updated_at:10,details_json:"{}"}],
+  existingProposals:[{run_id:"run-already-reviewed"}]
+ });
+ const req=new Request("https://zmili.irahal.online/mission/api/self-heal/review",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+ const response=await missionControlApi(req,{DB},{uid:"github:owner-reviewed"});
+ const body=await response.json();
+ assert.equal(body.created,0);
+ assert.equal(DB.calls.filter(x=>x.sql.startsWith("INSERT INTO repair_proposals")).length,0);
 });
