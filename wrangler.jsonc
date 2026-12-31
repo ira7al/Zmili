@@ -18,9 +18,6 @@
       "binding": "RELEASE_AUDIT",
       "class_name": "ReleaseAuditWorkflow",
       "script_name": "zmili-release-audit",
-      "limits": { "steps": 12 },
-      "concurrency": { "limit": 2 },
-      "default_retention": { "success_retention": "3 days", "error_retention": "7 days" }
     }
   ],
   "observability": {
