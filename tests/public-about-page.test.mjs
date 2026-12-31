@@ -39,7 +39,7 @@ test("workspace splash sends unauthenticated visitors to GitHub and auto-dismiss
   const html = await response.text();
   assert.ok(html.includes('<a id="splash" href="/login/github" onclick="window.location.assign(\'/login/github\');return false" aria-label="ابدأ استخدام زميلي">'));
   assert.ok(html.includes("اضغط للبدء</small></a>"));
-  assert.ok(html.includes('if(me){$("splash").hidden=true;return false}return true'));
+  assert.ok(html.includes('if(me){$("splash").hidden=true;return false}window.location.assign("/login/github");return false'));
   assert.ok(html.includes('if(d.name){me=d;$("splash").hidden=true;'));
 });
 
