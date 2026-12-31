@@ -49,7 +49,7 @@ export async function signInWithGitHub(): Promise<MobileSession> {
   }
 
   const callback = Linking.parse(result.url);
-  const callbackPath = String(callback.path || "").replace(/^\\/+/, "");
+  const callbackPath = String(callback.path || "").replace(/^\/+/, "");
   const callbackParams = callback.queryParams || {};
   const returnedState = callbackParams.state;
   const codeValue = callbackParams.code;
