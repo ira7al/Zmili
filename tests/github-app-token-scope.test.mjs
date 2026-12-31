@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPairSync } from "node:crypto";
+import { importGitHubAppPrivateKey } from "../github-app-key.js";
+import { generateKeyPairSync, webcrypto } from "node:crypto";
 import worker from "../worker.js";
 
 function makeEnv() {
@@ -77,4 +78,41 @@ test("GitHub App installation token is limited to the Zmili repository and requi
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+
+function createPem(type) {
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  return privateKey.export({ type, format: "pem" });
+}
+
+test("GitHub App private key imports normal PKCS8 PEM", async () => {
+  const key = await importGitHubAppPrivateKey(createPem("pkcs8"), webcrypto);
+  assert.deepEqual(key.usages, ["sign"]);
+});
+
+test("GitHub App private key imports CRLF PKCS8 PEM", async () => {
+  const pem = createPem("pkcs8").replace(/\n/g, "\r\n");
+  const key = await importGitHubAppPrivateKey(pem, webcrypto);
+  assert.deepEqual(key.usages, ["sign"]);
+});
+
+test("GitHub App private key imports quoted escaped-newline PKCS8 secrets", async () => {
+  const pem = createPem("pkcs8").replace(/\n/g, "\\n");
+  const key = await importGitHubAppPrivateKey(JSON.stringify(pem), webcrypto);
+  assert.deepEqual(key.usages, ["sign"]);
+});
+
+test("GitHub App private key wraps legacy PKCS1 PEM as PKCS8", async () => {
+  const key = await importGitHubAppPrivateKey(createPem("pkcs1"), webcrypto);
+  assert.deepEqual(key.usages, ["sign"]);
+});
+
+test("GitHub App private key rejects malformed PEM without exposing input", async () => {
+  const secretLike = "-----BEGIN PRIVATE KEY-----not-a-key-----END PRIVATE KEY-----";
+  await assert.rejects(
+    () => importGitHubAppPrivateKey(secretLike, webcrypto),
+    (error) => ["github_app_private_key_format_invalid", "github_app_private_key_invalid"].includes(error.message) &&
+      !error.message.includes("not-a-key")
+  );
 });
