@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { missionControlApi, missionControlPage, recordAgentUsage } from "../mission-control.js";
 
-function dbProbe({ failedRuns = [], existingProposals = [] } = {}) {
+function dbProbe({ failedRuns = [], existingProposals = [], changes = 1 } = {}) {
   const calls=[];
-  return {calls,prepare(sql){let params=[];return{bind(...v){params=v;return this},async run(){calls.push({sql,params});return{meta:{changes:1}}},async all(){calls.push({sql,params});return{results:sql.includes("FROM agent_runs")?failedRuns:sql.includes("FROM repair_proposals")?existingProposals:[]}},async first(){calls.push({sql,params});return{runs:0,input_tokens:0,output_tokens:0,total_tokens:0,estimated_cost_usd:0,priced_runs:0}}}}};
+  return {calls,async batch(statements){calls.push({method:"batch",count:statements.length});return Promise.all(statements.map(statement=>statement.run()))},prepare(sql){let params=[];return{bind(...v){params=v;return this},async run(){calls.push({sql,params});return{meta:{changes:1}}},async all(){calls.push({sql,params});return{results:sql.includes("FROM agent_runs")?failedRuns:sql.includes("FROM repair_proposals")?existingProposals:[]}},async first(){calls.push({sql,params});return{runs:0,input_tokens:0,output_tokens:0,total_tokens:0,estimated_cost_usd:0,priced_runs:0}}}}};
 }
 test("Mission Control page is private and not cacheable",async()=>{
  const r=await missionControlPage();assert.equal(r.status,200);assert.equal(r.headers.get("cache-control"),"no-store");assert.match(await r.text(),/Self-Healing/);
@@ -14,7 +14,9 @@ test("mission creation scopes every inserted record to the authenticated user",a
  const req=new Request("https://zmili.irahal.online/mission/api/missions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({goal:"Build a secure website"})});
  const r=await missionControlApi(req,{DB},user),body=await r.json();
  assert.equal(r.status,201);assert.equal(body.taskCount,5);
- const writes=DB.calls.filter(x=>x.sql.startsWith("INSERT INTO"));
+ const batch=DB.calls.find(x=>x.method==="batch");
+ assert.equal(batch.count,6);
+ const writes=DB.calls.filter(x=>x.sql?.startsWith("INSERT INTO"));
  assert.equal(writes.length,6);assert.ok(writes.every(x=>x.params.includes(user.uid)));
 });
 test("sandbox is a dry-run only and rejects arbitrary executable steps",async()=>{
@@ -76,4 +78,18 @@ test("self-healing does not recreate a proposal after a previous decision", asyn
  const body=await response.json();
  assert.equal(body.created,0);
  assert.equal(DB.calls.filter(x=>x.sql.startsWith("INSERT INTO repair_proposals")).length,0);
+});
+
+test("task updates return not-found for records outside the owner scope", async () => {
+ const DB=dbProbe({changes:0}),user={uid:"github:owner-task-missing"};
+ const req=new Request("https://zmili.irahal.online/mission/api/tasks/a1b2c3d4-e5f6-4789-a012-123456789abc",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({status:"done"})});
+ const response=await missionControlApi(req,{DB},user);
+ assert.equal(response.status,404);
+});
+
+test("repair decisions return not-found for missing or already-decided proposals", async () => {
+ const DB=dbProbe({changes:0}),user={uid:"github:owner-proposal"};
+ const req=new Request("https://zmili.irahal.online/mission/api/self-heal/a1b2c3d4-e5f6-4789-a012-123456789abc/approve",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+ const response=await missionControlApi(req,{DB},user);
+ assert.equal(response.status,404);
 });
