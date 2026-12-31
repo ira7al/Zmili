@@ -445,7 +445,15 @@ async function tgReply(env,chat,text){
 async function telegramRoute(req,env,url,ctx){
  if(!env.TELEGRAM_BOT_TOKEN)return json({error:"تليجرام لسه ما اتفعلش"},503);
  // آمن يتنادى من أي حد: بيسجل عنوان الخدمة نفسها بس
- if(url.pathname==="/telegram/setup"){const r=await tg(env,"setWebhook",{url:url.origin+"/telegram/webhook",secret_token:await tgKey(env),allowed_updates:["message"]});const me=r.ok?await tg(env,"getMe",{}):{};return json({ok:!!r.ok,bot:me.result&&me.result.username,error:r.ok?undefined:r.description},r.ok?200:502)}
+ if(url.pathname==="/telegram/setup"){
+  if(req.method!=="POST")return json({error:"method not allowed"},405);
+  if(req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+  const user=await session(req,env);if(!user)return json({error:"سجل دخول بـ GitHub الأول"},401);
+  if(!canAccessRepository(user,env,"ira7al/Zmili"))return json({error:"إعداد Telegram متاح لمالك زميلي فقط"},403);
+  const r=await tg(env,"setWebhook",{url:url.origin+"/telegram/webhook",secret_token:await tgKey(env),allowed_updates:["message"]});
+  const me=r.ok?await tg(env,"getMe",{}):{};
+  return json({ok:!!r.ok,bot:me.result&&me.result.username,error:r.ok?undefined:r.description},r.ok?200:502);
+ }
  if(url.pathname!=="/telegram/webhook"||req.method!=="POST")return json({error:"not found"},404);
  if(req.headers.get("x-telegram-bot-api-secret-token")!==await tgKey(env))return json({error:"مرفوض"},401);
  let u;try{u=await req.json()}catch(e){return json({error:"طلب غير صالح"},400)}
