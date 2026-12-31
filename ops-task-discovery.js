@@ -34,5 +34,5 @@ export function buildOpsTaskCandidates(readme="",issues=[],documents=[]){
   const title=String(issue.title||"GitHub issue #"+issue.number).slice(0,180);
   tasks.push({id:"issue:"+issue.number,source:"GitHub Issue",sourceId:String(issue.number),title,description:String(issue.body||"").slice(0,1200),priority:priorityFor(title,labels),status:"proposed",assignee:issue.assignee?.login||"unassigned",filesAffected:[],plan:["تحليل وصف المشكلة والتعليقات ذات الصلة","تحديد الملفات المتأثرة وخطة الإصلاح","تنفيذ التغيير على فرع منفصل","فتح PR للمراجعة بعد نجاح الاختبارات"],tests:["إضافة اختبار يعيد إنتاج المشكلة","تشغيل الاختبارات المرتبطة وفحوصات CI"],result:null,commitSha:null,sourceUrl:issue.html_url||null,prUrl:null,deploymentUrl:null});
  }
- return tasks.sort((a,b)=>PRIORITY_ORDER[a.priority]-PRIORITY_ORDER[b.priority]||a.source.localeCompare(b.source)||a.title.localeCompare(b.title));
+ return tasks.sort((a,b)=>PRIORITY_ORDER[a.priority]-PRIORITY_ORDER[b.priority]||a.source.localeCompare(b.source)||a.title.localeCompare(b.title)).slice(0,100);
 }
