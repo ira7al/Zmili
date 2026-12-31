@@ -123,3 +123,19 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 - After confirmation, the API uses the installed GitHub App's existing `Contents: Write` and `Pull requests: Write` permissions to create a branch, commit and PR. It never merges or deploys.
 - Protected paths, path traversal, oversized changes, replay, expiry, hash mismatch and cross-owner execution are rejected. Missing App write permission fails closed without a PAT/OAuth fallback.
 - Implementation and owner workflow: [docs/APPROVED-PLAN-EXECUTION.md](docs/APPROVED-PLAN-EXECUTION.md).
+
+---
+
+## نقطة الحفظ الحالية للمشروع — 2026-12-31 (آخر تحديث)
+
+- **آخر Commit على main:** 2cc97259144d1e8b36ccebecbe8b3da88b13f108.
+- **PR #163 مدموج:** تحليل المستودع والمهام تلقائيًا كل خمس دقائق، قراءة محدودة فقط، وحفظ المقترحات في D1 دون تعديل الكود أو إنشاء PR تلقائيًا.
+- **PR #165 مدموج:** نظام تصميم مشترك، ألوان فاتحة/داكنة، دعم RTL/LTR، تحسينات الاستجابة واللمس وإمكانية الوصول، وملفات التصميم العامة مخزنة للعمل دون اتصال.
+- **PR #166 مدموج:** موافقة تنفيذ منفصلة مرتبطة ببصمة SHA-256 لمحتوى الملفات والخطة والاختبارات، صلاحيتها 15 دقيقة، وتنشئ Branch وCommit وPR فقط. لا دمج ولا نشر تلقائي. تتطلب صلاحيات GitHub App الموجودة بالفعل Contents: Write وPull requests: Write؛ وإذا لم تكن ممنوحة، التنفيذ يفشل بأمان.
+- **CI على PR #166:** Worker Validation وAgent Core وAI Router — الثلاثة نجحوا على Commit f1c875baf7dc01b7d5bb17fdfb266627e2db5072 قبل الدمج.
+- **التصميم لم يُنشر بعد:** آخر قراءة Cloudflare أظهرت Worker smart-agent نسخة 170 وحركة 100%، لكن بصمة المصدر لا تزال 7c120728e5419672aa2ddee57990e528131a7754 مع علامة direct-cloudflare-api-20261231-1528. هذا لا يثبت تشغيل الكود الحالي.
+- **النشر الرسمي:** استخدم [Deploy Zmili production (source-attested)](https://github.com/ira7al/Zmili/actions/workflows/deploy-production.yml)، اختر main، واجعل confirm_production=deploy، ثم وافق على بيئة production إن طُلب ذلك. يجب أن يطابق ملخص النشر Commit 2cc97259144d1e8b36ccebecbe8b3da88b13f108 أو أحدث Commit موثق على main. لا تستخدم نشر Cloudflare مباشرًا بديلًا.
+- **اختبارات القبول المتبقية:** حسابان حقيقيان وعزل الذاكرة والصلاحيات، رسالة Telegram فعلية وإعادة الإرسال، تعاون الوكلاء بمزوّد AI حي بعد موافقة سياسة البيانات، PWA على هاتف Android دون اتصال وإشعارات، ترقية APK بمفتاح الإنتاج الأصلي، مقارنة صور التصميم بالمرجع، وإثبات نشر المصدر والتراجع الآمن.
+- **قيود ثابتة:** لا تغيّر الأسرار أو DNS أو Cloudflare bindings، لا توسّع صلاحيات GitHub App، لا ترسل بيانات المحادثات لمزوّد خارجي دون تفعيل صريح للسياسة، لا تنشئ مفتاح APK بديلًا، ولا تحذف بيانات أو تدمج/تنشر دون بوابة الموافقة المناسبة.
+
+**آخر نقطة للمطور التالي:** ابدأ من main عند Commit 2cc97259144d1e8b36ccebecbe8b3da88b13f108. راجع docs/PROJECT-CHECKPOINT.md وdocs/APPROVED-PLAN-EXECUTION.md، ثم شغّل النشر الرسمي الموثّق المصدر بعد التحقق من الأسرار المحمية دون قراءتها، وأكمل اختبارات القبول الواقعية المذكورة أعلاه. لا تعلن 100% قبل وجود أدلة لكل بوابة.
