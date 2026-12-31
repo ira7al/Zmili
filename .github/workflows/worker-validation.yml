@@ -93,6 +93,9 @@ jobs:
       - name: Test authenticated agent run routes end to end
         run: node --test tests/agent-runs-route-e2e.test.mjs
 
+      - name: Test Agent approval input validation
+        run: node --test tests/agent-approval-input-validation.test.mjs
+
       - name: Smoke-test public production pages
         run: |
           set -euo pipefail
