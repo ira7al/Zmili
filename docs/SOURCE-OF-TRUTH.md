@@ -1,12 +1,11 @@
 # Zmili source of truth
 
-**Reviewed:** 2026-12-31 14:25 UTC  
+**Reviewed:** 2026-12-31 14:30 UTC  
 **Canonical repository:** `ira7al/Zmili`  
-**Latest GitHub main commit:** `078d4864c24d5c73228aef6395e8a7045bd9b9a3`  
-**Latest completed source-attested production build:** `d78a3600646cfb15c53ff8875e79b6fbc881c055` (Workers Build `2ff32a58-98dd-4e39-8e20-65f04b618cba`, success)  
-**Production Worker at that attested checkpoint:** version 141 (`6afc13ad-300a-42ef-96a8-8699b42633fa`), 100% traffic under deployment `a1f71b9e-dbbf-4b9a-b2da-d3e9bd0366af`  
-**Current main build:** Workers Build `54e69de6-5a43-44a3-adc0-4c2e85be0c32` queued for commit `078d4864c24d5c73228aef6395e8a7045bd9b9a3` at this checkpoint  
-**Worker source parity:** verified for the latest completed build commit `d78a360...`; the current `078d486...` main commit changes CI configuration only and its production build is still queued.
+**Latest GitHub main commit:** `02e4750462b34d1a631651aa0f3ea99ec5c04d3d`  
+**Latest completed source-attested production build:** `02e4750462b34d1a631651aa0f3ea99ec5c04d3d` (Workers Build `bd713d57-1f8b-4d31-a0cf-b294ba4bebbc`, success)  
+**Production Worker:** version 144 (`198c640b-78ac-4591-bced-4e9ac273651c`), 100% traffic under deployment `aef4da37-20c5-48c1-8d4d-3bcbde3672e6`  
+**Worker source parity:** verified by the successful Git-linked Workers Build for exact current `main` commit; deploy command is pinned to Wrangler `4.177.0`.
 
 
 
@@ -177,3 +176,15 @@ The post-merge Worker Validation run for `1bd0a753d9cc059eaecb10ac11200680fa8354
 - Post-merge Agent Core and Worker Validation both passed on `078d486...`. Cloudflare Build `54e69de6-5a43-44a3-adc0-4c2e85be0c32` was queued for this main commit; do not claim the newer commit is deployed until that build succeeds and its resulting Worker deployment is confirmed.
 - The owner-confirmed splash flow is closed. The remaining authenticated/device acceptance gates are: reload/session persistence and logout; live repository list/branch/file/PR operations; memory CRUD and two-account isolation; approval lifecycle; real Telegram delivery; Android PWA install/update/offline; and production APK signing/update. These cannot be truthfully closed using synthetic CI alone.
 - Objective progress remains `62.5% (25/40)` until the above acceptance evidence is collected. Shared workspace memory and real coordinator/specialist multi-agent execution remain planned, not implemented.
+
+## Latest implementation and deployment checkpoint — 2026-12-31 14:30 UTC
+
+- PR #140 merged as `078d4864c24d5c73228aef6395e8a7045bd9b9a3`, aligning Agent Core test workflow path filters for pushes and pull requests. Agent Core and Worker Validation passed before merge.
+- PR #141 merged as `32e30bd3327b9c79af184cdffbdd3b073d75e907`, refreshing the source/build provenance record.
+- PR #142 merged as `02e4750462b34d1a631651aa0f3ea99ec5c04d3d`. It adds an authenticated `/repo/list` endpoint and a repository picker to the repository workspace. The endpoint uses the existing owner-only session gate and a GitHub App installation token scoped to repository ID `1517327502`; it filters results to `ira7al/Zmili`. This is intentionally not a listing of every repository in the user's GitHub account.
+- PR #142 adds a synthetic end-to-end test for scoped repository listing and verifies non-owner denial. Worker Validation, Agent Core and AI Router checks passed on the PR head; the same three workflows passed on merged main commit `02e4750...`.
+- Cloudflare Workers Build `bd713d57-1f8b-4d31-a0cf-b294ba4bebbc` completed successfully for exact main commit `02e4750462b34d1a631651aa0f3ea99ec5c04d3d`. Production `smart-agent` version 144 (`198c640b-78ac-4591-bced-4e9ac273651c`) is deployed at 100% traffic under deployment `aef4da37-20c5-48c1-8d4d-3bcbde3672e6`.
+- Cloudflare production and preview deploy commands are pinned to Wrangler `4.177.0`, matching Worker Validation.
+- The repository PR workflow remains approval-gated: file changes are staged on a new branch and the owner must approve before the app creates the GitHub PR. Synthetic CI verifies the listing and access boundary, not a real owner-driven PR acceptance.
+- Owner confirmed the production splash CTA opens the application. Remaining owner/device acceptance: reload/session persistence and logout; live repository read/write/branch/PR; memory CRUD and two-account isolation; approval lifecycle; real Telegram delivery; Android PWA install/update/offline; and production APK signing/update. Do not count synthetic tests as completion of these real-world checks.
+- Objective progress remains `62.5% (25/40)` until those acceptance gates are evidenced. Shared workspace memory and real coordinator/specialist multi-agent execution remain planned, not implemented.
