@@ -305,7 +305,7 @@ async function operationsCyclesApi(req,env,url){
   return json({error:"سجل التشغيل لم يبدأ بعد؛ انتظر أول دورة Cron."},503);
  }
 }
-export default{async fetch(req,env,ctx){const url=new URL(req.url);const response=url.pathname==="/ops/cycles"?await operationsCyclesApi(req,env,url):url.pathname==="/ops/tasks"?await operationsTasksApi(req,env,url):await baseWorker.fetch(req,env,ctx);return withSecurityHeaders(response)},async scheduled(controller,env,ctx){ctx.waitUntil(runOperationsCycle(env,{scheduledTime:controller.scheduledTime}).catch(error=>console.error("Zmili ops cycle failed",error?.message||String(error))))}};
+export default{async fetch(req,env,ctx){const url=new URL(req.url);const response=url.pathname==="/ops/cycles"?await operationsCyclesApi(req,env,url):(url.pathname==="/ops/tasks"||url.pathname==="/ops/tasks/import")?await operationsTasksApi(req,env,url):await baseWorker.fetch(req,env,ctx);return withSecurityHeaders(response)},async scheduled(controller,env,ctx){ctx.waitUntil(runOperationsCycle(env,{scheduledTime:controller.scheduledTime}).catch(error=>console.error("Zmili ops cycle failed",error?.message||String(error))))}};
 
 // تعديل المستودعات: بيشتغل بس لو TOKEN_KEY متضاف. الكتابة على فرع جديد + Pull Request.
 const b64=u=>{let s="";for(const c of u)s+=String.fromCharCode(c);return btoa(s)};
