@@ -14,6 +14,8 @@ test("release audit is owner-bound and only reads schema/config/public routes", 
   assert.match(workflow, /inspect-d1-schema/);
   assert.match(workflow, /inspect-runtime-bindings/);
   assert.match(workflow, /probe-public-routes/);
+  assert.match(workflow, /allowedHosts/);
+  assert.match(workflow, /RELEASE_AUDIT_BASE_URL/);
   assert.match(workflow, /sqlite_master/);
   assert.doesNotMatch(workflow, /SELECT \* FROM (memories|sessions|tokens)/i);
   assert.match(workflow, /providers:/);
@@ -33,6 +35,8 @@ test("release audit button is separate from prompt handoff actions", () => {
 });
 
 test("Wrangler declares the release audit workflow binding", () => {
+  assert.doesNotThrow(() => JSON.parse(config));
+  assert.doesNotThrow(() => JSON.parse(workflowConfig));
   assert.match(config, /"name": "zmili-release-audit"/);
   assert.match(config, /"binding": "RELEASE_AUDIT"/);
   assert.match(config, /"class_name": "ReleaseAuditWorkflow"/);
