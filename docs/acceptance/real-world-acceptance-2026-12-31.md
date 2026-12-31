@@ -20,4 +20,4 @@ This file is an evidence ledger, not a declaration that the listed checks passed
 ## Evidence rules
 - Attach timestamps, commit/build identifiers, sanitized screenshots or logs, and test account labels (never tokens, cookies, private keys, or raw personal data).
 - A simulated test is labeled synthetic; it is not real-account acceptance.
-- Keep the objective score at 62.5% (25/40) until the acceptance evidence above is collected and reviewed.
+- Current verified score: 65.0% (26/40). One unit was added for exact main-commit-to-Cloudflare-build/deployment provenance; all real-user/device acceptance items above remain open.
