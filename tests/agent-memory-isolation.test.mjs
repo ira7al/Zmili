@@ -81,3 +81,33 @@ test("memory search never exposes another user's notes to the model", async () =
   const bobQuery = bobDb.calls.find((x) => x.method === "all" && x.sql.includes("SELECT text,at FROM memories"));
   assert.equal(bobQuery.params[0], "github:bob");
 });
+
+
+test("a revoked memory-search grant stays revoked when a new agent run starts", async () => {
+  const DB = makeDb([], [
+    { user_id: "github:alice", tool_name: "memory.search", scope: "read:own_memory", revoked_at: 123 },
+  ]);
+  const result = await runSharedAgent({
+    env: { DB },
+    userId: "github:alice",
+    channel: "web",
+    conversationId: "revoked-grant-test",
+    messages: [{ role: "user", content: "ابحث عن marker" }],
+    ask: async () => ({
+      response: JSON.stringify({ type: "tool_call", tool: "memory.search", input: { query: "marker" } }),
+      provider: "test",
+    }),
+  });
+
+  assert.equal(result.status, "blocked");
+  const grantCheck = DB.calls.find((call) =>
+    call.method === "first" && call.sql.includes("SELECT 1 ok FROM tool_grants")
+  );
+  assert.ok(grantCheck, "the runtime must check the existing grant");
+  assert.deepEqual(grantCheck.params, ["github:alice", "memory.search", "read:own_memory"]);
+  assert.equal(
+    DB.calls.some((call) => call.sql.includes("INSERT OR IGNORE INTO tool_grants")),
+    false,
+    "starting a run must never recreate a revoked grant",
+  );
+});
