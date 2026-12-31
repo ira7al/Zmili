@@ -278,12 +278,16 @@ async function operationsTasksApi(req,env,url){
  }
  try{
   const tree=await gh(token,"/repos/ira7al/Zmili/git/trees/main?recursive=1");
-  const candidates=(tree?.tree||[]).filter(item=>item.type==="blob"&&/^(?:.*\\/)?(?:README(?:\\.[^/]*)?|CHANGELOG(?:\\.[^/]*)?|TODO(?:\\.[^/]*)?|FIXME(?:\\.[^/]*)?)$/i.test(item.path||"")&&(Number(item.size)||0)<=100000).slice(0,25);
+  const candidates=(tree?.tree||[]).filter(item=>{
+   const base=String(item.path||"").split("/").pop()||"";
+   const stem=base.split(".")[0].toUpperCase();
+   return item.type==="blob"&&["README","CHANGELOG","TODO","FIXME"].includes(stem)&&(Number(item.size)||0)<=100000;
+  }).slice(0,25);
   const docs=await Promise.all(candidates.map(async item=>{
    const path=item.path.split("/").map(encodeURIComponent).join("/");
    const file=await gh(token,"/repos/ira7al/Zmili/contents/"+path+"?ref=main");
    if(!file||file.encoding!=="base64"||typeof file.content!=="string")return null;
-   return {path:item.path,content:new TextDecoder("utf-8",{fatal:true}).decode(unb64(file.content.replace(/\\n/g,"")))};
+   return {path:item.path,content:new TextDecoder("utf-8",{fatal:true}).decode(unb64(file.content.replaceAll("\n","")))};
   }));
   const issues=await gh(token,"/repos/ira7al/Zmili/issues?state=open&per_page=50");
   const validDocs=docs.filter(Boolean);
