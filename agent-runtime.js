@@ -16,11 +16,11 @@ const schema=[
 export function redactAuditText(value){
  if(typeof value!=="string")return value;
  return value
-  .replace(/\\bBearer\\s+[A-Za-z0-9._~+\\/-]+=*/gi,"Bearer [REDACTED]")
-  .replace(/\\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\\b/g,"[REDACTED]")
-  .replace(/(["']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|authorization|cookie)["']?\\s*[:=]\\s*)(?:"[^"]*"|'[^']*'|[^\\s,;]+)/gi,"$1[REDACTED]")
-  .replace(/([?&](?:access_token|refresh_token|api_key|token|code)=)[^&#\\s]+/gi,"$1[REDACTED]")
-  .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,"[REDACTED PRIVATE KEY]");
+  .replace(/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/gi,"Bearer [REDACTED]")
+  .replace(/\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b/g,"[REDACTED]")
+  .replace(/(["']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|authorization|cookie)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,"$1[REDACTED]")
+  .replace(/([?&](?:access_token|refresh_token|api_key|token|code)=)[^&#\s]+/gi,"$1[REDACTED]")
+  .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,"[REDACTED PRIVATE KEY]");
 }
 function sanitizeAuditDetails(value){
  if(typeof value==="string")return redactAuditText(value);
