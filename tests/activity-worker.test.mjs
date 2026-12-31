@@ -133,3 +133,8 @@ test("hourly scheduled event runs the sync through waitUntil", async () => {
   assert.ok(pending instanceof Promise);
   await pending;
 });
+
+test("activity API rejects non-GET methods", async () => {
+  const response = await worker.fetch(new Request("https://zmili.irahal.online/activity/api", { method: "POST" }), { DB: makeDb() });
+  assert.equal(response.status, 405);
+});
