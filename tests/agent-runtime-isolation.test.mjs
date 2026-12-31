@@ -178,6 +178,7 @@ function makeGrantDb() {
     ],
     audit: [],
     batches: [],
+    queries: [],
   };
   const db = {
     state,
@@ -195,6 +196,7 @@ function makeGrantDb() {
           return null;
         },
         async all() {
+          state.queries.push({ sql, params });
           if (sql.includes("FROM tool_registry")) return { results: state.tools };
           if (sql.includes("FROM tool_grants WHERE user_id=?")) {
             return { results: state.grants.filter((item) => item.user_id === params[0]) };
@@ -236,10 +238,10 @@ test("tool grants are listed only for the requested user", async () => {
   const alice = await listAgentTools({ DB }, "alice");
   const aliceGrant = alice.find((item) => item.name === "memory.search").grants;
   assert.deepEqual(aliceGrant, [{ scope: "read:own_memory", active: true, revokedAt: null }]);
-  const query = DB.state.grants;
-  assert.equal(query.filter((item) => item.user_id === "bob").length, 1);
-  const grantQuery = DB.prepare("SELECT tool_name,scope,revoked_at FROM tool_grants WHERE user_id=?").bind("alice");
+  const grantQuery = DB.state.queries.find((item) => item.sql.includes("FROM tool_grants"));
+  assert.match(grantQuery.sql, /WHERE user_id=\\?/);
   assert.equal(grantQuery.params[0], "alice");
+  assert.equal(DB.state.grants.filter((item) => item.user_id === "bob").length, 1);
 });
 
 test("revoking a tool grant changes only that user's row and records an owner-scoped audit event", async () => {
