@@ -76,5 +76,5 @@ test("release audit includes public application route probes and gates success o
   for (const route of ["/login/github", "/callback/github", "/repo", "/integrations", "/permissions", "/about", "/chat", "/ai/status"]) {
     assert.ok(workflow.includes(route), "missing application route probe: " + route);
   }
-  assert.match(workflow, /appRoutes\\.every\\(x\\s*=>\\s*x\\.ok\\)/);
+  assert.match(workflow, /appRoutes\.every\(x\s*=>\s*x\.ok\)/);
 });
