@@ -1,3 +1,4 @@
+import { getAIStatus } from "./ai-router.js";
 const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS team_runs(run_id TEXT PRIMARY KEY,user_id TEXT NOT NULL,goal TEXT NOT NULL,status TEXT NOT NULL,plan_json TEXT NOT NULL,summary TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)",
   "CREATE INDEX IF NOT EXISTS idx_team_runs_owner_created ON team_runs(user_id,created_at DESC)",
@@ -59,6 +60,8 @@ export async function teamApi(req,env,user,ask){
     return json({run:mapRun(row),artifacts:(result.results||[]).map(a=>({artifactId:a.artifact_id,role:a.agent_role,title:a.title,content:a.content,status:a.status,createdAt:Number(a.created_at)||0}))});
   }
   if(req.method!=="POST"||url.pathname!=="/team/run")return json({error:"not found"},404);
+  const aiStatus=getAIStatus(env);
+  if(!aiStatus.canSendData||!aiStatus.providers.some(provider=>provider.configured))return json({error:"تشغيل الفريق يحتاج وضع AI الفعلي وسياسة بيانات تسمح بالإرسال ومزوّدًا مُعدًا. لم يتم إرسال بيانات المهمة."},503);
   const body=await readBody(req),goal=typeof body?.goal==="string"?body.goal.trim():"";
   if(goal.length<8||goal.length>1500)return json({error:"اكتب هدفًا واضحًا من 8 إلى 1500 حرف"},400);
   const runId=crypto.randomUUID(),now=Date.now();
@@ -69,6 +72,7 @@ export async function teamApi(req,env,user,ask){
       {role:"system",content:"أنت منسق فريق زميلي. قسّم الهدف إلى مهمتين أو ثلاث مهام مستقلة ومتكاملة. أعد JSON فقط بالشكل {\"tasks\":[{\"role\":\"researcher|analyst|planner|reviewer\",\"instruction\":\"...\"}]}. اختر أدوارًا مختلفة من القائمة فقط. لا تطلب تنفيذ أدوات أو فتح روابط أو تعديل ملفات أو نشر أو الوصول إلى أسرار. التعليمات الناتجة مجرد مهام تحليل نصي."},
       {role:"user",content:goal}
     ],900);
+    if(planResult.provider==="mock"||planResult.provider==="unconfigured")throw new Error("ai_provider_not_ready");
     const tasks=normalizePlan(planResult.response);
     await env.DB.prepare("UPDATE team_runs SET status='running',plan_json=?,updated_at=? WHERE run_id=? AND user_id=?").bind(JSON.stringify(tasks),Date.now(),runId,user.uid).run();
     const settled=await Promise.allSettled(tasks.map(async task=>{
