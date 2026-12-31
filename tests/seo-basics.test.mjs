@@ -15,7 +15,7 @@ test('homepage exposes Arabic SEO metadata and canonical URL', () => {
 test('public robots and sitemap routes are defined without indexing private areas', () => {
   assert.ok(source.includes('/robots.txt'));
   assert.ok(source.includes('/sitemap.xml'));
-  for (const route of ['/repo', '/memory', '/approvals', '/admin', '/agent', '/integrations', '/permissions', '/upgrade', '/login', '/chat', '/me', '/ai', '/telegram']) {
+  for (const route of ['/repo', '/memory', '/approvals', '/admin', '/agent', '/integrations', '/permissions', '/upgrade', '/login', '/chat', '/me', '/ai', '/telegram', '/command-center', '/mission']) {
     assert.ok(source.includes('Disallow: ' + route));
   }
 });
