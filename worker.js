@@ -65,7 +65,7 @@ const baseWorker={async fetch(req,env,ctx){
  if(path==="/integrations/api"&&req.method==="GET"){
   const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
   const sessionCookie=cookie(req,"zs"),tokenRow=env.TOKEN_KEY&&sessionCookie?await env.DB.prepare("SELECT hash FROM tokens WHERE hash=?").bind(await sha(sessionCookie)).first():null;
-  return json({items:getConnectorStatuses(env,{githubTokenStored:!!tokenRow})});
+  return json({items:getConnectorStatuses(env,{githubTokenStored:!!tokenRow}),ai:getAIStatus(env)});
  }
  if(path.startsWith("/agent/")){
   const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
