@@ -1,0 +1,27 @@
+{
+  "name": "zmili-activity",
+  "main": "activity-worker.js",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": false,
+  "preview_urls": false,
+  "ai": { "binding": "AI" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "smart-db",
+      "database_id": "d030bc3a-8113-45eb-92b6-20c3dd519f49"
+    }
+  ],
+  "services": [
+    {
+      "binding": "SMART_AGENT",
+      "service": "smart-agent",
+      "entrypoint": "ActivityBridge"
+    }
+  ],
+  "triggers": { "crons": ["0 * * * *"] },
+  "observability": {
+    "redact_query_string": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true }
+  }
+}
