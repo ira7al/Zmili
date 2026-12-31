@@ -196,7 +196,7 @@ jobs:
               home.includes('<button id="splash"'),
             'production homepage must expose a GitHub sign-in entry point'
           );
-          const ctas = [...about.matchAll(/<a\\b[^>]*href="\\/login\\/github"[^>]*>/g)];
+          const ctas = about.split("<a").slice(1).map(part => "<a" + part.split(">")[0] + ">").filter(tag => tag.includes('href="/login/github"'));
           assert.equal(ctas.length, 3, 'header, hero and final production CTAs must use the existing OAuth route');
           assert.ok(ctas.every(([tag]) => !tag.includes('onclick=')), 'native links must not depend on inline click handlers');
           console.log('Production 3D page and native GitHub OAuth links verified.');
