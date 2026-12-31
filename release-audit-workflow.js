@@ -19,7 +19,9 @@ const REQUIRED_INDEXES = [
 
 export class ReleaseAuditWorkflow extends WorkflowEntrypoint {
   async run(event, step) {
-    const requestedBy = String(event.payload?.requestedBy || "");
+    let payload = event.payload || {};
+    if (typeof payload === "string") { try { payload = JSON.parse(payload); } catch { payload = {}; } }
+    const requestedBy = String(payload?.requestedBy || "");
     const ownerId = String(this.env.GITHUB_REPO_OWNER_ID || "").trim();
 
     await step.do("authorize-owner", async () => {
