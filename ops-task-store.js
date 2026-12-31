@@ -28,7 +28,7 @@ export async function importOpsTaskCandidates(db,userId,candidates=[]){
  let imported=0;
  for(const item of candidates){
   if(!item||!["README.md","CHANGELOG","TODO/FIXME","GitHub Issue"].includes(item.source))continue;
-  const sourceId=bounded(String(item.sourceId??""),80);
+  const sourceId=bounded(String(item.sourceId??""),300);
   const title=bounded(item.title,180);
   const priority=["P0","P1","P2","P3"].includes(item.priority)?item.priority:"P2";
   if(!sourceId||!title)continue;
