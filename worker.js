@@ -333,7 +333,9 @@ async function operationsCyclesApi(req,env,url){
  const requested=Number(url.searchParams.get("limit"))||30,limit=Math.max(1,Math.min(100,Math.floor(requested)));
  try{
   const result=await env.DB.prepare("SELECT cycle_id,status,checks_json,created_at FROM ops_cycles ORDER BY created_at DESC LIMIT ?").bind(limit).all();
-  return json({items:result.results||[]});
+  let discoveryItems=[];
+  try{const discovery=await env.DB.prepare("SELECT cycle_id,status,documents_scanned,candidates_found,tasks_imported,tree_truncated,error,created_at FROM ops_discovery_cycles ORDER BY created_at DESC LIMIT ?").bind(limit).all();discoveryItems=discovery.results||[]}catch{}
+  return json({items:result.results||[],discoveryItems});
  }catch(error){
   console.warn("ops_cycles_read_unavailable",String(error?.message||error).slice(0,120));
   return json({error:"سجل التشغيل لم يبدأ بعد؛ انتظر أول دورة Cron."},503);
