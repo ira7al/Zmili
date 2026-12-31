@@ -284,10 +284,10 @@ test("approval side effects are gated by the preceding D1 write", async () => {
   const batch = DB.calls.find((call) => call.method === "batch");
   assert.ok(batch);
   assert.equal(batch.statements.length, 4);
-  assert.match(batch.statements[0].sql, /UPDATE agent_approvals.*status=\\x27pending\\x27/);
-  assert.match(batch.statements[1].sql, /INSERT INTO memories.*WHERE changes\\(\\)=1/);
-  assert.match(batch.statements[2].sql, /UPDATE agent_runs.*AND changes\\(\\)=1/);
-  assert.match(batch.statements[3].sql, /INSERT INTO audit_events.*WHERE changes\\(\\)=1/);
+  assert.ok(batch.statements[0].sql.includes("UPDATE agent_approvals") && batch.statements[0].sql.includes("status='pending'"));
+  assert.ok(batch.statements[1].sql.includes("INSERT INTO memories") && batch.statements[1].sql.includes("WHERE changes()=1"));
+  assert.ok(batch.statements[2].sql.includes("UPDATE agent_runs") && batch.statements[2].sql.includes("AND changes()=1"));
+  assert.ok(batch.statements[3].sql.includes("INSERT INTO audit_events") && batch.statements[3].sql.includes("WHERE changes()=1"));
 });
 
 test("a replayed approval cannot repeat side effects after the pending-state compare-and-set loses", async () => {
@@ -308,8 +308,8 @@ test("a replayed approval cannot repeat side effects after the pending-state com
   assert.deepEqual(result, { ok: false, error: "الموافقة انتهت أو أُلغيت أو وصلت الذاكرة للحد الأقصى" });
   const batch = DB.calls.find((call) => call.method === "batch");
   assert.ok(batch);
-  assert.match(batch.statements[0].sql, /status=\\x27pending\\x27.*expires_at>=\\?/);
-  assert.match(batch.statements[1].sql, /WHERE changes\\(\\)=1/);
-  assert.match(batch.statements[2].sql, /AND changes\\(\\)=1/);
-  assert.match(batch.statements[3].sql, /WHERE changes\\(\\)=1/);
+  assert.ok(batch.statements[0].sql.includes("status='pending'") && batch.statements[0].sql.includes("expires_at>=?"));
+  assert.ok(batch.statements[1].sql.includes("WHERE changes()=1"));
+  assert.ok(batch.statements[2].sql.includes("AND changes()=1"));
+  assert.ok(batch.statements[3].sql.includes("WHERE changes()=1"));
 });
