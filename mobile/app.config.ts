@@ -7,7 +7,6 @@ const config: ExpoConfig = {
   scheme: "zmili",
   orientation: "portrait",
   userInterfaceStyle: "dark",
-  newArchEnabled: true,
   ios: {
     supportsTablet: true,
     bundleIdentifier: "online.irahal.zmili",
