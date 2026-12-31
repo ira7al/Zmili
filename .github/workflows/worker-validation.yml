@@ -54,6 +54,8 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
           const source = readFileSync('worker.js', 'utf8');
+          const mobileAuthSource = readFileSync('mobile-auth.js', 'utf8');
+          const allSource = source + '\n' + mobileAuthSource;
           const required = [
             '(login|callback)',
             '/chat',
@@ -77,7 +79,7 @@ jobs:
             '/mobile/auth/me',
             '/mobile/auth/revoke'
           ];
-          const missing = required.filter(route => !source.includes(route));
+          const missing = required.filter(route => !allSource.includes(route));
           if (missing.length) {
             console.error('Missing route markers:', missing.join(', '));
             process.exit(1);
