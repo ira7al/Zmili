@@ -173,7 +173,6 @@ export async function completeMobileOAuth(request, env, url) {
     "SELECT app_state,code_challenge,redirect_uri,expires_at FROM mobile_auth_flows WHERE state_hash=? AND expires_at>?",
   ).bind(await sha256(state), now).first();
   if (!flow) return null;
-  const discardFlow = () => env.DB.prepare("DELETE FROM mobile_auth_flows WHERE state_hash=?").bind(await sha256(state)).run();
   if (cookie(request, "zo") !== state) {
     await env.DB.prepare("DELETE FROM mobile_auth_flows WHERE state_hash=?").bind(await sha256(state)).run();
     return json({ error: "oauth_state_mismatch" }, 400);
