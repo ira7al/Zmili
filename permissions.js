@@ -27,21 +27,26 @@ async function load(){
    const card=el("article"),title=el("h2","",tool.name),meta=el("div","meta",tool.description+" · مستوى الخطورة: "+tool.risk+" · "+(tool.enabled?"الأداة مفعّلة على مستوى الخدمة":"الأداة معطّلة على مستوى الخدمة"));
    card.append(title,meta);
    if(!(tool.grants||[]).length)card.append(el("div","meta","لا توجد صلاحيات شخصية مسجلة لهذه الأداة."));
-   for(const grant of tool.grants||[]){
-    const row=el("div","grant"),scope=el("span","",grant.scope+(grant.active?" — نشطة":" — ملغاة"));
+   const grants=tool.grants||[];
+   for(const scopeName of tool.availableScopes||[]){
+    const grant=grants.find(item=>item.scope===scopeName);
+    const active=!!grant?.active;
+    const row=el("div","grant"),scope=el("span","",scopeName+(active?" — نشطة":grant?" — ملغاة":" — غير ممنوحة"));
     row.append(scope);
-    if(grant.active){
-     const button=el("button","danger","إلغاء الصلاحية");
-     button.addEventListener("click",async()=>{
-      button.disabled=true;
-      try{
-       const response=await fetch("/agent/tools/"+encodeURIComponent(tool.name)+"/revoke",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({scope:grant.scope})});
-       const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"تعذر إلغاء الصلاحية");
-       await load();
-      }catch(e){$("message").textContent=e.message;button.disabled=false}
-     });
-     row.append(button);
-    }
+    const button=el("button",active?"danger":"",active?"إلغاء الصلاحية":"منح الصلاحية");
+    button.addEventListener("click",async()=>{
+     button.disabled=true;
+     try{
+      const action=active?"revoke":"grant";
+      const response=await fetch("/agent/tools/"+encodeURIComponent(tool.name)+"/"+action,{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({scope:scopeName})});
+      const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"تعذر تحديث الصلاحية");
+      await load();
+     }catch(e){$("message").textContent=e.message;button.disabled=false}
+    });
+    row.append(button);card.append(row);
+   }
+   for(const grant of grants.filter(item=>!(tool.availableScopes||[]).includes(item.scope))){
+    const row=el("div","grant",grant.scope+" — نطاق غير متاح حاليًا");
     card.append(row);
    }
    $("list").append(card);
