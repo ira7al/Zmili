@@ -29,3 +29,15 @@ test("task extraction handles empty or untrusted source data",()=>{
  assert.equal(tasks.length,1);
  assert.equal(tasks[0].title,"<script>alert(1)</script>");
 });
+
+test("README, changelog and TODO/FIXME documents are all normalized as task sources",()=>{
+ const tasks=buildOpsTaskCandidates("",[],[
+  {path:"README.md",content:"# Roadmap\\n- [ ] Add search"},
+  {path:"docs/CHANGELOG.md",content:"TODO: document rollback"},
+  {path:"docs/TODO.md",content:"FIXME: isolate user sessions"}
+ ]);
+ assert.equal(tasks.length,3);
+ assert.deepEqual(new Set(tasks.map(x=>x.source)),new Set(["README.md","CHANGELOG","TODO/FIXME"]));
+ assert.ok(tasks.every(x=>x.sourceUrl.startsWith("https://github.com/ira7al/Zmili/blob/main/")));
+ assert.ok(tasks.every(x=>x.sourceId.includes(":")));
+});
