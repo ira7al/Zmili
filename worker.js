@@ -90,6 +90,7 @@ const baseWorker={async fetch(req,env,ctx){
   return json({items:getConnectorStatuses(env,{githubTokenStored:!!tokenRow}),ai:getAIStatus(env)});
  }
  if(path.startsWith("/agent/")){
+  if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
   const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
   if(path==="/agent/runs"&&req.method==="GET")return json({items:await listAgentRuns(env,u.uid)});
   if(path==="/agent/approvals"&&req.method==="GET")return json({items:await listAgentApprovals(env,u.uid)});
