@@ -32,7 +32,7 @@ function makeDb() {
         async all() {
           calls.push({ method: "all", sql, params });
           if (sql.includes("FROM agent_steps")) {
-            return { results: steps.filter((row) => row.run_id === params[0] && row.user_id === params[1]) };
+            return { results: steps.filter((row) => row.run_id === params[0] && row.user_id === params[1]).map((row) => ({ id: row.id, stepIndex: row.step_index, eventType: row.event_type, tool: row.tool_name, status: row.status, detailsJson: row.details_json, createdAt: row.created_at })) };
           }
           return { results: [] };
         },
