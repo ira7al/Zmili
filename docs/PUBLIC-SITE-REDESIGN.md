@@ -33,3 +33,12 @@ No secrets, OAuth scopes, GitHub App permissions, D1 schema/data, DNS, Cloudflar
 
 - Automated tests cover the page route, section structure, native OAuth links, Three.js pin, WebGL creation, scroll morph, fallback markers, reduced motion and cosmic design-system assets.
 - Still required after merge: desktop and Android screenshots, real WebGL fallback test on a low-power device, Arabic/English visual review, accessibility audit, performance profiling, production source attestation and rollback rehearsal.
+
+
+## Final verification addendum — 2026-12-31
+
+- The shared design-system client now detects `body.cosmic-landing`, forces `data-theme=dark` and skips injecting the workspace theme toggle. The landing body overrides inherited tokens with its own near-black, gold and blue palette.
+- Arabic switching now preserves the outlined heading markup and covers execution steps, specialist agents, integrations, project labels, memory nodes and operations cards.
+- Main CI passed (Worker Validation and Agent Core). Cloudflare Build `a03a048f-92f0-454e-94d6-66ae8553795b` succeeded from exact main commit `71ba3417ebdf63a76be13dedf82d2f7ad75c4e80`; Worker version 184 receives 100% traffic.
+- Live page scrape: HTTP 200; dark theme active; no workspace theme toggle; Three.js r180 marker present; requested sections and Arabic labels present.
+- Device-level visual, accessibility, performance and rollback acceptance remains open.
