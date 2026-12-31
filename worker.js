@@ -60,6 +60,28 @@ const baseWorker={async fetch(req,env,ctx){
  if(path==="/ai/status"&&req.method==="GET"){const owner=!!env.API_KEY&&req.headers.get("x-api-key")===env.API_KEY;const user=owner?null:await session(req,env);if(!owner&&!user)return json({error:"سجل دخول بـ GitHub الأول"},401);return json(getAIStatus(env))}
  if(path==="/me"){const u=await session(req,env);return json(u?{name:u.name,repo:!!env.TOKEN_KEY,left:Math.max(0,USER_LIMIT-await used(env,u.uid))}:{})}
  if(path==="/upgrade"&&req.method==="GET"){const u=await session(req,env);if(!u)return go("/login/github");return upgradePage()}
+ if(path==="/upgrade/health"&&req.method==="POST"){
+  const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
+  if(!canAccessRepository(u,env,"ira7al/Zmili"))return json({error:"فحص الإصدار متاح لمالك زميلي فقط"},403);
+  if(req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+  if(!env.RELEASE_AUDIT)return json({error:"فحص الإصدار غير مهيأ"},503);
+  try{
+   const id="audit-"+crypto.randomUUID();
+   const instance=await env.RELEASE_AUDIT.create({id,params:{requestedBy:u.uid}});
+   return json({id:instance.id,status:"queued"},202);
+  }catch{return json({error:"تعذر بدء فحص الإصدار"},503)}
+ }
+ const auditStatus=path.match(/^\/upgrade\/health\/([a-z0-9_-]{1,100})$/i);
+ if(auditStatus&&req.method==="GET"){
+  const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
+  if(!canAccessRepository(u,env,"ira7al/Zmili"))return json({error:"فحص الإصدار متاح لمالك زميلي فقط"},403);
+  if(!env.RELEASE_AUDIT)return json({error:"فحص الإصدار غير مهيأ"},503);
+  try{
+   const state=await env.RELEASE_AUDIT.get(auditStatus[1]).status();
+   const status=String(state.status||"unknown");
+   return json({id:auditStatus[1],status,output:status==="complete"?(state.output||null):null,error:["errored","terminated"].includes(status)?"workflow_failed":null});
+  }catch{return json({error:"فحص الإصدار غير موجود"},404)}
+ }
  if(path==="/integrations"&&req.method==="GET"){const u=await session(req,env);if(!u)return go("/login/github");return integrationsPage()}
  if(path==="/permissions"&&req.method==="GET"){const u=await session(req,env);if(!u)return go("/login/github");return permissionsPage()}
  if(path==="/integrations/api"&&req.method==="GET"){

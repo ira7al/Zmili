@@ -12,6 +12,17 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "smart-db", "database_id": "d030bc3a-8113-45eb-92b6-20c3dd519f49" }
   ],
+  "workflows": [
+    {
+      "name": "zmili-release-audit",
+      "binding": "RELEASE_AUDIT",
+      "class_name": "ReleaseAuditWorkflow",
+      "script_name": "zmili-release-audit",
+      "limits": { "steps": 12 },
+      "concurrency": { "limit": 2 },
+      "default_retention": { "success_retention": "3 days", "error_retention": "7 days" }
+    }
+  ],
   "observability": {
     "redact_query_string": true,
     "logs": {
