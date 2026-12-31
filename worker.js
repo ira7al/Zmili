@@ -241,7 +241,7 @@ async function githubAppToken(env){
  const unsigned=enc({alg:"RS256",typ:"JWT"})+"."+enc({iat:now-30,exp:now+540,iss:appId});
  const signature=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
  const jwt=unsigned+"."+b64url(new Uint8Array(signature));
- const r=await fetch("https://api.github.com/app/installations/"+encodeURIComponent(installationId)+"/access_tokens",{method:"POST",headers:{authorization:"Bearer "+jwt,"user-agent":"ZMILI","accept":"application/vnd.github+json","content-type":"application/json"},body:"{}"});
+ const r=await fetch("https://api.github.com/app/installations/"+encodeURIComponent(installationId)+"/access_tokens",{method:"POST",headers:{authorization:"Bearer "+jwt,"user-agent":"ZMILI","accept":"application/vnd.github+json","content-type":"application/json"},body:JSON.stringify({repository_ids:[1517327502],permissions:{contents:"write",pull_requests:"write"}})});
  const d=await r.json();if(!r.ok||!d.token)throw new Error("تعذر إصدار Installation Token ("+r.status+")");
  return d.token;
 }
