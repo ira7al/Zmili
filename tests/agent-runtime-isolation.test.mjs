@@ -7,6 +7,7 @@ import {
   decideAgentApproval,
   cancelAgentRun,
   listAgentTools,
+  grantAgentTool,
   revokeAgentToolGrant,
 } from "../agent-runtime.js";
 
@@ -190,7 +191,7 @@ function makeGrantDb() {
         bind(...values) { params = values; return this; },
         async run() { return { meta: { changes: 0 } }; },
         async first() {
-          if (sql.includes("SELECT name FROM tool_registry WHERE name=?")) {
+          if (sql.includes("FROM tool_registry WHERE name=?")) {
             return state.tools.find((item) => item.name === params[0]) || null;
           }
           return null;
@@ -207,15 +208,27 @@ function makeGrantDb() {
     },
     async batch(statements) {
       const update = statements[0];
-      const [revokedAt, userId, toolName, scope] = update.params;
-      const grant = state.grants.find((item) =>
-        item.user_id === userId &&
-        item.tool_name === toolName &&
-        item.scope === scope &&
-        item.revoked_at == null
-      );
-      if (grant) grant.revoked_at = revokedAt;
-      const changes = grant ? 1 : 0;
+      let changes = 0;
+      if (update.sql.includes("INSERT INTO tool_grants")) {
+        const [userId, toolName, scope, createdAt] = update.params;
+        const grant = state.grants.find((item) =>
+          item.user_id === userId && item.tool_name === toolName && item.scope === scope
+        );
+        if (!grant) {
+          state.grants.push({ user_id: userId, tool_name: toolName, scope, revoked_at: null, created_at: createdAt });
+          changes = 1;
+        } else if (grant.revoked_at != null) {
+          grant.revoked_at = null;
+          grant.created_at = createdAt;
+          changes = 1;
+        }
+      } else {
+        const [revokedAt, userId, toolName, scope] = update.params;
+        const grant = state.grants.find((item) =>
+          item.user_id === userId && item.tool_name === toolName && item.scope === scope && item.revoked_at == null
+        );
+        if (grant) { grant.revoked_at = revokedAt; changes = 1; }
+      }
       if (changes) {
         const audit = statements[1];
         state.audit.push({
@@ -238,11 +251,53 @@ test("tool grants are listed only for the requested user", async () => {
   const alice = await listAgentTools({ DB }, "alice");
   const aliceGrant = alice.find((item) => item.name === "memory.search").grants;
   assert.deepEqual(aliceGrant, [{ scope: "read:own_memory", active: true, revokedAt: null }]);
+  assert.deepEqual(alice.find((item) => item.name === "memory.search").availableScopes, ["read:own_memory"]);
   const grantQuery = DB.state.queries.find((item) => item.sql.includes("FROM tool_grants"));
   assert.match(grantQuery.sql, /WHERE user_id=\\?/);
   assert.equal(grantQuery.params[0], "alice");
   assert.equal(DB.state.grants.filter((item) => item.user_id === "bob").length, 1);
 });
+
+
+test("a user can grant only an explicitly allow-listed tool scope", async () => {
+  const DB = makeGrantDb();
+  const result = await grantAgentTool({ DB }, "charlie", "memory.search", "read:own_memory");
+  assert.deepEqual(result, { ok: true, status: "granted" });
+  const grant = DB.state.grants.find((item) => item.user_id === "charlie");
+  assert.equal(grant.tool_name, "memory.search");
+  assert.equal(grant.scope, "read:own_memory");
+  assert.equal(grant.revoked_at, null);
+  assert.equal(DB.state.audit.length, 1);
+  assert.equal(DB.state.audit[0].user_id, "charlie");
+  assert.equal(DB.state.audit[0].event_type, "tool.grant_created");
+});
+
+test("a revoked grant can be re-enabled for its owner without changing another user", async () => {
+  const DB = makeGrantDb();
+  DB.state.grants.find((item) => item.user_id === "alice").revoked_at = 123;
+  const result = await grantAgentTool({ DB }, "alice", "memory.search", "read:own_memory");
+  assert.deepEqual(result, { ok: true, status: "granted" });
+  assert.equal(DB.state.grants.find((item) => item.user_id === "alice").revoked_at, null);
+  assert.equal(DB.state.grants.find((item) => item.user_id === "bob").revoked_at, null);
+  assert.equal(DB.state.audit[0].user_id, "alice");
+});
+
+test("an already active grant is not duplicated or re-audited", async () => {
+  const DB = makeGrantDb();
+  const result = await grantAgentTool({ DB }, "alice", "memory.search", "read:own_memory");
+  assert.deepEqual(result, { ok: true, status: "already_granted" });
+  assert.equal(DB.state.grants.filter((item) => item.user_id === "alice" && item.tool_name === "memory.search").length, 1);
+  assert.equal(DB.state.audit.length, 0);
+});
+
+test("unsupported or write scopes cannot be granted", async () => {
+  const DB = makeGrantDb();
+  const result = await grantAgentTool({ DB }, "alice", "memory.search", "write:own_memory");
+  assert.equal(result.ok, false);
+  assert.equal(DB.state.batches.length, 0);
+  assert.equal(DB.state.audit.length, 0);
+});
+
 
 test("revoking a tool grant changes only that user's row and records an owner-scoped audit event", async () => {
   const DB = makeGrantDb();
