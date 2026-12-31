@@ -74,7 +74,15 @@ export async function signInWithGitHub(): Promise<MobileSession> {
     throw new Error(payload.error || "تعذر إنشاء جلسة آمنة للتطبيق.");
   }
 
-  await saveAccessToken(payload.access_token);
+  try {
+    await saveAccessToken(payload.access_token);
+  } catch {
+    await fetch(API_ORIGIN + "/mobile/auth/revoke", {
+      method: "POST",
+      headers: { authorization: "Bearer " + payload.access_token },
+    }).catch(() => undefined);
+    throw new Error("تعذر حفظ الجلسة الآمنة على الجهاز.");
+  }
   return {
     user: payload.user as MobileUser,
     expires_at: Number(payload.expires_at),
@@ -97,17 +105,13 @@ export async function restoreSession(): Promise<MobileSession | null> {
 
 export async function signOut(): Promise<void> {
   const token = await readToken();
-  try {
-    if (token) {
-      const response = await fetch(API_ORIGIN + "/mobile/auth/revoke", {
-        method: "POST",
-        headers: { authorization: "Bearer " + token },
-      });
-      if (!response.ok && response.status !== 401) throw new Error("session_revocation_unconfirmed");
-    }
-  } finally {
-    await clearAccessToken();
-  }
+  if (!token) return;
+  const response = await fetch(API_ORIGIN + "/mobile/auth/revoke", {
+    method: "POST",
+    headers: { authorization: "Bearer " + token },
+  });
+  if (!response.ok && response.status !== 401) throw new Error("session_revocation_unconfirmed");
+  await clearAccessToken();
 }
 
 export async function apiGet<T>(path: string): Promise<T> {
