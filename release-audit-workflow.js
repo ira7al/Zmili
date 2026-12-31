@@ -97,13 +97,48 @@ export class ReleaseAuditWorkflow extends WorkflowEntrypoint {
       },
     );
 
+    const protectedRoutes = await step.do(
+      "probe-protected-routes",
+      {
+        retries: { limit: 1, delay: "3 seconds", backoff: "exponential" },
+        timeout: "30 seconds",
+      },
+      async () => {
+        const baseUrl = String(this.env.RELEASE_AUDIT_BASE_URL || "").replace(/\\/+$/, "");
+        const parsed = new URL(baseUrl);
+        const allowedHosts = new Set(["zmili.irahal.online", "smart-agent-staging.ira9al.workers.dev"]);
+        if (parsed.protocol !== "https:" || !allowedHosts.has(parsed.hostname)) throw new Error("invalid_audit_base_url");
+        const checks = [
+          { path: "/memory/api", expectedStatus: 401 },
+          { path: "/agent/runs", expectedStatus: 401 },
+          { path: "/integrations/api", expectedStatus: 401 },
+          { path: "/admin/api", expectedStatus: 401 },
+          { path: "/repo/file?repo=ira7al%2FZmili&path=worker.js", expectedStatus: 401 },
+          { path: "/upgrade", expectedStatus: 302 },
+        ];
+        return Promise.all(checks.map(async ({ path, expectedStatus }) => {
+          try {
+            const response = await fetch(baseUrl + path, {
+              method: "GET",
+              redirect: "manual",
+              signal: AbortSignal.timeout(10000),
+            });
+            return { path, httpStatus: response.status, expectedStatus, ok: response.status === expectedStatus };
+          } catch {
+            return { path, httpStatus: 0, expectedStatus, ok: false, error: "request_failed" };
+          }
+        }));
+      },
+    );
+
     return {
       workflowId: event.instanceId,
       generatedAt: new Date().toISOString(),
       schema,
       runtime,
       publicRoutes,
-      ok: schema.ok && publicRoutes.every((route) => route.ok),
+      protectedRoutes,
+      ok: schema.ok && publicRoutes.every((route) => route.ok) && protectedRoutes.every((route) => route.ok),
     };
   }
 }
