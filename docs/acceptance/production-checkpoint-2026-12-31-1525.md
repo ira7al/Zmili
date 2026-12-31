@@ -9,7 +9,7 @@ GitLab remains deferred by owner direction. Active delivery path: GitHub Actions
 - Repository: `ira7al/Zmili`.
 - Latest main commit at this checkpoint: `68b93b476d6ce5ca557447f5b78bdd6a126d4f7a`.
 - PR #156 Worker Validation and Agent Core checks succeeded; the main-branch Worker Validation after the final docs update is still running.
-- PRs #147, #148, #149, #150, #152, #153, #155, and #156 are merged. PR #152 adds Worker-level route E2E tests; PR #153 adds workflow-draft security checks to source-attested production smoke tests; PR #155 adds actionlint to validate all GitHub Actions workflows; PR #156 adds a fail-closed APK candidate workflow using only the original signing key, a reproducible D1 migration, and a direct owner runbook.
+- PRs #147, #148, #149, #150, #152, #153, #155, #156, #157, and #159 are merged. PR #152 adds Worker-level route E2E tests; PR #153 adds workflow-draft security checks to source-attested production smoke tests; PR #155 adds actionlint to validate all GitHub Actions workflows; PR #156 adds a fail-closed APK candidate workflow using only the original signing key, a reproducible D1 migration, and a direct owner runbook; PR #157 adds a bounded coordinator/specialist analysis workflow in Command Center; PR #159 adds production smoke checks for team-run authentication and origin policy.
 
 ## Production Worker
 
@@ -38,7 +38,7 @@ GitLab remains deferred by owner direction. Active delivery path: GitHub Actions
 | GitHub in-app branch/file/PR | Connector functions exist; operation from inside Zmili UI not demonstrated | Open |
 | Memory and approvals | Synthetic tenant-isolation and approval-payload tests pass | Two real accounts and complete lifecycle open |
 | Telegram | Two historical failed runs remain in D1; no successful live Telegram reply recorded | Open |
-| Multi-agent collaboration | Role cards remain proposals; no coordinator delegation/handoffs are active | Not implemented |
+| Multi-agent collaboration | PR #157 adds coordinator + 2–3 bounded text-only specialists, owner-scoped artifacts/history, daily cap, privacy gate, and Command Center UI; module and route tests passed; D1 tables/indexes initialized with zero rows | Merged to main; not deployed to production yet; live AI opt-in and real-account acceptance open |
 | Android APK | PR #156 adds a main-only candidate workflow that verifies the original signing certificate fingerprint and fails closed; no build was run because the original keystore/fingerprint are not configured | Ready for owner credentials; device upgrade test open |
 | Visual reference | Pinterest short link could not be inspected | Reference parity not assessed |
 
@@ -51,6 +51,9 @@ GitLab remains deferred by owner direction. Active delivery path: GitHub Actions
 - PR #155 Worker Validation (including actionlint across all existing workflows) succeeded: https://github.com/ira7al/Zmili/actions/runs/52991900464
 - PR #156 Worker Validation (including actionlint of the new production APK workflow) succeeded: https://github.com/ira7al/Zmili/actions/runs/52992378078
 - PR #156 Agent Core checks succeeded: https://github.com/ira7al/Zmili/actions/runs/52992378071
+- PR #157 Worker Validation (including team orchestration/tenant isolation tests) succeeded: https://github.com/ira7al/Zmili/actions/runs/52993819184
+- PR #157 Agent Core checks succeeded: https://github.com/ira7al/Zmili/actions/runs/52993819201
+- PR #159 Worker Validation (team production smoke test config) succeeded: https://github.com/ira7al/Zmili/actions/runs/52994118037
 
 ## Required production environment for source-attested release
 
@@ -72,4 +75,4 @@ The Worker workflow is manual and main-only. It dry-runs Wrangler, deploys with 
 - PR #144 remains separate and requires review.
 - Do not increase the verified project completion percentage based only on merged code or synthetic tests.
 
-Remaining real acceptance gates: authenticated draft save/load/delete on two real sessions, source-attested production deployment, GitHub branch/file/PR from inside Zmili, actual Telegram reply and replay test, PWA offline/reload/logout on Android, two-account memory/approval isolation, real coordinator/specialist execution, and running the new original-keystore APK candidate workflow after the owner configures the original key and expected fingerprint.
+Remaining real acceptance gates: source-attested deployment of current main (including PR #157) after environment setup; real authenticated workflow-draft and team-run acceptance; opt-in live AI privacy policy if desired; GitHub branch/file/PR from inside Zmili; actual Telegram reply and replay test; PWA offline/reload/logout on Android; two-account memory/approval isolation; original-keystore APK candidate build and device upgrade test.
