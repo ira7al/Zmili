@@ -126,6 +126,8 @@ jobs:
           assert.equal(runId, process.env.GITHUB_RUN_ID, "activity Worker run marker mismatch");
           assert.ok(bindings.some((item) => item.type === "d1" && item.name === "DB"), "activity Worker D1 binding missing");
           assert.ok(bindings.some((item) => item.type === "ai" && item.name === "AI"), "activity Worker AI binding missing");
+          assert.ok(bindings.some((item) => item.type === "service" && item.name === "SMART_AGENT" && item.service === "smart-agent" && item.entrypoint === "ActivityBridge"), "private ActivityBridge service binding missing");
+          assert.ok(detail.resources?.script?.handlers?.includes("scheduled"), "hourly scheduled handler missing from Worker version");
           const deployments = await api("/deployments?per_page=5");
           const active = deployments.deployments?.[0];
           assert.ok(active?.versions?.some((item) => item.version_id === candidate.id && item.percentage === 100),
