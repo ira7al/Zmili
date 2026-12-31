@@ -163,3 +163,22 @@ The historical 60% section above remains as a dated checkpoint. The latest proje
 - Cloudflare Build `83dbaa82-7025-4725-ba0c-38044f0e2dc6` succeeded for `9d08db6b17e883dc30242f0d0081cf80d3e66298`; production Worker version 125 is at 100% traffic.
 - Live anonymous probes verify protected-page redirects and 401 responses from private APIs.
 - Objective progress remains **62.5% (25/40)** pending authenticated owner acceptance in issue #26.
+
+
+## Comprehensive production audit checkpoint — 2026-12-31 12:07 UTC
+
+- Current main runtime commit: `3bc1e7130e6eca11be7bb926f346f17aeed283a8`.
+- PR #127 fixed the Agent Core provider callback argument order for web and Telegram; this resolves the live provider adapter mismatch. Agent Core, AI Router and Worker Validation passed.
+- PR #128 fixed the mobile start overlay with explicit navigation, button semantics, and touch feedback. It is included in the current production version.
+- PR #129 sanitizes legacy self-healing evidence before persistence, removes raw answer fields, redacts secrets in failure summaries, and selects only the latest step record per failed run.
+- PR #130 stopped storing the optional owner API key in browser localStorage and clears the legacy `zk` value on page load.
+- PR #131 excludes `/command-center` and `/mission` from robots indexing.
+- Latest CI: Agent Core **145 tests passed, 0 failed**; AI Router checks passed; Worker Validation passed.
+- Cloudflare Workers Build `d7684696-97bc-4bf3-a176-bb782a5be6da` succeeded for exact main commit `3bc1e7130e6eca11be7bb926f346f17aeed283a8`.
+- Production `smart-agent` version **132** is at **100% traffic**, deployment `3a25b460-4f1d-4fe6-92d7-3bc49cd00206`.
+- Live anonymous smoke checks: homepage loads; Command Center and Mission Control redirect to GitHub OAuth; `/agent/audit` and `/mission/api` return 401; robots.txt disallows the private dashboard paths.
+- The start screen remains an OAuth entry point. The actual owner Android tap/login flow still needs a device retest.
+- Authenticated acceptance remains open: real owner OAuth session, live chat/provider response, GitHub App repository read/write/PR, memory CRUD and two-account isolation, approval lifecycle, Telegram delivery, Android PWA install/offline, and a production-signed APK/update.
+- The current APK workflow is debug-only test artifact, not a production signed release.
+- Shared workspace memory, real coordinator/specialist multi-agent execution, and durable long-running workflow orchestration remain planned; they are not counted as implemented.
+- Objective progress remains **62.5% (25/40)** until owner acceptance and evidence are complete.
