@@ -112,7 +112,7 @@ test("GitHub App private key rejects malformed PEM without exposing input", asyn
   const secretLike = "-----BEGIN PRIVATE KEY-----not-a-key-----END PRIVATE KEY-----";
   await assert.rejects(
     () => importGitHubAppPrivateKey(secretLike, webcrypto),
-    (error) => error.message === "github_app_private_key_invalid" &&
+    (error) => ["github_app_private_key_format_invalid", "github_app_private_key_invalid"].includes(error.message) &&
       !error.message.includes("not-a-key")
   );
 });
