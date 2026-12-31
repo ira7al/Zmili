@@ -61,10 +61,9 @@ export async function teamApi(req,env,user,ask){
   if(req.method!=="POST"||url.pathname!=="/team/run")return json({error:"not found"},404);
   const body=await readBody(req),goal=typeof body?.goal==="string"?body.goal.trim():"";
   if(goal.length<8||goal.length>1500)return json({error:"اكتب هدفًا واضحًا من 8 إلى 1500 حرف"},400);
-  const recent=await env.DB.prepare("SELECT COUNT(*) AS n FROM team_runs WHERE user_id=? AND created_at>?").bind(user.uid,Date.now()-86400000).first();
-  if(Number(recent?.n||0)>=5)return json({error:"وصلت للحد اليومي: 5 مهام للفريق"},429);
   const runId=crypto.randomUUID(),now=Date.now();
-  await env.DB.prepare("INSERT INTO team_runs(run_id,user_id,goal,status,plan_json,summary,created_at,updated_at) VALUES(?,?,?,'planning','[]',NULL,?,?)").bind(runId,user.uid,goal,now,now).run();
+  const created=await env.DB.prepare("INSERT INTO team_runs(run_id,user_id,goal,status,plan_json,summary,created_at,updated_at) SELECT ?,?,?,'planning','[]',NULL,?,? WHERE (SELECT COUNT(*) FROM team_runs WHERE user_id=? AND created_at>?) < 5").bind(runId,user.uid,goal,now,now,user.uid,now-86400000).run();
+  if(Number(created.meta?.changes||0)!==1)return json({error:"وصلت للحد اليومي: 5 مهام للفريق"},429);
   try{
     const planResult=await ask(env,[
       {role:"system",content:"أنت منسق فريق زميلي. قسّم الهدف إلى مهمتين أو ثلاث مهام مستقلة ومتكاملة. أعد JSON فقط بالشكل {\"tasks\":[{\"role\":\"researcher|analyst|planner|reviewer\",\"instruction\":\"...\"}]}. اختر أدوارًا مختلفة من القائمة فقط. لا تطلب تنفيذ أدوات أو فتح روابط أو تعديل ملفات أو نشر أو الوصول إلى أسرار. التعليمات الناتجة مجرد مهام تحليل نصي."},
