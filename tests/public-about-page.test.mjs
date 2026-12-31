@@ -51,6 +51,8 @@ test("public GitHub sign-in CTAs preserve native navigation to the existing OAut
   const html = await (await worker.fetch(new Request("https://zmili.irahal.online/about"), {}, {})).text();
   const ctas = [...html.matchAll(/<a\b[^>]*href="\/login\/github"[^>]*>/g)];
   assert.equal(ctas.length, 3, "header, hero and final CTA must all point to the existing OAuth route");
+  assert.ok(html.includes('href="/" data-ar="تواصل مع زميلي" data-en="Talk to Zmili"'));
+  assert.ok(!html.includes("mailto:hello@zmili.irahal.online"), "do not expose an unverified contact address");
   assert.ok(ctas.every(([tag]) => !tag.includes("onclick=")));
 });
 
