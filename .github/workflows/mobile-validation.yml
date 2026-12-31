@@ -1,0 +1,52 @@
+name: Mobile validation
+
+on:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - "mobile-auth.js"
+      - "worker.js"
+      - "mobile-auth.test.mjs"
+      - ".github/workflows/mobile-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - "mobile-auth.js"
+      - "worker.js"
+      - "mobile-auth.test.mjs"
+      - ".github/workflows/mobile-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zmili-mobile-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+      - name: Check Expo SDK dependency alignment
+        working-directory: mobile
+        run: npx expo install --check
+      - name: Type-check native application
+        working-directory: mobile
+        run: npm run typecheck
+      - name: Run Expo Doctor
+        working-directory: mobile
+        run: npx expo-doctor
+      - name: Export Android and iOS JavaScript bundles
+        working-directory: mobile
+        run: |
+          npx expo export --platform android --output-dir dist/android
+          npx expo export --platform ios --output-dir dist/ios
