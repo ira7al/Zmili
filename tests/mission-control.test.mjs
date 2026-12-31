@@ -4,7 +4,7 @@ import { missionControlApi, missionControlPage, recordAgentUsage } from "../miss
 
 function dbProbe({ failedRuns = [], existingProposals = [], changes = 1 } = {}) {
   const calls=[];
-  return {calls,async batch(statements){calls.push({method:"batch",count:statements.length});return Promise.all(statements.map(statement=>statement.run()))},prepare(sql){let params=[];return{bind(...v){params=v;return this},async run(){calls.push({sql,params});return{meta:{changes:1}}},async all(){calls.push({sql,params});return{results:sql.includes("FROM agent_runs")?failedRuns:sql.includes("FROM repair_proposals")?existingProposals:[]}},async first(){calls.push({sql,params});return{runs:0,input_tokens:0,output_tokens:0,total_tokens:0,estimated_cost_usd:0,priced_runs:0}}}}};
+  return {calls,async batch(statements){calls.push({method:"batch",count:statements.length});return Promise.all(statements.map(statement=>statement.run()))},prepare(sql){let params=[];return{bind(...v){params=v;return this},async run(){calls.push({sql,params});return{meta:{changes}}},async all(){calls.push({sql,params});return{results:sql.includes("FROM agent_runs")?failedRuns:sql.includes("FROM repair_proposals")?existingProposals:[]}},async first(){calls.push({sql,params});return{runs:0,input_tokens:0,output_tokens:0,total_tokens:0,estimated_cost_usd:0,priced_runs:0}}}}};
 }
 test("Mission Control page is private and not cacheable",async()=>{
  const r=await missionControlPage();assert.equal(r.status,200);assert.equal(r.headers.get("cache-control"),"no-store");assert.match(await r.text(),/Self-Healing/);
