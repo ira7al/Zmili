@@ -1,11 +1,11 @@
 # Zmili source of truth
 
-**Reviewed:** 2026-12-31  
+**Reviewed:** 2026-12-31 13:10 UTC  
 **Canonical repository:** `ira7al/Zmili`  
-**Latest verified Worker source commit:** `db32dcafb5b2c90c7b0139520736bba03933956d`  
-**Latest observed production Worker:** `smart-agent`, version 112, 100% traffic  
-**Latest observed deployment:** `574777ad-6f07-46fa-be62-0b1e7d0ed5ca`  
-**Worker source parity:** **verified** — the live Worker source map's `sourcesContent` was compared byte-for-byte with all 10 source modules in the exact GitHub main commit above; all 10 matched. Cloudflare metadata itself still has no Git SHA/build attestation. Static asset contents were not independently hash-verified.
+**Latest verified GitHub main commit:** `5ab8cedf3b82ce7cc9e56e5610c4bcc8bd5a9f92`  
+**Latest observed production Worker:** `smart-agent`, version `dd6dcb26-c5aa-4b01-8a76-8a3c52e61d96`, 100% traffic  
+**Latest observed deployment:** `ac30fd8e-8530-443d-aca6-e176d1eac639`  
+**Worker source parity:** **unverified** — Cloudflare deployment metadata has no Git SHA/build attestation. A read-only Cloudflare Builds lookup returned 404 code 12040 (no build configuration for `smart-agent`). Do not infer that the current production version matches GitHub main.
 
 
 
@@ -154,3 +154,13 @@ The post-merge Worker Validation run for `1bd0a753d9cc059eaecb10ac11200680fa8354
 - The current APK workflow is debug-only test artifact, not a production signed release.
 - Shared workspace memory, real coordinator/specialist multi-agent execution, and durable long-running workflow orchestration remain planned; they are not counted as implemented.
 - Objective progress remains **62.5% (25/40)** until owner acceptance and evidence are complete.
+
+
+## Authenticated splash and CI checkpoint — 2026-12-31 13:10 UTC
+
+- Owner confirmed the production `/me` endpoint in the same browser returned GitHub identity `infoman2026` and `repo: true`. This establishes an authenticated session read and repository permission flag, not complete repository operations, logout, or persistence after reload.
+- PR #136 merged the early `/me` bootstrap and safe malformed-history recovery. Its production Worker upload was confirmed at 100% traffic; later Wrangler deployment metadata also reports 100% traffic but no source SHA.
+- PR #137 corrected the test's escaped-newline assumption. Worker Validation passed on main commit `2c63050ad5fd8a39a5237ac4cfdbb834e7e1b31e`.
+- PR #138 added `tests/public-about-page.test.mjs` to Agent Core workflow path filters for both pushes and pull requests. On current main commit `5ab8cedf3b82ce7cc9e56e5610c4bcc8bd5a9f92`, Agent Core passed (run #52970330859) and Worker Validation passed (run #52970328593).
+- The latest production deployment is `ac30fd8e-8530-443d-aca6-e176d1eac639`, Worker version `dd6dcb26-c5aa-4b01-8a76-8a3c52e61d96`, 100% traffic. Exact source parity remains unverified until Cloudflare Builds is connected to the confirmed repository and a commit-attested build is recorded.
+- Keep objective progress at 62.5% (25/40) until the remaining authenticated acceptance gates, tenant-isolation evidence, and reproducible release provenance are closed.
