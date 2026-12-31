@@ -74,6 +74,10 @@ test("owner session mints a GitHub App installation token and reads the allowed 
     assert.deepEqual(await response.json(), { content: fileText });
     assert.equal(calls.length, 2);
     assert.equal(calls[0].method, "POST");
+    assert.deepEqual(JSON.parse(calls[0].body), {
+      repository_ids: [1517327502],
+      permissions: { contents: "write", pull_requests: "write" },
+    });
     assert.match(calls[0].url, /\/app\/installations\/67890\/access_tokens$/);
     assert.equal(calls[1].method, "GET");
     assert.match(calls[1].url, /\/repos\/ira7al\/Zmili\/contents\/worker\.js$/);
