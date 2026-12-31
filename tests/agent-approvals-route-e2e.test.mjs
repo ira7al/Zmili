@@ -88,3 +88,40 @@ test("authenticated user cannot decide another user's approval", async () => {
   assert.equal(DB.calls.some((call) => call.method === "batch"), false);
   assert.equal(DB.calls.some((call) => call.sql?.includes("FROM agent_runs")), false);
 });
+
+
+test("approval owner can deny a pending approval and blocks its run atomically", async () => {
+  const DB = makeDb();
+  const originalPrepare = DB.prepare.bind(DB);
+  DB.prepare = (sql) => {
+    const statement = originalPrepare(sql);
+    if (sql.includes("FROM agent_runs WHERE run_id=? AND user_id=?")) {
+      statement.first = async () => ({ status: "waiting_approval", cancel_requested: 0 });
+    }
+    return statement;
+  };
+  DB.batch = async (statements) => {
+    DB.calls.push({ method: "batch", statements });
+    return [
+      { meta: { changes: 1 } },
+      { meta: { changes: 1 } },
+    ];
+  };
+
+  const response = await worker.fetch(
+    request("/agent/approvals/" + ownerApproval, "POST", { action: "deny" }),
+    { DB },
+    {},
+  );
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, status: "denied" });
+  const batch = DB.calls.find((call) => call.method === "batch");
+  assert.equal(batch.statements.length, 2);
+  assert.match(batch.statements[0].sql, /user_id=\?/);
+  assert.match(batch.statements[0].sql, /status='pending'/);
+  assert.match(batch.statements[0].sql, /status='waiting_approval'/);
+  assert.match(batch.statements[1].sql, /status='blocked'/);
+  assert.match(batch.statements[1].sql, /user_id=\?/);
+  assert.equal(batch.statements.some((statement) => statement.sql.includes("INSERT INTO memories")), false);
+});
