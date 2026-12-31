@@ -108,6 +108,8 @@ jobs:
         run: node --test tests/agent-approval-input-validation.test.mjs
       - name: Test Agent approval payload integrity and unsafe-content rejection
         run: node --test tests/agent-approval-payload-integrity.test.mjs
+      - name: Test Telegram webhook authentication, private-chat policy and replay protection
+        run: node --test tests/telegram-webhook-security.test.mjs
 
       - name: Smoke-test public production pages
         run: |
