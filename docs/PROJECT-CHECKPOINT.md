@@ -50,3 +50,18 @@ The repository discovery PR is merged and CI passed on its PR head. The unified 
 - PR #164 was closed as superseded by merged PR #165; no force push was used.
 - Latest merged feature commit on main: `d21914247511ef5a0815e0f58013a008a3b29f25`. README now has a fresh developer checkpoint after that merge.
 - Production still requires the protected source-attested GitHub Actions workflow; no workflow-dispatch action is available in this session. Do not deploy directly through Cloudflare API.
+
+
+## Follow-up checkpoint — 2026-12-31 after PR #169
+
+- PR #168 merged as 74319bf81b7440ca5d83653abe10541c35d826bb: GitHub App PEM normalization, CRLF/escaped-newline handling, correct PKCS#1→PKCS#8 wrapping, and sanitized errors.
+- PR #169 merged as 83f13abf93db885c021ab0f32fc27f6e8f00992d: support for base64-encoded PKCS#8 DER, PKCS#1 DER, and base64 PEM text.
+- PR #168 passed Worker Validation, Agent Core, and AI Router. PR #169 passed Worker Validation and Agent Core; the PEM/DER parser tests passed locally.
+- Cloudflare Workers Build 0dc28f5a-9543-4a8a-b1a5-3665d7589e6e completed successfully from exact GitHub main commit 83f13abf93db885c021ab0f32fc27f6e8f00992d. Worker smart-agent version 179 receives 100% traffic.
+- Worker version environment still carries old ZMILI_BUILD_COMMIT / ZMILI_BUILD_RUN_ID markers. Cloudflare build metadata provides the exact source commit, but the protected release-marker verification gate remains open.
+- Production D1 currently records 20 healthy operations-monitor cycles and 8 degraded repository-discovery cycles. All 8 discovery cycles scanned 0 documents and imported 0 candidates/tasks.
+- The latest discovery error is github_app_private_key_invalid. Code now accepts PEM with standard/escaped newlines and base64 DER/PEM, but the existing secret cannot be imported as a valid unencrypted RSA PKCS#8/PKCS#1 key. The secret value was never read, logged, or changed. Owner must generate/download a valid RSA PEM private key from GitHub App Zmili settings and update Cloudflare Worker secret GITHUB_APP_PRIVATE_KEY; do not send it in chat or commit it.
+- Production has AI_ROUTER_MODE=live and AI_DATA_POLICY=allow_external at the latest inspected Worker version. No change was made; do not send private task data externally without separate explicit consent.
+- D1 currently has 0 team runs, 0 team artifacts, and 0 workflow drafts. Telegram has 2 historical failed runs and no successful live reply. Real two-account isolation, Telegram, Android PWA/offline, original-key APK upgrade, live multi-agent acceptance, and rollback rehearsal remain open.
+- Memory page search is implemented and covered by automated tests for searchable note cards, Arabic search normalization, accessibility, and no private note content in the page HTML.
+- Next: owner updates GITHUB_APP_PRIVATE_KEY securely; verify a healthy scheduled discovery cycle; then complete live acceptance and source-marker verification. Do not claim 100% before all gates have evidence.
