@@ -63,6 +63,8 @@ jobs:
 
       - name: Test development launchpad module
         run: node --test tests/upgrade-page.test.mjs
+      - name: Test authenticated Command Center dashboard
+        run: node --test tests/command-center.test.mjs
       - name: Validate release audit workflow module syntax
         run: node --check release-audit-workflow.js
       - name: Test owner-bound read-only release audit workflow
