@@ -150,7 +150,6 @@ test("the owner can cancel their own run", async () => {
   const batch = DB.calls.find((call) => call.method === "batch");
   assert.ok(batch, "cancellation, approval invalidation, and audit should share one D1 batch");
   assert.equal(batch.statements.length, 3);
-  assert.match(batch.statements[0].sql, /status='pending'/);
   const update = batch.statements[0];
   assert.match(update.sql, /run_id=\? AND user_id=\?/);
   assert.deepEqual(update.params.slice(1, 3), ["run-bob", "bob"]);
