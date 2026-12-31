@@ -265,7 +265,7 @@ async function gh(token,path,method="GET",body){const r=await fetch("https://api
  if(!r.ok)throw Object.assign(new Error("GitHub رفض الطلب ("+r.status+")"),{status:r.status});return r.status===204?null:r.json()}
 const REPO_PAGE=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>زميلي · مستودعاتي</title>
 <style>:root{color-scheme:light dark}body{font:16px/1.7 system-ui;max-width:720px;margin:auto;padding:14px}input,textarea,button{font:inherit;width:100%;box-sizing:border-box;margin:5px 0;padding:10px}textarea{height:45vh;direction:ltr;font-family:monospace}li button{width:auto;margin-inline-start:8px;padding:2px 10px}bdi{overflow-wrap:anywhere}</style>
-<a href="/" id="back">رجوع</a><p id="h" hidden></p><input id="r" placeholder="owner/repo" dir="ltr"><input id="p" placeholder="path/to/file" dir="ltr"><button id="o">افتح الملف</button><textarea id="c"></textarea><button id="a">ضيف الملف للطلب (لتعديل أكتر من ملف)</button><ul id="l"></ul><input id="m" placeholder="وصف التعديل"><button id="s">ابعت Pull Request</button><p id="n"></p>
+<a href="/" id="back">رجوع</a><p id="h" hidden></p><select id="r" aria-label="المستودع"><option value="">تحميل المستودعات...</option></select><input id="p" placeholder="path/to/file" dir="ltr"><button id="o">افتح الملف</button><textarea id="c"></textarea><button id="a">ضيف الملف للطلب (لتعديل أكتر من ملف)</button><ul id="l"></ul><input id="m" placeholder="وصف التعديل"><button id="s">ابعت Pull Request</button><p id="n"></p>
 <script>const $=i=>document.getElementById(i);let opened="",original=null,sure=false,list=[],pending="",lang="ar";
 try{lang=localStorage.getItem("zl")||"ar";pending=sessionStorage.getItem("zpr")||""}catch(e){}
 const EN={"زميلي · مستودعاتي":"Zameely · My repos","رجوع":"Back","افتح الملف":"Open file","ضيف الملف للطلب (لتعديل أكتر من ملف)":"Add file to request (to change several files)","وصف التعديل":"Describe the change","ابعت Pull Request":"Send Pull Request","ملف جديد":"New file","اتفتح":"Opened","افتح الملف الأول":"Open the file first","مفيش تغيير في الملف":"The file has not changed","اتعمل: ":"Created: ","شيل":"Remove","أقصى عدد 5 ملفات":"5 files at most","الكود من الشات جاهز: اكتب المستودع والمسار وافتح الملف. الكود هيستبدل محتوى الملف كله، راجعه قبل الإرسال":"Code from chat is ready: enter repo and path, then open the file. The code replaces the whole file, review it before sending","سجل خروج وادخل بـ GitHub من جديد":"Sign out and sign in with GitHub again","وصلت حد طلبات المستودعات النهارده":"You reached today's repo request limit","مرفوض":"Rejected","طلب غير صالح":"Invalid request","اسم المستودع أو المسار غلط":"Wrong repo name or path","الملف كبير أو مش ملف نصي":"File is too large or not a text file","الملف مش نصي":"Not a text file","المحتوى كبير أو ناقص":"Content is too large or missing","الاتصال فشل":"Connection failed"};
@@ -274,13 +274,14 @@ const say=t=>$("n").textContent=T(t);
 if(lang==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";document.title=T(document.title);for(const i of ["back","o","a","s"])$(i).textContent=T($(i).textContent);$("m").placeholder=T($("m").placeholder)}
 if(pending){$("h").hidden=false;$("h").textContent=T("الكود من الشات جاهز: اكتب المستودع والمسار وافتح الملف. الكود هيستبدل محتوى الملف كله، راجعه قبل الإرسال")}
 const val=i=>$(i).value.trim(),key=()=>new URLSearchParams({repo:val("r"),path:val("p")}).toString();
+async function loadRepos(){try{const r=await fetch("/repo/list"),d=await r.json();if(!r.ok)throw Error(d.error||"تعذر تحميل المستودعات");const items=d.repositories||[];$("r").replaceChildren(...items.map(repo=>{const o=document.createElement("option");o.value=repo.full_name;o.textContent=repo.full_name+" ("+repo.default_branch+")";return o}));if(items.length){$("r").value=items[0].full_name;say("")}else say("مفيش مستودعات متاحة")}catch(e){say(e.message||"الاتصال فشل")}}
 const reset=()=>{sure=false;$("s").textContent=T("ابعت Pull Request")};
 function show(){$("l").replaceChildren(...list.map((f,i)=>{const li=document.createElement("li"),n=document.createElement("bdi"),x=document.createElement("button");n.textContent=f.path;x.textContent=T("شيل");x.onclick=()=>{list.splice(i,1);show()};li.append(n,x);return li}));reset()}
 // الملف المفتوح: يتحسب بس لو لسه نفس المستودع والمسار واتغير فعلاً
 const current=()=>opened===key()&&$("c").value!==original?{path:val("p"),content:$("c").value}:null;
 $("o").onclick=async()=>{try{const q=key(),r=await fetch("/repo/file?"+q),d=await r.json();if(!r.ok)return say(d.error);original=d.isNew?null:d.content;$("c").value=d.content;opened=q;
 if(pending){$("c").value=pending;pending="";$("h").hidden=true;try{sessionStorage.removeItem("zpr")}catch(e){}}reset();say(d.isNew?"ملف جديد":"اتفتح")}catch(e){say("الاتصال فشل")}};
-$("r").oninput=()=>{list=[];show()};$("p").oninput=$("c").oninput=$("m").oninput=reset;
+$("r").onchange=()=>{list=[];show()};$("p").oninput=$("c").oninput=$("m").oninput=reset;
 $("a").onclick=()=>{if(opened!==key())return say("افتح الملف الأول");const f=current();if(!f)return say("مفيش تغيير في الملف");
 const rest=list.filter(x=>x.path!==f.path);if(rest.length>=5)return say("أقصى عدد 5 ملفات");list=rest.concat(f);opened="";$("p").value="";$("c").value="";say("");show()};
 $("s").onclick=async()=>{const repo=val("r"),f=current(),files=f?list.filter(x=>x.path!==f.path).concat(f):list;
@@ -289,7 +290,7 @@ if(!sure){sure=true;const names=files.map(x=>x.path).join(", ");$("s").textConte
 sure=false;$("s").disabled=true;
 try{const r=await fetch("/repo/pr",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({repo,files,message:$("m").value})}),d=await r.json();
 if(r.ok){list=[];opened="";show();$("n").textContent=T("راجع ووافق: ")+d.url}else say(d.error)}catch(e){say("الاتصال فشل")}
-$("s").disabled=false;reset()};</script>`;
+$("s").disabled=false;reset()};loadRepos();</script>`;
 async function repoRoute(req,env,url,approved){
  if(!env.GITHUB_APP_ID||!env.GITHUB_APP_INSTALLATION_ID||!env.GITHUB_APP_PRIVATE_KEY)return json({error:"GitHub App مش مكتمل الإعداد"},503);
  if(url.pathname==="/repo")return new Response(REPO_PAGE,{headers:{"content-type":"text/html;charset=utf-8","x-frame-options":"DENY"}});
@@ -300,6 +301,7 @@ async function repoRoute(req,env,url,approved){
  if(!await take(env,"repo:"+user.uid,1,60))return json({error:"وصلت حد طلبات المستودعات النهارده"},429);
  const post=req.method==="POST";
  if(post&&req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
+ if(!post&&url.pathname==="/repo/list"){try{const data=await gh(token,"/installation/repositories?per_page=100");const repositories=(data.repositories||[]).filter(r=>r.full_name==="ira7al/Zmili").map(r=>({full_name:r.full_name,default_branch:r.default_branch,private:!!r.private}));return json({repositories})}catch(e){return json({error:"تعذر تحميل المستودعات: "+e.message},502)}}
  let b;try{b=post?await req.json():Object.fromEntries(url.searchParams)}catch(e){return json({error:"طلب غير صالح"},400)}
  const okPath=p=>String(p||"").split("/").every(x=>x&&x!=="."&&x!=="..");
  const many=post&&url.pathname==="/repo/pr",files=many?(Array.isArray(b.files)?b.files:[{path:b.path,content:b.content}]):[{path:b.path}];
