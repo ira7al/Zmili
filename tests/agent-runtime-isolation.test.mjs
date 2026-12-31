@@ -313,3 +313,47 @@ test("a replayed approval cannot repeat side effects after the pending-state com
   assert.ok(batch.statements[2].sql.includes("AND changes()=1"));
   assert.ok(batch.statements[3].sql.includes("WHERE changes()=1"));
 });
+
+
+test("runtime schema initialization is cached per D1 binding after success", async () => {
+  const DB = makeDb({ runs: seededRuns });
+  await listAgentRuns({ DB }, "alice");
+  await listAgentRuns({ DB }, "alice");
+
+  const schemaWrites = DB.calls.filter((call) =>
+    call.method === "run" && /^CREATE (?:TABLE|INDEX) IF NOT EXISTS/.test(call.sql)
+  );
+  assert.equal(schemaWrites.length, 10, "schema DDL should run once per D1 binding");
+});
+
+test("failed runtime schema initialization can be retried", async () => {
+  let failFirstWrite = true;
+  const calls = [];
+  const DB = {
+    calls,
+    prepare(sql) {
+      let params = [];
+      return {
+        bind(...values) { params = values; return this; },
+        async run() {
+          calls.push({ method: "run", sql, params });
+          if (failFirstWrite) {
+            failFirstWrite = false;
+            throw new Error("transient D1 failure");
+          }
+          return { meta: { changes: 0 } };
+        },
+        async all() { return { results: [] }; },
+      };
+    },
+  };
+
+  await assert.rejects(listAgentRuns({ DB }, "alice"), /transient D1 failure/);
+  const rows = await listAgentRuns({ DB }, "alice");
+  assert.deepEqual(rows, []);
+  assert.equal(
+    calls.filter((call) => call.method === "run" && /^CREATE (?:TABLE|INDEX) IF NOT EXISTS/.test(call.sql)).length,
+    11,
+    "one failed first attempt plus all ten DDL statements on retry",
+  );
+});
