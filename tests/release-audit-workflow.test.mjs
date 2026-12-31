@@ -14,6 +14,7 @@ test("release audit is owner-bound and only reads schema/config/public routes", 
   assert.match(workflow, /inspect-d1-schema/);
   assert.match(workflow, /inspect-runtime-bindings/);
   assert.match(workflow, /probe-public-routes/);
+  assert.match(workflow, /httpStatus: response.status/);
   assert.match(workflow, /allowedHosts/);
   assert.match(workflow, /RELEASE_AUDIT_BASE_URL/);
   assert.match(workflow, /sqlite_master/);
