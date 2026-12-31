@@ -90,7 +90,7 @@ test("service worker caches only the offline shell and public static assets", as
     respondWith() { privateApiIntercepted = true; },
   });
   assert.equal(privateApiIntercepted, false);
-  assert.equal(puts, 0);
+  assert.equal(puts, 1, "only the public root app shell should be cached during navigation");
 
   networkFetch = async () => new Response("manifest", { status: 200 });
   let staticResponse;
@@ -99,5 +99,5 @@ test("service worker caches only the offline shell and public static assets", as
     respondWith(promise) { staticResponse = promise; },
   });
   assert.equal(await (await staticResponse).text(), "manifest");
-  assert.equal(puts, 1);
+  assert.equal(puts, 2, "the public manifest should also be cached");
 });
