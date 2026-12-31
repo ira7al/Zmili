@@ -21,7 +21,8 @@ test("open GitHub issues become tasks and pull requests/closed issues are ignore
  assert.equal(tasks[0].id,"issue:12");
  assert.equal(tasks[0].priority,"P1");
  assert.equal(tasks[0].assignee,"owner");
- assert.equal(tasks[0].prUrl,"https://github.com/ira7al/Zmili/issues/12");
+ assert.equal(tasks[0].sourceUrl,"https://github.com/ira7al/Zmili/issues/12");
+ assert.equal(tasks[0].prUrl,null);
 });
 test("task extraction handles empty or untrusted source data",()=>{
  const tasks=buildOpsTaskCandidates(null,[null,{}, {number:1,state:"open",title:"<script>alert(1)</script>"}]);
