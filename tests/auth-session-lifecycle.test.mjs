@@ -147,10 +147,39 @@ test("expired or non-GitHub sessions are rejected by /me", async () => {
   assert.deepEqual(await other.json(), {});
 });
 
-test("logout invalidates the hashed session and clears the cookie", async () => {
+test("logout rejects GET without invalidating the session", async () => {
   const db = fakeDb();
   const response = await worker.fetch(
     new Request("https://zmili.irahal.online/logout", { headers: { cookie: "zs=logout-session" } }),
+    { DB: db },
+    {},
+  );
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get("allow"), "POST");
+  assert.deepEqual(db.state.deletes, []);
+});
+
+test("logout rejects cross-origin POST without invalidating the session", async () => {
+  const db = fakeDb();
+  const response = await worker.fetch(
+    new Request("https://zmili.irahal.online/logout", {
+      method: "POST",
+      headers: { cookie: "zs=logout-session", origin: "https://attacker.example" },
+    }),
+    { DB: db },
+    {},
+  );
+  assert.equal(response.status, 403);
+  assert.deepEqual(db.state.deletes, []);
+});
+
+test("same-origin POST logout invalidates the hashed session and clears the cookie", async () => {
+  const db = fakeDb();
+  const response = await worker.fetch(
+    new Request("https://zmili.irahal.online/logout", {
+      method: "POST",
+      headers: { cookie: "zs=logout-session", origin: "https://zmili.irahal.online" },
+    }),
     { DB: db },
     {},
   );
