@@ -1,10 +1,13 @@
 # Zmili source of truth
 
 **Reviewed:** 2026-12-31  
-**Production Worker:** `smart-agent`, observed version 108 (100% traffic)  
-**Production deployment:** `104c652c-6cc9-4673-85fe-4df9ecc32f13`  
-**Production source commit:** **unverified** — Cloudflare version metadata does not expose a Git SHA, and no Cloudflare Builds configuration or trigger is associated with this Worker. Do not infer source identity from deployment timestamps.  
-**Latest verified GitHub main at review:** `03c7da564b0a2abcadb7ace68dceff617566981c`
+**Canonical repository:** `ira7al/Zmili`  
+**Latest verified GitHub main:** `8832937c45954a6a303f19976d340bb697cf0db7`  
+**Latest observed production Worker:** `smart-agent`, version 110, 100% traffic  
+**Latest observed deployment:** `0ce28ff4-1137-46d5-b536-7ad0ae90db93`  
+**Production source commit:** **unverified** — the Cloudflare version metadata has no Git SHA/build attestation and no connected Cloudflare Builds configuration/trigger was found. Version 110 was created after PR #107 merged, but timing alone does not prove it contains main SHA `8832937c45954a6a303f19976d340bb697cf0db7`.
+
+
 
 ## Current production module graph
 
@@ -72,3 +75,12 @@ PR #105 added synthetic Telegram webhook security tests and merged to main as `1
 Cloudflare now reports Worker version 108 at 100% traffic, deployment `104c652c-6cc9-4673-85fe-4df9ecc32f13`, created at 09:40:19Z. This predates the PR #106 merge to main at 09:40:36Z and contains no Git SHA or build attestation. It is therefore not proof that main commit `1bd0a753d9cc059eaecb10ac11200680fa835438` is running in production.
 
 The post-merge Worker Validation run for `1bd0a753d9cc059eaecb10ac11200680fa835438` was queued/in progress at the time of this observation. Keep production provenance marked unverified until a controlled deployment records the exact source SHA and resulting Cloudflare version/deployment ID.
+
+## Latest production and CI checkpoint — 2026-12-31
+
+- PR #107 merged as `8832937c45954a6a303f19976d340bb697cf0db7`.
+- Worker Validation post-merge run `52941795409` completed successfully on that exact main SHA.
+- Production Cloudflare observation: version 110 (`a5c37339-0628-4109-9998-d1a675d6172d`) at 100% traffic, deployment `0ce28ff4-1137-46d5-b536-7ad0ae90db93`, created at 09:44:02Z. PR #107 merged at 09:43:02Z. This temporal sequence is encouraging but is not source attestation; metadata still has no Git SHA.
+- Live homepage and GitHub OAuth route both responded successfully to read-only production checks.
+- The deployment automation cannot be completed safely through the currently available connected actions: no GitHub Actions dispatch/secret-management action is exposed, and the Cloudflare Builds integration is not configured. Do not substitute a broad personal token or an unverified manual upload.
+- P0 real-account/device acceptance remains open (owner OAuth, repository mutation test, two-account memory/approval isolation, real Telegram delivery, Android PWA and APK signing/update acceptance).
