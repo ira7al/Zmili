@@ -1,5 +1,4 @@
 import * as Crypto from "expo-crypto";
-import * as Linking from "expo-linking";
 import * as SecureStore from "expo-secure-store";
 import * as WebBrowser from "expo-web-browser";
 
@@ -38,10 +37,7 @@ export async function signInWithGitHub(): Promise<MobileSession> {
   const verifier = Crypto.randomUUID().replace(/-/g, "") + Crypto.randomUUID().replace(/-/g, "");
   const state = Crypto.randomUUID().replace(/-/g, "") + Crypto.randomUUID().replace(/-/g, "");
   const challenge = await pkceChallenge(verifier);
-  const redirectUri = Linking.createURL("auth/callback");
-  if (redirectUri !== "zmili://auth/callback") {
-    throw new Error("رابط العودة للتطبيق غير مضبوط. أعد بناء تطبيق Zmili.");
-  }
+  const redirectUri = "zmili://auth/callback";
 
   const start = new URL(API_ORIGIN + "/mobile/auth/start");
   start.searchParams.set("state", state);
@@ -100,10 +96,11 @@ export async function signOut(): Promise<void> {
   const token = await readToken();
   try {
     if (token) {
-      await fetch(API_ORIGIN + "/mobile/auth/revoke", {
+      const response = await fetch(API_ORIGIN + "/mobile/auth/revoke", {
         method: "POST",
         headers: { authorization: "Bearer " + token },
       });
+      if (!response.ok && response.status !== 401) throw new Error("session_revocation_unconfirmed");
     }
   } finally {
     await clearAccessToken();
