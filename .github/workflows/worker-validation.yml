@@ -101,6 +101,8 @@ jobs:
 
       - name: Test Agent approval input validation
         run: node --test tests/agent-approval-input-validation.test.mjs
+      - name: Test Agent approval payload integrity and unsafe-content rejection
+        run: node --test tests/agent-approval-payload-integrity.test.mjs
 
       - name: Smoke-test public production pages
         run: |
