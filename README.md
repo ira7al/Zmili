@@ -174,3 +174,18 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 - لا تعلن اكتمال المشروع أو 100% قبل وجود أدلة لهذه الاختبارات.
 
 **نقطة البدء التالية:** لا تغيّر الكود عشوائيًا. اطلب من المالك تحديث GITHUB_APP_PRIVATE_KEY بأمان، ثم تحقق من دورة Cron. بعدها أكمل اختبارات GitHub الفعلية وTelegram والموبايل، وحدّث علامات المصدر عبر مسار الإصدار المحمي.
+
+
+---
+
+## Cinematic Zmili public site — implementation slice (2026-12-31)
+
+- Added a bilingual, responsive cinematic product site at `/about` and `/platform` in `public-site.js`.
+- The public page introduces the autonomous AI team, command-to-delivery flow, THINK/REMEMBER/EXECUTE/EVOLVE ecosystem, specialist agents, integrations, projects, memory, governed autonomy and the final CTA.
+- Added a dark cosmic palette, gold/blue/white accents, orbital motif, timestamp, and a scroll-responsive Canvas 2D depth-projected particle field with pointer parallax.
+- Particle count is reduced on low-memory/mobile devices; `prefers-reduced-motion` disables the animated field and leaves a CSS fallback. The renderer is intentionally Canvas 2D in this first slice, not Three.js/WebGL.
+- Existing GitHub OAuth, root workspace, authenticated pages, APIs, PWA and per-user memory routes remain unchanged. Login links use the existing `/login/github` flow.
+- Integration names are catalogue labels, not claims that accounts are connected. Project progress bars are explicitly illustrative, not live metrics.
+- Added `docs/PUBLIC-SITE-REDESIGN.md` and `tests/public-site.test.mjs`; Worker Validation now checks module syntax and page structure.
+- No secrets, OAuth scopes, GitHub App permissions, D1 schema/data, DNS, Cloudflare bindings, AI data policy or signing keys were changed. This branch is not yet merged or deployed.
+- Next: wait for CI, review the generated HTML and route behavior, merge after green checks, then use the approved source-attested release path and verify desktop/mobile screenshots. A later dedicated frontend package can introduce Next.js, Three.js/R3F and GSAP after a build/deploy pipeline and performance budget are established.
