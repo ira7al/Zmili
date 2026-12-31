@@ -76,4 +76,7 @@ test("workspace design-system routes include the cosmic theme and optional WebGL
   assert.ok(scriptText.includes("three@0.180.0/build/three.module.js"));
   assert.ok(scriptText.includes("zmili-neural-webgl"));
   assert.ok(scriptText.includes("prefers-reduced-motion"));
+  assert.ok(cssText.includes("--bg:#05070d"), "public landing must keep its near-black cosmic palette");
+  assert.ok(cssText.includes("#zmili-global-theme-toggle{display:none!important}"), "public landing must not show the workspace theme switcher");
+  assert.ok(scriptText.includes("root.dataset.theme=\"dark\""), "public landing must force the cosmic dark theme");
 });
