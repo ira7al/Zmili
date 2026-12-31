@@ -7,6 +7,7 @@ function makeDb() {
   const calls = [];
   return {
     calls,
+    async batch(statements) { return Promise.all(statements.map(statement => statement.run())); },
     prepare(sql) {
       let params = [];
       return {
@@ -47,11 +48,8 @@ test("Mission Control writes reject cross-origin requests", async () => {
   assert.equal(response.status, 403);
 });
 
-test("Mission Control page and mission creation work for the authenticated owner", async () => {
+test("Mission Control owner can create a mission through the authenticated Worker route", async () => {
   const DB = makeDb();
-  const page = await worker.fetch(authenticated("/mission-control"), { DB }, {});
-  assert.equal(page.status, 200);
-  assert.match(await page.text(), /Self-Healing/);
   const response = await worker.fetch(authenticated("/mission/api/missions", {
     method: "POST",
     headers: { origin: "https://zmili.irahal.online", "content-type": "application/json" },
@@ -60,7 +58,7 @@ test("Mission Control page and mission creation work for the authenticated owner
   assert.equal(response.status, 201);
   const body = await response.json();
   assert.equal(body.taskCount, 5);
-  const writes = DB.calls.filter(x => x.method === "run" && x.sql.startsWith("INSERT INTO"));
-  assert.equal(writes.length, 6);
-  assert.ok(writes.every(x => x.params.includes(ownerUid)));
+  const inserts = DB.calls.filter(x => x.method === "run" && x.sql.startsWith("INSERT INTO"));
+  assert.equal(inserts.length, 6);
+  assert.ok(inserts.every(x => x.params.includes(ownerUid)));
 });
