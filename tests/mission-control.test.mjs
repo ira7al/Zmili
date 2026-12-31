@@ -62,7 +62,7 @@ test("task updates include the authenticated owner in the UPDATE predicate", asy
  const response=await missionControlApi(req,{DB},user);
  assert.equal(response.status,200);
  const write=DB.calls.find(x=>x.sql.startsWith("UPDATE mission_tasks"));
- assert.match(write.sql,/WHERE task_id=\\? AND user_id=\\?/);
+ assert.match(write.sql,/WHERE task_id=\? AND user_id=\?/);
  assert.equal(write.params.at(-1),user.uid);
 });
 
