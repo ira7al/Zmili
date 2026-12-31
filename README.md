@@ -84,3 +84,11 @@ for t in lite/*test.mjs; do node $t || break; done
 - [ ] Live provider smoke test: intentionally blocked until the owner chooses a provider, approves its data-processing terms, and supplies a secret. No paid calls were made in this release.
 
 See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
+
+
+## Autonomous Operations Monitor (initial safe release)
+
+- [ ] Monitor-only Cloudflare Cron runs every five minutes after the reviewed release is deployed.
+- Checks the public homepage, about page, PWA manifest, and a read-only D1 probe; records each cycle in `ops_cycles`.
+- It does not call AI providers, read repository secrets, edit code, push commits, merge PRs, or deploy. See [docs/AUTONOMOUS-OPS-MONITOR.md](docs/AUTONOMOUS-OPS-MONITOR.md).
+- Tests: `node --test tests/ops-manager.test.mjs`.
