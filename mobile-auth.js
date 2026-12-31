@@ -29,7 +29,7 @@ const sha256 = async (value) => [...new Uint8Array(await crypto.subtle.digest(
 const base64url = (bytes) => {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 };
 const randomToken = (bytes = 32) => {
   const data = new Uint8Array(bytes);
@@ -250,7 +250,7 @@ export async function completeMobileOAuth(request, env, url) {
 }
 
 function bearerToken(request) {
-  const match = (request.headers.get("authorization") || "").match(/^Bearer\\s+([A-Za-z0-9_-]{40,128})$/i);
+  const match = (request.headers.get("authorization") || "").match(/^Bearer\s+([A-Za-z0-9_-]{40,128})$/i);
   return match?.[1] || null;
 }
 
