@@ -245,7 +245,21 @@ const baseWorker={async fetch(req,env,ctx){
  }catch(e){if(user){await add(env,user.uid,-reserve);await add(env,"*",-reserve)}return json({error:"حصلت مشكلة في الرد"},500)}
 }};
 
-export default{async fetch(req,env,ctx){const response=await baseWorker.fetch(req,env,ctx);return withSecurityHeaders(response)},async scheduled(controller,env,ctx){ctx.waitUntil(runOperationsCycle(env,{scheduledTime:controller.scheduledTime}).catch(error=>console.error("Zmili ops cycle failed",error?.message||String(error))))}};
+async function operationsCyclesApi(req,env,url){
+ if(req.method!=="GET")return json({error:"method not allowed"},405);
+ const user=await session(req,env);
+ if(!user)return json({error:"سجل دخول بـ GitHub الأول"},401);
+ if(!canAccessRepository(user,env,"ira7al/Zmili"))return json({error:"سجل التشغيل متاح لحساب المالك فقط"},403);
+ const requested=Number(url.searchParams.get("limit"))||30,limit=Math.max(1,Math.min(100,Math.floor(requested)));
+ try{
+  const result=await env.DB.prepare("SELECT cycle_id,status,checks_json,created_at FROM ops_cycles ORDER BY created_at DESC LIMIT ?").bind(limit).all();
+  return json({items:result.results||[]},{headers:{"cache-control":"no-store"}});
+ }catch(error){
+  console.warn("ops_cycles_read_unavailable",String(error?.message||error).slice(0,120));
+  return json({error:"سجل التشغيل لم يبدأ بعد؛ انتظر أول دورة Cron."},503);
+ }
+}
+export default{async fetch(req,env,ctx){const url=new URL(req.url);const response=url.pathname==="/ops/cycles"?await operationsCyclesApi(req,env,url):await baseWorker.fetch(req,env,ctx);return withSecurityHeaders(response)},async scheduled(controller,env,ctx){ctx.waitUntil(runOperationsCycle(env,{scheduledTime:controller.scheduledTime}).catch(error=>console.error("Zmili ops cycle failed",error?.message||String(error))))}};
 
 // تعديل المستودعات: بيشتغل بس لو TOKEN_KEY متضاف. الكتابة على فرع جديد + Pull Request.
 const b64=u=>{let s="";for(const c of u)s+=String.fromCharCode(c);return btoa(s)};
