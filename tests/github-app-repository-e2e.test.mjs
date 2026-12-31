@@ -99,6 +99,12 @@ test("a non-owner session is denied before any GitHub App token request", async 
     );
     const response = await worker.fetch(request, env, {});
     assert.equal(response.status, 403);
+    const listing = await worker.fetch(
+      new Request("https://zmili.irahal.online/repo/list", { headers: { cookie: "zs=synthetic-session" } }),
+      env,
+      {},
+    );
+    assert.equal(listing.status, 403);
     assert.equal(fetchCalls, 0);
   } finally {
     globalThis.fetch = originalFetch;
