@@ -7,21 +7,21 @@ GitLab remains deferred by owner direction. Active delivery path: GitHub Actions
 ## Source and CI
 
 - Repository: `ira7al/Zmili`.
-- Latest main commit: `99d6a9c942341a9425a188da57e11a20e1ece4fa`.
-- Main Worker Validation run `52990120226`: success.
-- Main Agent Core run `52990120201`: success.
+- Latest main commit at this checkpoint: `68b93b476d6ce5ca557447f5b78bdd6a126d4f7a`.
+- PR #156 Worker Validation and Agent Core checks succeeded; the main-branch Worker Validation after the final docs update is still running.
 - PRs #147, #148, #149, #150, #152, #153, #155, and #156 are merged. PR #152 adds Worker-level route E2E tests; PR #153 adds workflow-draft security checks to source-attested production smoke tests; PR #155 adds actionlint to validate all GitHub Actions workflows; PR #156 adds a fail-closed APK candidate workflow using only the original signing key, a reproducible D1 migration, and a direct owner runbook.
 
 ## Production Worker
 
 - Worker: `smart-agent`.
-- Current version: **151**, 100% traffic.
-- Version ID: `f5d86c15-a0fb-4c50-8379-7f28a480337a`.
-- Deployment ID: `48dec282-b27e-474d-9f6d-bea72c7a673a`.
-- Created: `2026-12-31T15:25:14Z`.
+- Current version: **158**, 100% traffic.
+- Version ID: `e9b71ca3-19eb-4dee-958e-d33f5c9b23cc`.
+- Deployment ID: `8f35de1c-54c3-4c5c-a7b0-165b69a7e938`.
+- Created: `2026-12-31T15:41:54Z`.
 - Read-only inspection of the deployed bundle confirms the account-backed `/workflow-drafts` route, owner-scoped SQL, 20-draft retention, and premium CSS for Command Center, Mission Control, Connectors, and Permissions.
-- The version has no `ZMILI_BUILD_COMMIT` marker. Its content is consistent with the merged main changes, but exact source-to-deployment parity is not cryptographically attested yet.
-- The source-attested deployment workflow from PR #147 is active in GitHub Actions but has not been dispatched. Version 151 was deployed by Wrangler outside that workflow.
+- Version 158 includes `ZMILI_BUILD_COMMIT=7c120728e5419672aa2ddee57990e528131a7754` and `ZMILI_BUILD_RUN_ID=direct-cloudflare-api-20261231-1528`, and is receiving 100% traffic.
+- Comparing the marker commit with current main shows only workflow YAML, tests, docs, and the D1 migration changed afterward; no runtime source files changed. Thus the deployed runtime files match the current main runtime source.
+- The run marker is a direct Cloudflare API label, not a GitHub Actions run ID. Formal source-attested deployment workflow verification is therefore still open; it must be run once the protected production environment is configured.
 - D1 schema was initialized additively: `workflow_drafts` and `idx_workflow_drafts_owner_updated` now exist. No user rows were inserted, updated, or deleted. Live authenticated save/load/delete remains untested.
 
 ## Feature acceptance
@@ -32,17 +32,17 @@ GitLab remains deferred by owner direction. Active delivery path: GitHub Actions
 | Premium UI | Updated CSS is present in deployed Worker bundle for Command Center, Mission Control, Connectors, and Permissions | Deployed; visual device review open |
 | Workflow drafts | Account-scoped D1 API and cross-device UI are present in deployed bundle; D1 table/index initialized; module and Worker-route E2E tests passed; no authenticated real-user read/write performed | Code deployed; live acceptance open |
 | Workflow execution | Not implemented; UI clearly states drafts do not run | Open |
-| Worker source provenance | v151 has no Git commit/run markers; source-attested release workflow exists but has not run | Open |
+| Worker source provenance | v158 has a main-ancestor commit marker and 100% traffic; no runtime source files changed after that commit, but the run marker is not a GitHub Actions run ID | Partial; formal workflow verification open |
 | PWA/offline | Automated service-worker/cache tests pass | Android device acceptance open |
 | GitHub login/session | Prior owner check confirmed identity/repository permission; reload/logout retest still open | Partial |
 | GitHub in-app branch/file/PR | Connector functions exist; operation from inside Zmili UI not demonstrated | Open |
 | Memory and approvals | Synthetic tenant-isolation and approval-payload tests pass | Two real accounts and complete lifecycle open |
 | Telegram | Two historical failed runs remain in D1; no successful live Telegram reply recorded | Open |
 | Multi-agent collaboration | Role cards remain proposals; no coordinator delegation/handoffs are active | Not implemented |
-| Android APK | Current workflow produces a debug-only APK with a fresh debug key | Not a production upgrade; original signing key required |
+| Android APK | PR #156 adds a main-only candidate workflow that verifies the original signing certificate fingerprint and fails closed; no build was run because the original keystore/fingerprint are not configured | Ready for owner credentials; device upgrade test open |
 | Visual reference | Pinterest short link could not be inspected | Reference parity not assessed |
 
-## Additional automated coverage merged after v151
+## Additional automated coverage merged after v158
 
 - PR #152: Worker-route E2E tests prove unauthenticated requests return 401, cross-origin writes return 403 before D1 access, and authenticated list/create operations are owner-scoped.
 - PR #153: source-attested production deployment smoke tests now include `/workflow-drafts` unauthorized and cross-origin mutation checks.
@@ -61,7 +61,7 @@ The GitHub `production` environment must have:
 - `CLOUDFLARE_API_TOKEN` secret with least-privilege Workers Scripts Write access.
 - Required reviewers enabled.
 
-The workflow is manual and main-only. It dry-runs Wrangler, deploys with commit/run markers, verifies Cloudflare version metadata and 100% traffic, then smoke-tests public and protected routes. No credentials were created or changed in this checkpoint.
+The Worker workflow is manual and main-only. It dry-runs Wrangler, deploys with commit/run markers, verifies Cloudflare version metadata and 100% traffic, then smoke-tests public and protected routes. No credentials were created or changed in this checkpoint. The APK candidate workflow also requires the original signing keystore and expected certificate fingerprint, and only uploads an artifact; it does not publish to Play Store.
 
 ## Safety and next gates
 
