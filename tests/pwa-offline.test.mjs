@@ -40,7 +40,8 @@ test("service worker caches only the offline shell and public static assets", as
     },
     async put(request, response) {
       puts += 1;
-      stored.set(new URL(request.url).pathname, response);
+      const key = typeof request === "string" ? request : new URL(request.url).pathname;
+      stored.set(key, response);
     },
   };
   const caches = {
@@ -66,6 +67,7 @@ test("service worker caches only the offline shell and public static assets", as
   await installPromise;
   assert.equal(skipWaiting, true);
   assert.ok(stored.has("/offline.html"));
+  assert.ok(stored.has("/"), "install should cache the public root app shell");
 
   let activatePromise;
   listeners.activate({ waitUntil(promise) { activatePromise = promise; } });
@@ -80,7 +82,7 @@ test("service worker caches only the offline shell and public static assets", as
     respondWith(promise) { navigationResponse = promise; },
   });
   const fallback = await navigationResponse;
-  assert.equal(await fallback.text(), "offline shell");
+  assert.equal(await fallback.text(), "online", "offline root navigation should use the cached app shell");
 
   let privateApiIntercepted = false;
   listeners.fetch({
