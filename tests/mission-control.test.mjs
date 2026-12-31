@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { missionControlApi, missionControlPage, recordAgentUsage } from "../mission-control.js";
 
-function dbProbe() {
+function dbProbe({ failedRuns = [] } = {}) {
   const calls=[];
-  return {calls,prepare(sql){let params=[];return{bind(...v){params=v;return this},async run(){calls.push({sql,params});return{meta:{changes:1}}},async all(){calls.push({sql,params});return{results:[]}},async first(){calls.push({sql,params});return{runs:0,input_tokens:0,output_tokens:0,total_tokens:0,estimated_cost_usd:0,priced_runs:0}}}}};
+  return {calls,prepare(sql){let params=[];return{bind(...v){params=v;return this},async run(){calls.push({sql,params});return{meta:{changes:1}}},async all(){calls.push({sql,params});return{results:sql.includes("FROM agent_runs")?failedRuns:[]}},async first(){calls.push({sql,params});return{runs:0,input_tokens:0,output_tokens:0,total_tokens:0,estimated_cost_usd:0,priced_runs:0}}}}};
 }
 test("Mission Control page is private and not cacheable",async()=>{
  const r=await missionControlPage();assert.equal(r.status,200);assert.equal(r.headers.get("cache-control"),"no-store");assert.match(await r.text(),/Self-Healing/);
@@ -30,4 +30,18 @@ test("usage ledger records token counts and leaves cost unknown without configur
  await recordAgentUsage({DB},"github:owner-3","run-123","workers-ai",{prompt_tokens:12,completion_tokens:8,total_tokens:20});
  const write=DB.calls.find(x=>x.sql.includes("INSERT INTO usage_ledger"));
  assert.ok(write);assert.equal(write.params[0],"github:owner-3");assert.equal(write.params[4],12);assert.equal(write.params[5],8);assert.equal(write.params[6],20);assert.equal(write.params[7],null);
+});
+
+test("self-healing creates only one proposal per failed run even when it has multiple steps", async () => {
+ const DB=dbProbe({failedRuns:[
+  {run_id:"run-duplicate",goal:"Fix app",status:"failed",updated_at:10,details_json:"{}"},
+  {run_id:"run-duplicate",goal:"Fix app",status:"failed",updated_at:10,details_json:"{\"step\":2}"}
+ ]});
+ const req=new Request("https://zmili.irahal.online/mission/api/self-heal/review",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+ const response=await missionControlApi(req,{DB},{uid:"github:owner-duplicate"});
+ const body=await response.json();
+ assert.equal(response.status,200);
+ assert.equal(body.scanned,2);
+ assert.equal(body.created,1);
+ assert.equal(DB.calls.filter(x=>x.sql.startsWith("INSERT INTO repair_proposals")).length,1);
 });
