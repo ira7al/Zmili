@@ -46,7 +46,7 @@ test("team run rejects empty and oversized goals",async()=>{
   const DB=makeDb(),ask=async()=>({response:"{}"});
   const short=await teamApi(request("POST","/team/run",{goal:"قصير"}),liveEnv(DB),{uid:"alice"},ask);
   assert.equal(short.status,400);
-  const long=await teamApi(request("POST","/team/run",{goal:"x".repeat(1501)}),{DB},{uid:"alice"},ask);
+  const long=await teamApi(request("POST","/team/run",{goal:"x".repeat(1501)}),liveEnv(DB),{uid:"alice"},ask);
   assert.equal(long.status,400);
   assert.equal(DB.runs.length,0);
 });
@@ -64,7 +64,7 @@ test("coordinator delegates bounded tasks and stores specialist artifacts under 
     if(system.includes("المحلل"))return {response:"نتائج المحلل: القيود والمخاطر."};
     return {response:"الملخص النهائي: خطة متوازنة مع توضيح الافتراضات."};
   };
-  const response=await teamApi(request("POST","/team/run",{goal:"ضع خطة لتحسين تجربة Zmili على الهاتف"}),{DB},{uid:"alice"},ask);
+  const response=await teamApi(request("POST","/team/run",{goal:"ضع خطة لتحسين تجربة Zmili على الهاتف"}),liveEnv(DB),{uid:"alice"},ask);
   assert.equal(response.status,201);
   const data=await response.json();
   assert.equal(data.status,"completed");
@@ -79,7 +79,7 @@ test("coordinator delegates bounded tasks and stores specialist artifacts under 
 test("coordinator rejects unknown roles and does not run specialists",async()=>{
   const DB=makeDb();let calls=0;
   const ask=async()=>{calls++;return {response:JSON.stringify({tasks:[{role:"shell",instruction:"نفذ أوامر على السيرفر الآن."},{role:"analyst",instruction:"حلل المشكلة والقيود المتاحة."}]})}};
-  const response=await teamApi(request("POST","/team/run",{goal:"حلل خطة إطلاق ميزة جديدة"}),{DB},{uid:"alice"},ask);
+  const response=await teamApi(request("POST","/team/run",{goal:"حلل خطة إطلاق ميزة جديدة"}),liveEnv(DB),{uid:"alice"},ask);
   assert.equal(response.status,502);
   assert.equal(calls,1);
   assert.equal(DB.artifacts.length,0);
@@ -102,6 +102,6 @@ test("team history is owner-scoped and never returns another user's runs",async(
 
 test("team rate limit is five runs per user per day",async()=>{
   const DB=makeDb({count:5});
-  const response=await teamApi(request("POST","/team/run",{goal:"ضع خطة واضحة ومحددة"}),{DB},{uid:"alice"},async()=>({response:"{}"}));
+  const response=await teamApi(request("POST","/team/run",{goal:"ضع خطة واضحة ومحددة"}),liveEnv(DB),{uid:"alice"},async()=>({response:"{}"}));
   assert.equal(response.status,429);
 });
