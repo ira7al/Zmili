@@ -106,8 +106,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          BT_VERSION="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -printf '%f\\n' | sort -V | tail -n 1)"
-          PLATFORM_VERSION="$(find "$ANDROID_HOME/platforms" -mindepth 1 -maxdepth 1 -type d -name 'android-*' -printf '%f\\n' | sort -V | tail -n 1)"
+          BT_VERSION="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V | tail -n 1)"
+          PLATFORM_VERSION="$(find "$ANDROID_HOME/platforms" -mindepth 1 -maxdepth 1 -type d -name 'android-*' -printf '%f\n' | sort -V | tail -n 1)"
           BT="$ANDROID_HOME/build-tools/$BT_VERSION"
           JAR="$ANDROID_HOME/platforms/$PLATFORM_VERSION/android.jar"
           mkdir -p out/classes artifacts
