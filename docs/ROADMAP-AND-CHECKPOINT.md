@@ -143,3 +143,14 @@ E. Production hardening, threat model, prompt-injection/escalation tests, recove
 
 ### Current checkpoint correction
 The historical 60% section above remains as a dated checkpoint. The latest project tracker currently records 62.5% (25/40); this design document and roadmap update do not increase that verified implementation percentage. No feature in this design is counted complete until merged code, passing CI, and acceptance evidence exist.
+
+
+## Latest verified implementation checkpoint — 2026-12-31 11:18 UTC
+
+- Main HEAD: `f10be9734d3b50cbd63f5339429dd62cd115d919`.
+- Command Center design (PR #116), read-only implementation (PR #118), Mission Control (PR #119), transactional/404 route hardening (PR #121), and full dashboard views (PR #123) are merged.
+- Cloudflare build `110775cb-cdd9-4dd9-87c9-dbf39309549d` succeeded for exact commit `f10be9734d3b50cbd63f5339429dd62cd115d919`; Worker version 123 receives 100% production traffic under deployment `576a21cb-22a8-4ac9-9385-07194d98a6a1`.
+- Live anonymous checks confirm both private pages redirect to GitHub OAuth. Authenticated browser acceptance is still open.
+- Implemented now: read-only Command Center views, audit feed, personal-memory graph, local-only workflow drafts, per-user Mission Control tasks, explicit repair proposal decisions, token usage ledger, dry-run sandbox, and hardened same-origin/tenant-scoped APIs.
+- Still design-only or pending: actual coordinator/specialist multi-agent execution, workspace shared memory with ACLs, persistent executable workflows, automatic code repair, real billing reconciliation, and owner-run production acceptance.
+- Keep objective progress at **62.5% (25/40)** until the remaining acceptance gates in issue #26 are proven.
