@@ -56,7 +56,7 @@ jobs:
             '/upgrade/health',
             '/agent/tools',
             '/command-center',
-            '/team/run',
+            '/team/',
             '/agent/audit',
             '/mission-control',
             '/mission/api'
