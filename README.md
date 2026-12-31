@@ -86,6 +86,14 @@ for t in lite/*test.mjs; do node $t || break; done
 See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 
 
+## Unified Design System (first implementation slice)
+
+- `design-system.js` defines shared light/dark tokens, responsive RTL/LTR component styling, focus states, reduced-motion behavior, and an accessible theme control for HTML pages without their own control.
+- The Worker decorates HTML responses with `/design-system.css` and `/design-system-client.js`; non-HTML responses are unchanged.
+- PWA theme colors now match the shared palette and the service worker caches the shared design assets while continuing to exclude authenticated APIs and user data.
+- Route inventory, asset provenance, safety boundaries, and open visual acceptance gates: [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md).
+- The Pinterest reference `https://pin.it/2ePK4Ou8H` could not be inspected, so this release aligns the existing neural-logo and warm-paper Zmili visual language and does not claim exact reference matching.
+
 ## Autonomous Operations Monitor (initial safe release)
 
 - [x] Monitor-only Cloudflare Cron is configured every five minutes; activation requires the reviewed release to be deployed.
