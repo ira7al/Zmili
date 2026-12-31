@@ -20,7 +20,7 @@
       "name": "zmili-release-audit",
       "limits": { "steps": 12 },
       "concurrency": { "limit": 2 },
-      "default_retention": { "success_retention": "3 days", "error_retention": "7 days" }
+      "default_retention": { "success_retention": "3 days", "error_retention": "3 days" }
     }
   },
   "observability": {
