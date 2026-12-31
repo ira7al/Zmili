@@ -23,6 +23,10 @@ test("release audit is owner-bound and only reads schema/config/public routes", 
   assert.match(workflow, /providers:/);
 });
 
+test("release audit safely trims trailing slashes from its configured base URL", () => {
+  assert.ok(workflow.includes(String.raw`.replace(/\\/+$/, "");`));
+});
+
 test("release audit checks that private routes reject unauthenticated requests", () => {
   assert.match(workflow, /probe-protected-routes/);
   for (const route of ["/memory/api", "/agent/runs", "/integrations/api", "/admin/api", "/repo/file?repo=ira7al%2FZmili&path=worker.js"]) {
