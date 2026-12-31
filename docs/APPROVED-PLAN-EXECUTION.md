@@ -28,4 +28,4 @@ This module adds a distinct execution approval. The existing backlog approval re
 `tests/ops-plan-execution.test.mjs` covers immutable payload binding, owner isolation, protected paths, traversal, branch/PR creation, no merge/deploy, replay rejection, expiry, tampering and missing GitHub write permissions.
 
 ## Acceptance still required
-CI must pass on the branch head. The feature is not active in production until reviewed, merged and deployed through the protected source-attested workflow. A real owner session and an actual GitHub App write-scope test are still required after deployment.
+CI must pass on the branch head. PR #166 is merged to main (code commit `2cc97259144d1e8b36ccebecbe8b3da88b13f108`) and all three CI workflows passed on its head. The feature is not active in production until the protected source-attested workflow deploys that source. A real owner session and an actual GitHub App write-scope test are still required after deployment. A real owner session and an actual GitHub App write-scope test are still required after deployment.
