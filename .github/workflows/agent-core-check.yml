@@ -2,34 +2,26 @@ name: Agent core checks
 
 on:
   push:
+    branches: [main]
     paths:
-      - "worker.js"
-      - "agent-core.js"
-      - "agent-runtime.js"
-      - "permissions.js"
-      - "connectors.js"
-      - "tests/agent-runtime.test.mjs"
-      - "tests/connectors.test.mjs"
-      - "tests/agent-runtime-isolation.test.mjs"
-      - "tests/agent-permissions.test.mjs"
-      - "tests/agent-memory-isolation.test.mjs"
-      - "migrations/0002_agent_runtime.sql"
-      - "tests/agent-core.test.mjs"
-      - "tests/public-about-page.test.mjs"
+      - "**/*.js"
+      - "tests/**"
+      - "migrations/**"
       - ".github/workflows/agent-core-check.yml"
   pull_request:
+    branches: [main]
     paths:
-      - "worker.js"
-      - "agent-core.js"
-      - "agent-runtime.js"
-      - "tests/agent-runtime.test.mjs"
-      - "migrations/0002_agent_runtime.sql"
-      - "tests/agent-core.test.mjs"
-      - "tests/public-about-page.test.mjs"
+      - "**/*.js"
+      - "tests/**"
+      - "migrations/**"
       - ".github/workflows/agent-core-check.yml"
 
 permissions:
   contents: read
+
+concurrency:
+  group: agent-core-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   agent-core:
@@ -41,5 +33,5 @@ jobs:
           node-version: "22"
       - name: Syntax check
         run: node --check agent-core.js && node --check agent-runtime.js && node --check worker.js
-      - name: Agent loop tests
+      - name: Agent loop and regression tests
         run: node --test tests/*.test.mjs
