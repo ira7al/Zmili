@@ -3,6 +3,38 @@ const PAGE = `<!doctype html>
 <style>
 :root{color-scheme:light;--bg:#f7f2e9;--paper:#fffaf2;--paper2:#f2e9dc;--ink:#342d28;--muted:#81766c;--line:#e8d9c8;--accent:#a94e35;--green:#28734f;--red:#a43e32;--blue:#426b9a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 system-ui,-apple-system,sans-serif}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1440px;margin:auto;padding:22px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}.brand{font-size:26px;font-weight:800}.brand small{display:block;font-size:12px;color:var(--muted);font-weight:400}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn,.tab{border:1px solid var(--line);background:var(--paper);padding:9px 13px;border-radius:11px}.btn.primary{background:var(--accent);color:white;border-color:var(--accent)}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:var(--paper2);border-radius:12px;padding:12px}.stat b{display:block;font-size:24px}.muted{color:var(--muted)}h1,h2,h3,p{margin-top:0}h2{font-size:19px;margin-bottom:12px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}.view{display:none}.view.active{display:block}.list{display:grid;gap:8px}.item{border:1px solid var(--line);border-radius:11px;padding:11px;display:flex;align-items:center;justify-content:space-between;gap:12px}.pill{font-size:11px;border-radius:999px;padding:3px 8px;background:var(--paper2)}.pill.ok{color:var(--green)}.pill.bad{color:var(--red)}.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.agents{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.agent{padding:12px;border:1px solid var(--line);border-radius:12px}.agent b{display:block}.node{display:inline-flex;align-items:center;gap:7px;background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:5px}.workflow{min-height:100px;border:1px dashed var(--line);border-radius:12px;padding:10px}.formrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.formrow input,.formrow select{min-width:150px;flex:1;border:1px solid var(--line);border-radius:10px;padding:9px;background:white;color:#342d28}.memorygraph{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;background:var(--paper2);border-radius:12px;min-height:90px}.memory-node{background:var(--paper);border:1px solid var(--line);border-radius:50px;padding:8px 12px;max-width:230px;overflow-wrap:anywhere}.memory-node.core{background:var(--accent);color:white}.notice{background:#fff0df;border:1px solid #efd2b7;padding:10px;border-radius:10px;font-size:13px}.small{font-size:12px}.danger{color:var(--red)}@media(max-width:900px){.span8,.span6,.span4{grid-column:span 12}.agents{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.shell{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.agents{grid-template-columns:1fr}.head{align-items:flex-start}}
+
+/* Zmili premium workspace system — aligned with the main app */
+:root{color-scheme:light;--bg:#fbf5ec;--paper:#fffaf3;--paper2:#f6e8d8;--ink:#35271f;--muted:#806d60;--line:#eedbc7;--accent:#b84f30;--green:#28734f;--red:#a43e32;--blue:#426b9a;--shadow:0 14px 36px #71401b12}
+:root[data-theme=dark]{color-scheme:dark;--bg:#211d1a;--paper:#2b2521;--paper2:#3b3029;--ink:#f8eadc;--muted:#c4aa96;--line:#4b3b31;--accent:#d17a59;--green:#70c59a;--red:#f18b7f;--blue:#8eb5e5;--shadow:0 14px 36px #0005}
+body{background:radial-gradient(ellipse at 50% -18%,#f5dfc8 0,transparent 48%),var(--bg);font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif}
+.shell{max-width:1520px;padding:clamp(14px,2vw,28px)}
+.head{padding:18px 20px;border:1px solid var(--line);border-radius:22px;background:var(--paper);box-shadow:var(--shadow)}
+.brand{font-size:30px;letter-spacing:-.5px}
+.brand small{margin-top:3px}
+.actions{gap:9px}
+.btn,.tab{border-radius:13px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.btn:hover,.tab:hover{transform:translateY(-1px);box-shadow:0 7px 18px #71401b16}
+.btn.primary,.tab.active{background:linear-gradient(120deg,#bd5938,#963d27);border-color:transparent;box-shadow:0 8px 20px #a94e3528}
+.grid{gap:16px}
+.card{border-radius:20px;padding:20px;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-1px);box-shadow:0 18px 42px #71401b18}
+.stats{gap:12px}
+.stat{background:linear-gradient(135deg,var(--paper2),var(--paper));border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{font-size:28px;letter-spacing:-.5px}
+.tabs{gap:8px;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.tab{border:0;background:transparent;white-space:nowrap}
+.tab.active{color:#fff;border-radius:12px}
+.item,.agent,.node,.workflow,.empty,.memorygraph{border-radius:15px}
+.item,.agent{background:var(--paper);border-color:var(--line)}
+.agent{padding:15px}
+.pill{font-weight:600}
+.formrow input,.formrow select{background:var(--paper);color:var(--ink);border-color:var(--line);border-radius:12px;padding:11px}
+.notice{background:linear-gradient(120deg,#fff0df,#fae6d4);border:1px solid #efd2b7;border-radius:14px;padding:13px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bd795c;outline-offset:3px}
+@media(max-width:900px){.head{padding:16px}.card{padding:17px}}
+@media(max-width:560px){.shell{padding:12px}.head{border-radius:18px}.tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{flex:0 0 auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style></head><body><main class="shell">
 <header class="head"><div class="brand">Zmili Command Center<small>مركز القيادة والتحكم — لوحة تشغيل موحدة</small></div><div class="actions"><a class="btn" href="/">الرئيسية</a><a class="btn" href="/mission-control">مركز المهام</a><button class="btn" id="refresh">تحديث البيانات</button><a class="btn primary" href="/approvals">الموافقات</a></div></header>
 <nav class="tabs" id="tabs"><button class="tab active" data-view="overview">نظرة عامة</button><button class="tab" data-view="workflow">منشئ سير العمل</button><button class="tab" data-view="memory">الذاكرة</button><button class="tab" data-view="team">فريق الوكلاء</button><button class="tab" data-view="studio">استوديو التطوير</button><button class="tab" data-view="trust">الثقة والأمان</button><button class="tab" data-view="audit">سجل المراجعة</button></nav>
