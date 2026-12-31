@@ -32,11 +32,11 @@ function makeDb({runs=[],artifacts=[],count=0}={}){
   }};
   return db;
 }
-const request=(method,path,body)=>new Request("https://zmili.test"+path,{method,headers:{"content-type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)})});
+const liveEnv=DB=>({DB,AI_ROUTER_MODE:"live",AI_DATA_POLICY:"allow_external",AI:{run:async()=>({response:"stub"})}});\nconst request=(method,path,body)=>new Request("https://zmili.test"+path,{method,headers:{"content-type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)})});
 
-test("team run rejects empty and oversized goals",async()=>{
+test("team run stays disabled when AI privacy mode does not allow provider calls",async()=>{\n  const DB=makeDb();\n  const response=await teamApi(request("POST","/team/run",{goal:"ضع خطة واضحة ومحددة"}),{DB,AI_ROUTER_MODE:"mock",AI_DATA_POLICY:"deny"},{uid:"alice"},async()=>({response:"{}"}));\n  assert.equal(response.status,503);\n  assert.equal(DB.runs.length,0);\n});\n\ntest("team run rejects empty and oversized goals",async()=>{
   const DB=makeDb(),ask=async()=>({response:"{}"});
-  const short=await teamApi(request("POST","/team/run",{goal:"قصير"}),{DB},{uid:"alice"},ask);
+  const short=await teamApi(request("POST","/team/run",{goal:"قصير"}),liveEnv(DB),{uid:"alice"},ask);
   assert.equal(short.status,400);
   const long=await teamApi(request("POST","/team/run",{goal:"x".repeat(1501)}),{DB},{uid:"alice"},ask);
   assert.equal(long.status,400);
@@ -83,7 +83,7 @@ test("team history is owner-scoped and never returns another user's runs",async(
     {run_id:"11111111-1111-4111-8111-111111111111",user_id:"alice",goal:"خطة أ",status:"completed",summary:"أ",created_at:1,updated_at:2},
     {run_id:"22222222-2222-4222-8222-222222222222",user_id:"bob",goal:"خطة ب",status:"completed",summary:"ب",created_at:1,updated_at:2}
   ]});
-  const response=await teamApi(request("GET","/team/runs"),{DB},{uid:"bob"},async()=>({response:""}));
+  const response=await teamApi(request("GET","/team/runs"),liveEnv(DB),{uid:"bob"},async()=>({response:""}));
   assert.equal(response.status,200);
   const data=await response.json();
   assert.deepEqual(data.items.map(x=>x.goal),["خطة ب"]);
