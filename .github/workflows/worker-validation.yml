@@ -172,7 +172,7 @@ jobs:
           set -euo pipefail
           for path in / /repo /manifest.webmanifest; do
             code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
-            test "$code" = "200" || { echo "Expected HTTP 200 for ${path}, got ${code}"; exit 1; }
+            case "$code" in 200|302) ;; *) echo "Expected HTTP 200 or Access redirect for ${path}, got ${code}"; exit 1 ;; esac
           done
           for path in /command-center /mission-control; do
             code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
@@ -192,6 +192,10 @@ jobs:
                 fetch('https://zmili.irahal.online/'),
                 fetch('https://zmili.irahal.online/about')
               ]);
+              if (homeResponse.status === 302 && aboutResponse.status === 302) {
+                console.log('Production is protected by Cloudflare Access; anonymous smoke checks verified the login redirects. Content assertions require an authenticated runner.');
+                process.exit(0);
+              }
               if (homeResponse.status === 200 && aboutResponse.status === 200) {
                 [home, about] = await Promise.all([homeResponse.text(), aboutResponse.text()]);
                 if (about.includes('three@0.180.0/build/three.module.js')) break;
@@ -222,5 +226,5 @@ jobs:
           set -euo pipefail
           for path in /memory/api /approvals/api /admin/api /agent/audit /mission/api /repo/list "/repo/file?repo=ira7al%2FZmili&path=worker.js"; do
             code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
-            test "$code" = "401" || { echo "Expected HTTP 401 for unauthenticated ${path}, got ${code}"; exit 1; }
+            case "$code" in 401|302) ;; *) echo "Expected HTTP 401 or Access redirect for unauthenticated ${path}, got ${code}"; exit 1 ;; esac
           done
