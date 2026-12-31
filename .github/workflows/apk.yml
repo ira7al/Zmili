@@ -2,6 +2,9 @@
 name: Build ZMILI APK (test artifact)
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - build/apk-debug-artifact-20261231
 
 permissions:
   contents: read
