@@ -190,3 +190,14 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 - Documentation: [docs/PUBLIC-SITE-REDESIGN.md](docs/PUBLIC-SITE-REDESIGN.md). Worker Validation syntax-checks `public-site.js`; public page tests cover routes, CTA navigation, renderer, scroll morph and fallbacks.
 - No secrets, auth scopes, GitHub App permissions, D1 data/schema, DNS, Cloudflare bindings, AI data policy or APK signing key changed. After PR #174 merged as `a107a91ad1c28ee59369cb418ab64c9fc6f1fb38`, Cloudflare Workers Build `f31e4097-9e3f-4e19-9276-9a04b19696b4` succeeded from that exact commit and deployed `smart-agent` version **182** (Version ID `eb80e65d-1cf4-42f7-892a-03b6e99efebe`, Deployment ID `a3723de5-ddec-452a-b200-9ed4d0556a9d`) to **100%** traffic. The production visual/device review, release-marker verification and rollback rehearsal remain open.
 - Next: CI, review, merge, protected source-attested deployment, then real desktop/Android visual and performance acceptance.
+
+
+## Final public-site release checkpoint — 2026-12-31
+
+- PR #174 merged as `a107a91ad1c28ee59369cb418ab64c9fc6f1fb38`: cinematic public site, pinned Three.js 0.180.0 renderer, scroll-morphed particle forms, native OAuth links and preserved workspace routes.
+- PR #175 merged as `e062a28b79cd0b792d598a4c125685d2e4520e58`: production smoke now waits for Cloudflare Workers Build and verifies the native OAuth links; main Worker Validation passed.
+- PR #176 merged as `71ba3417ebdf63a76be13dedf82d2f7ad75c4e80`: public cosmic theme forced dark, workspace theme toggle isolated from the landing, and Arabic copy coverage expanded. Agent Core and Worker Validation passed on main.
+- Cloudflare Build `a03a048f-92f0-454e-94d6-66ae8553795b` succeeded from the exact PR #176 merge commit. Worker `smart-agent` version **184** is deployed to **100%** traffic. Version ID `1a186c79-dc08-46e4-8b23-0b8895ca3f0c`; Deployment ID `13e2b1cb-f3b0-407a-95ba-7dca3eb23911`.
+- Live Firecrawl verification returned HTTP 200 for `/about`; page HTML carries `cosmic-landing`, dark theme, no workspace theme toggle, the Three.js r180 renderer marker, all requested section IDs and Arabic labels for stages/agents.
+- [PR #173](https://github.com/ira7al/Zmili/pull/173) was closed as superseded by #174.
+- Outstanding acceptance: physical Android/desktop visual review, low-memory WebGL failure/reduced-motion test, accessibility/performance profiling and rollback rehearsal. The separate Expo mobile app and Next.js/R3F/GSAP extraction have not yet been built; they remain a separate phase.
