@@ -29,5 +29,5 @@ test("usage ledger records token counts and leaves cost unknown without configur
  const DB=dbProbe();
  await recordAgentUsage({DB},"github:owner-3","run-123","workers-ai",{prompt_tokens:12,completion_tokens:8,total_tokens:20});
  const write=DB.calls.find(x=>x.sql.includes("INSERT INTO usage_ledger"));
- assert.ok(write);assert.equal(write.params[0],"github:owner-3");assert.equal(write.params[5],12);assert.equal(write.params[6],8);assert.equal(write.params[7],20);assert.equal(write.params[8],null);
+ assert.ok(write);assert.equal(write.params[0],"github:owner-3");assert.equal(write.params[4],12);assert.equal(write.params[5],8);assert.equal(write.params[6],20);assert.equal(write.params[7],null);
 });
