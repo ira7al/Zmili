@@ -43,6 +43,9 @@ jobs:
       - name: Test owner-only Command Center operations history API
         run: node --test tests/ops-cycles-route-e2e.test.mjs
 
+      - name: Test README and GitHub issue task discovery
+        run: node --check ops-task-discovery.js && node --test tests/ops-task-discovery.test.mjs
+
       - name: Check required route handlers are present
         run: |
           node --input-type=module <<'NODE'
