@@ -4,7 +4,7 @@ import { CONNECTOR_CATALOG, getConnectorStatuses } from "../connectors.js";
 
 test("catalog includes the requested service integrations", () => {
   const ids = CONNECTOR_CATALOG.map((item) => item.id);
-  for (const id of ["cloudflare", "deep-research", "study", "coder", "app-developer", "web-developer", "notion", "gmail", "github", "gitlab", "namecheap"]) {
+  for (const id of ["cloudflare", "deep-research", "study", "coder", "app-developer", "web-developer", "notion", "gmail", "github", "gitlab", "namecheap", "firecrawl", "google-search-console-hypd", "google-search-console-windsor", "google-ads-meta-hypd", "crm-connector", "google-calendar", "website-generator", "video-generator"]) {
     assert.ok(ids.includes(id), "missing connector: " + id);
   }
 });
@@ -28,8 +28,9 @@ test("connector status exposes configuration state without secret values", () =>
 test("unconfigured and handoff integrations are reported honestly", () => {
   const items = getConnectorStatuses({});
   assert.equal(items.find((item) => item.id === "notion").status, "needs_setup");
-  assert.equal(items.find((item) => item.id === "deep-research").status, "planned");
-  assert.equal(items.find((item) => item.id === "study").status, "planned");
+  for (const id of ["deep-research", "study", "firecrawl", "google-search-console-hypd", "google-search-console-windsor", "google-ads-meta-hypd", "crm-connector", "google-calendar", "website-generator", "video-generator"]) {
+    assert.equal(items.find((item) => item.id === id).status, "handoff_only");
+  }
   assert.equal(items.find((item) => item.id === "coder").status, "handoff_only");
   assert.equal(items.find((item) => item.id === "app-developer").status, "handoff_only");
   assert.equal(items.find((item) => item.id === "web-developer").status, "handoff_only");
