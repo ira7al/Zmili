@@ -24,7 +24,7 @@ export class ReleaseAuditWorkflow extends WorkflowEntrypoint {
     const requestedBy = String(payload?.requestedBy || "");
     const ownerId = String(this.env.GITHUB_REPO_OWNER_ID || "").trim();
 
-    await step.do("authorize-owner", async () => {
+    await step.do("authorize-owner", { retries: { limit: 0 } }, async () => {
       if (!/^\d{1,20}$/.test(ownerId) || requestedBy !== "github:" + ownerId) {
         throw new Error("unauthorized_workflow_request");
       }
@@ -89,9 +89,9 @@ export class ReleaseAuditWorkflow extends WorkflowEntrypoint {
               redirect: "manual",
               signal: AbortSignal.timeout(10000),
             });
-            return { path, status: response.status, ok: response.status === 200 };
+            return { path, httpStatus: response.status, ok: response.status === 200 };
           } catch {
-            return { path, status: 0, ok: false, error: "request_failed" };
+            return { path, httpStatus: 0, ok: false, error: "request_failed" };
           }
         }));
       },
