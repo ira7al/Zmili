@@ -103,6 +103,8 @@ jobs:
         run: node --test tests/pwa-offline.test.mjs
       - name: Test OAuth state and session lifecycle
         run: node --test tests/auth-session-lifecycle.test.mjs
+      - name: Test native mobile OAuth PKCE and Bearer session lifecycle
+        run: node --check mobile-auth.js && node --test mobile-auth.test.mjs
       - name: Test GitHub OAuth callback with synthetic provider responses
         run: node --test tests/github-oauth-flow-e2e.test.mjs
       - name: Test memory API tenant isolation
