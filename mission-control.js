@@ -106,6 +106,25 @@ export async function missionControlApi(req,env,user) {
 const PAGE = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zmili Mission Control</title>
 <style>
 :root{color-scheme:light;--bg:#f7f2e9;--paper:#fffaf2;--ink:#342d28;--muted:#81766c;--line:#e8d9c8;--accent:#a94e35}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 system-ui}.wrap{max-width:1100px;margin:auto;padding:22px}.head,.actions,.item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 12px;cursor:pointer}.primary{background:var(--accent);color:white}.muted,small{color:var(--muted)}input,select{padding:10px;border:1px solid var(--line);border-radius:10px;background:white;min-width:180px}h1{font-size:25px}h2{font-size:18px}.item{border-top:1px solid var(--line);padding:10px 0}.tag{font-size:12px;padding:3px 8px;border-radius:30px;background:#f2e9dc}.notice{padding:10px;border-radius:10px;background:#fff0df;font-size:13px}@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:12px}}
+
+/* Zmili premium workspace system — aligned with the main app */
+:root{color-scheme:light;--bg:#fbf5ec;--paper:#fffaf3;--paper2:#f6e8d8;--ink:#35271f;--muted:#806d60;--line:#eedbc7;--accent:#b84f30;--shadow:0 14px 36px #71401b12}
+:root[data-theme=dark]{color-scheme:dark;--bg:#211d1a;--paper:#2b2521;--paper2:#3b3029;--ink:#f8eadc;--muted:#c4aa96;--line:#4b3b31;--accent:#d17a59;--shadow:0 14px 36px #0005}
+body{background:radial-gradient(ellipse at 50% -18%,#f5dfc8 0,transparent 48%),var(--bg);font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif}
+.wrap{max-width:1240px;padding:clamp(14px,2vw,28px)}
+.head{padding:18px 20px;margin-bottom:18px;border:1px solid var(--line);border-radius:22px;background:var(--paper);box-shadow:var(--shadow)}
+.card{border-radius:20px;padding:20px;margin:14px 0;box-shadow:var(--shadow)}
+.grid{gap:16px}
+.btn{border-radius:13px;padding:10px 14px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 7px 18px #71401b16}
+.primary{background:linear-gradient(120deg,#bd5938,#963d27);border-color:transparent;box-shadow:0 8px 20px #a94e3528}
+input,select{background:var(--paper);color:var(--ink);border-color:var(--line);border-radius:12px;padding:11px}
+.item{border-color:var(--line);padding:13px 0}
+.tag{background:var(--paper2);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.notice{background:linear-gradient(120deg,#fff0df,#fae6d4);border:1px solid #efd2b7;border-radius:14px;padding:13px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bd795c;outline-offset:3px}
+@media(max-width:700px){.wrap{padding:12px}.head{padding:15px;border-radius:18px}.card{padding:16px;border-radius:17px}.grid{gap:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style><main class="wrap"><header class="head"><div><h1>Zmili Mission Control</h1><div class="muted">مركز المهمات والإصلاح الذاتي والتكلفة والمحاكاة</div></div><a class="btn" href="/">العودة للمحادثة</a></header>
 <section class="grid"><article class="card"><h2>8. Mission Control</h2><p class="muted">اكتب هدفًا وسيتم تقسيمه إلى مراحل قابلة للمتابعة. لا تُنفّذ إجراءات خارجية تلقائيًا.</p><input id="goal" maxlength="500" placeholder="مثال: تجهيز إصدار جديد من المشروع"><button class="btn primary" id="create">إنشاء خطة</button><div id="missions"></div></article>
 <article class="card"><h2>7. Self-Healing</h2><p class="muted">تحليل المهام الفاشلة وإنشاء مقترحات إصلاح تحتاج اعتمادك. لا يوجد تعديل تلقائي للكود.</p><button class="btn primary" id="scan">فحص الأعطال</button><div id="repairs"></div></article>
