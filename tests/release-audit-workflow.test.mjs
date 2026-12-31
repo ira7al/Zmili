@@ -22,6 +22,7 @@ test("release audit endpoints require authenticated owner and workflow binding",
   assert.match(worker, /\/upgrade\/health/);
   assert.match(worker, /canAccessRepository\(u,env,"ira7al\/Zmili"\)/);
   assert.match(worker, /RELEASE_AUDIT/);
+  assert.doesNotMatch(worker, /cloudflare:workers/);
 });
 
 test("release audit button is separate from prompt handoff actions", () => {
