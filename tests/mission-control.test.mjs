@@ -58,7 +58,7 @@ test("Mission Control read APIs bind every query to the authenticated owner", as
 
 test("task updates include the authenticated owner in the UPDATE predicate", async () => {
  const DB=dbProbe(),user={uid:"github:owner-task"};
- const req=new Request("https://zmili.irahal.online/mission/api/tasks/task-123",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({status:"done"})});
+ const req=new Request("https://zmili.irahal.online/mission/api/tasks/a1b2c3d4-e5f6-4789-a012-123456789abc",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({status:"done"})});
  const response=await missionControlApi(req,{DB},user);
  assert.equal(response.status,200);
  const write=DB.calls.find(x=>x.sql.startsWith("UPDATE mission_tasks"));
