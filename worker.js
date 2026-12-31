@@ -596,7 +596,7 @@ async function telegramRoute(req,env,url,ctx){
  // آمن يتنادى من أي حد: بيسجل عنوان الخدمة نفسها بس
  if(url.pathname==="/telegram/setup"){
   if(req.method!=="POST")return json({error:"method not allowed"},405);
-  if(!await isTrustedMutation(req,env,url))return json({error:"مرفوض"},403);
+  if(req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);
   const user=await session(req,env);if(!user)return json({error:"سجل دخول بـ GitHub الأول"},401);
   if(!canAccessRepository(user,env,"ira7al/Zmili"))return json({error:"إعداد Telegram متاح لمالك زميلي فقط"},403);
   const r=await tg(env,"setWebhook",{url:url.origin+"/telegram/webhook",secret_token:await tgKey(env),allowed_updates:["message"]});
