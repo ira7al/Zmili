@@ -67,7 +67,7 @@ Cloudflare reports Worker version 107 at 100% traffic under deployment `289230ca
 PR #105 added synthetic Telegram webhook security tests and merged to main as `107a8d514209010ddcbfa3e4705aca7392df756e`. The post-merge Worker Validation run is still pending at this checkpoint. The production source remains unverified until a controlled build/deploy workflow records the exact Git SHA and resulting Cloudflare version/deployment ID, followed by a live smoke check.
 
 
-## Latest observation after PR #106 merge — 2026-12-31
+## Latest production observation — 2026-12-31
 
 Cloudflare now reports Worker version 108 at 100% traffic, deployment `104c652c-6cc9-4673-85fe-4df9ecc32f13`, created at 09:40:19Z. This predates the PR #106 merge to main at 09:40:36Z and contains no Git SHA or build attestation. It is therefore not proof that main commit `1bd0a753d9cc059eaecb10ac11200680fa835438` is running in production.
 
