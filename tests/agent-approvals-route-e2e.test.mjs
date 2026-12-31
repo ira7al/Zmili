@@ -18,6 +18,7 @@ function makeDb() {
     prepare(sql) {
       let params = [];
       return {
+        sql,
         bind(...values) { params = values; return this; },
         async run() {
           calls.push({ method: "run", sql, params });
