@@ -50,7 +50,6 @@ export async function runSharedAgent({env,userId,channel="web",conversationId=nu
  if(!env?.DB||!userId||typeof ask!=="function")throw new TypeError("DB, userId and ask are required");
  await init(env);const runId=crypto.randomUUID(),goal=String([...messages].reverse().find(x=>x?.role==="user")?.content||"مهمة جديدة").slice(0,4000),now=Date.now();
  await env.DB.prepare("INSERT INTO agent_runs(run_id,user_id,channel,conversation_id,goal,status,created_at,updated_at) VALUES(?,?,?,?,?,'running',?,?)").bind(runId,userId,channel,conversationId,goal,now,now).run();
- await env.DB.prepare("INSERT OR IGNORE INTO tool_grants(user_id,tool_name,scope,created_at) VALUES(?,?,?,?)").bind(userId,"memory.search","read:own_memory",now).run();
  const controller=new AbortController();if(signal?.aborted)controller.abort();else signal?.addEventListener("abort",()=>controller.abort(),{once:true});active.set(runId,controller);let provider="unknown",task="general";const usage={prompt_tokens:0,completion_tokens:0,total_tokens:0};
  const persist=async e=>{
   const details={};for(const k of ["step","tool","risk","reason","approvalId","status","attempt","idempotencyKey","answer","answerSummary","error","maxSteps","outputSummary"])if(e[k]!==undefined)details[k]=String(e[k]).slice(0,k==="answer"?4000:500);
