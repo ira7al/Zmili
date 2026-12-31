@@ -13,11 +13,25 @@ const schema=[
 "CREATE TABLE IF NOT EXISTS audit_events(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,run_id TEXT NOT NULL,event_type TEXT NOT NULL,details_json TEXT NOT NULL,created_at INTEGER NOT NULL)",
 "CREATE INDEX IF NOT EXISTS idx_audit_events_user ON audit_events(user_id,created_at DESC)"
 ];
+const initializedDatabases = new WeakMap();
 async function init(env){
- for(const sql of schema)await env.DB.prepare(sql).run();
- const now=Date.now();
- for(const [name,risk,description] of [["memory.search","read","Search the current user's private notes"],["memory.save","write","Save a private note after explicit approval"]])
-  await env.DB.prepare("INSERT INTO tool_registry(name,risk,description,enabled,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(name) DO NOTHING").bind(name,risk,description,1,now).run();
+ const db=env?.DB;
+ if(!db||(typeof db!=="object"&&typeof db!=="function"))throw new TypeError("A D1 database binding is required");
+ const existing=initializedDatabases.get(db);
+ if(existing)return existing;
+ const pending=(async()=>{
+  for(const sql of schema)await db.prepare(sql).run();
+  const now=Date.now();
+  for(const [name,risk,description] of [["memory.search","read","Search the current user's private notes"],["memory.save","write","Save a private note after explicit approval"]])
+   await db.prepare("INSERT INTO tool_registry(name,risk,description,enabled,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(name) DO NOTHING").bind(name,risk,description,1,now).run();
+ })();
+ initializedDatabases.set(db,pending);
+ try{
+  await pending;
+ }catch(error){
+  if(initializedDatabases.get(db)===pending)initializedDatabases.delete(db);
+  throw error;
+ }
 }
 async function hash(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function safeNote(s){return typeof s==="string"&&s.trim().length>0&&s.trim().length<=300&&!SECRET.test(s)}
