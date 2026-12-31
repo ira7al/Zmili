@@ -11,6 +11,7 @@ const workflowConfig = readFileSync(new URL("../wrangler.release-audit.jsonc", i
 test("release audit is owner-bound and only reads schema/config/public routes", () => {
   assert.match(workflow, /WorkflowEntrypoint/);
   assert.match(workflow, /requestedBy !== "github:" \+ ownerId/);
+  assert.doesNotMatch(workflow, /retries:\s*\{\s*limit:\s*0/);
   assert.match(workflow, /inspect-d1-schema/);
   assert.match(workflow, /inspect-runtime-bindings/);
   assert.match(workflow, /probe-public-routes/);

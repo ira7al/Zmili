@@ -24,7 +24,7 @@ export class ReleaseAuditWorkflow extends WorkflowEntrypoint {
     const requestedBy = String(payload?.requestedBy || "");
     const ownerId = String(this.env.GITHUB_REPO_OWNER_ID || "").trim();
 
-    await step.do("authorize-owner", { retries: { limit: 0 } }, async () => {
+    await step.do("authorize-owner", async () => {
       if (!/^\d{1,20}$/.test(ownerId) || requestedBy !== "github:" + ownerId) {
         throw new Error("unauthorized_workflow_request");
       }
