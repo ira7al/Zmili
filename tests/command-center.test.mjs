@@ -13,5 +13,7 @@ test("Command Center serves a private, non-cacheable Arabic dashboard", async ()
     assert.ok(html.includes(feature), "missing Command Center feature: " + feature);
   }
   assert.match(html, /localStorage/);
+  assert.match(html, /Array\.isArray\(x\.grants\)/, "tool grant rendering must read the actual grants array");
+  assert.match(html, /g\.active===true/, "only active scopes should show revoke controls");
   assert.match(html, /لم يتم تشغيلها/);
 });
