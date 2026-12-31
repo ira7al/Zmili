@@ -169,9 +169,14 @@ export async function completeMobileOAuth(request, env, url) {
   if (!isOpaqueState(state)) return null;
   try { await ensureSchema(env.DB); } catch { return null; }
   const now = Date.now();
-  const flow = await env.DB.prepare(
-    "SELECT app_state,code_challenge,redirect_uri,expires_at FROM mobile_auth_flows WHERE state_hash=? AND expires_at>?",
-  ).bind(await sha256(state), now).first();
+  let flow;
+  try {
+    flow = await env.DB.prepare(
+      "SELECT app_state,code_challenge,redirect_uri,expires_at FROM mobile_auth_flows WHERE state_hash=? AND expires_at>?",
+    ).bind(await sha256(state), now).first();
+  } catch {
+    return null;
+  }
   if (!flow) return null;
   if (cookie(request, "zo") !== state) {
     await env.DB.prepare("DELETE FROM mobile_auth_flows WHERE state_hash=?").bind(await sha256(state)).run();
