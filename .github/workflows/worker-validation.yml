@@ -96,6 +96,8 @@ jobs:
         run: node --test tests/agent-runs-route-e2e.test.mjs
       - name: Test authenticated Agent approval routes and tenant isolation
         run: node --test tests/agent-approvals-route-e2e.test.mjs
+      - name: Test owner-authorized Agent approval and memory write sequence
+        run: node --test tests/agent-approval-approve-flow.test.mjs
 
       - name: Test Agent approval input validation
         run: node --test tests/agent-approval-input-validation.test.mjs
