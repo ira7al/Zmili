@@ -66,6 +66,8 @@ jobs:
         run: node --test tests/pwa-offline.test.mjs
       - name: Test OAuth state and session lifecycle
         run: node --test tests/auth-session-lifecycle.test.mjs
+      - name: Test memory API tenant isolation
+        run: node --test tests/memory-route-isolation.test.mjs
       - name: Test shared HTTP security headers and OAuth cookie preservation
         run: node --test tests/worker-security-headers.test.mjs
       - name: Validate security headers module syntax
