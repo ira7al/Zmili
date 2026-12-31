@@ -11,10 +11,11 @@ function makeDb() {
   const codes = new Map();
   const sessions = new Map();
   const memories = new Map();
+  const audit = [];
   let nextMemoryId = 1;
   const calls = [];
   return {
-    calls, flows, codes, sessions, memories,
+    calls, flows, codes, sessions, memories, audit,
     prepare(sql) {
       let params = [];
       return {
@@ -33,6 +34,9 @@ function makeDb() {
           } else if (sql.startsWith("INSERT INTO mobile_auth_codes")) {
             const [codeHash, uid, name, codeChallenge, appState, expiresAt, createdAt] = params;
             codes.set(codeHash, { uid, name, code_challenge: codeChallenge, app_state: appState, expires_at: expiresAt, created_at: createdAt });
+          } else if (sql.startsWith("INSERT INTO audit_events")) {
+            const [userId, runId, eventType, detailsJson, createdAt] = params;
+            audit.push({ userId, runId, eventType, detailsJson, createdAt });
           } else if (sql.startsWith("INSERT INTO mobile_sessions")) {
             const [tokenHash, uid, name, expiresAt, createdAt] = params;
             sessions.set(tokenHash, { uid, name, expires_at: expiresAt, created_at: createdAt, revoked_at: null });
@@ -167,6 +171,7 @@ test("mobile PKCE OAuth exchanges a one-time code for a hashed, revocable Bearer
     assert.equal(DB.codes.size, 0, "one-time code must be consumed");
     assert.equal(DB.sessions.has(digest(payload.access_token)), true);
     assert.equal(DB.sessions.has(payload.access_token), false, "raw bearer token must never be stored");
+    assert.equal(DB.audit.some((event) => event.eventType === "mobile.session.created" && event.userId === "github:360656783"), true);
 
     const whoami = await worker.fetch(new Request("https://zmili.irahal.online/mobile/auth/me", {
       headers: { authorization: "Bearer " + payload.access_token },
@@ -186,6 +191,7 @@ test("mobile PKCE OAuth exchanges a one-time code for a hashed, revocable Bearer
       headers: { authorization: "Bearer " + payload.access_token },
     }), env, {});
     assert.equal(revoke.status, 204);
+    assert.equal(DB.audit.some((event) => event.eventType === "mobile.session.revoked" && event.userId === "github:360656783"), true);
     const afterRevoke = await worker.fetch(new Request("https://zmili.irahal.online/mobile/auth/me", {
       headers: { authorization: "Bearer " + payload.access_token },
     }), env, {});
