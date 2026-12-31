@@ -51,7 +51,11 @@ jobs:
             '/integrations/api',
             '/upgrade',
             '/upgrade/health',
-            '/agent/tools'
+            '/agent/tools',
+            '/command-center',
+            '/agent/audit',
+            '/mission-control',
+            '/mission/api'
           ];
           const missing = required.filter(route => !source.includes(route));
           if (missing.length) {
@@ -63,8 +67,12 @@ jobs:
 
       - name: Test development launchpad module
         run: node --test tests/upgrade-page.test.mjs
+      - name: Validate Command Center module syntax
+        run: node --check command-center.js
+      - name: Test full Command Center dashboard and feature surface
+        run: node --test tests/command-center.test.mjs
       - name: Test Mission Control self-healing, mission ownership, usage and sandbox
-        run: node --test tests/mission-control.test.mjs
+        run: node --test tests/mission-control.test.mjs tests/mission-control-route-e2e.test.mjs
       - name: Validate release audit workflow module syntax
         run: node --check release-audit-workflow.js
       - name: Test owner-bound read-only release audit workflow
@@ -123,6 +131,10 @@ jobs:
             code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
             test "$code" = "200" || { echo "Expected HTTP 200 for ${path}, got ${code}"; exit 1; }
           done
+          for path in /command-center /mission-control; do
+            code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
+            test "$code" = "302" || { echo "Expected HTTP 302 for unauthenticated page ${path}, got ${code}"; exit 1; }
+          done
 
       - name: Verify live start and GitHub sign-in CTA handlers
         run: |
@@ -148,7 +160,7 @@ jobs:
       - name: Verify protected routes and GitHub App token setup
         run: |
           set -euo pipefail
-          for path in /memory/api /approvals/api /admin/api "/repo/file?repo=ira7al%2FZmili&path=worker.js"; do
+          for path in /memory/api /approvals/api /admin/api /agent/audit /mission/api "/repo/file?repo=ira7al%2FZmili&path=worker.js"; do
             code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
             test "$code" = "401" || { echo "Expected HTTP 401 for unauthenticated ${path}, got ${code}"; exit 1; }
           done
