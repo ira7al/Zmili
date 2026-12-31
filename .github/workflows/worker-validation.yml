@@ -40,6 +40,9 @@ jobs:
       - name: Test five-minute autonomous operations monitor
         run: node --check ops-manager.js && node --test tests/ops-manager.test.mjs
 
+      - name: Test owner-only Command Center operations history API
+        run: node --test tests/ops-cycles-route-e2e.test.mjs
+
       - name: Check required route handlers are present
         run: |
           node --input-type=module <<'NODE'
