@@ -167,7 +167,7 @@ export async function completeMobileOAuth(request, env, url) {
   if (!url.searchParams.has("state")) return null;
   const state = url.searchParams.get("state") || "";
   if (!isOpaqueState(state)) return null;
-  await ensureSchema(env.DB);
+  try { await ensureSchema(env.DB); } catch { return null; }
   const now = Date.now();
   const flow = await env.DB.prepare(
     "SELECT app_state,code_challenge,redirect_uri,expires_at FROM mobile_auth_flows WHERE state_hash=? AND expires_at>?",
@@ -257,7 +257,7 @@ function bearerToken(request) {
 export async function mobileBearerSession(request, env) {
   const token = bearerToken(request);
   if (!token) return null;
-  await ensureSchema(env.DB);
+  try { await ensureSchema(env.DB); } catch { return null; }
   const row = await env.DB.prepare(
     "SELECT uid,name,expires_at FROM mobile_sessions WHERE token_hash=? AND expires_at>? AND revoked_at IS NULL",
   ).bind(await sha256(token), Date.now()).first();
@@ -266,7 +266,7 @@ export async function mobileBearerSession(request, env) {
 
 export async function isTrustedMutation(request, env, url) {
   const origin = request.headers.get("origin");
-  if (origin) return origin === url.origin;
+  if (origin && origin !== "null") return origin === url.origin;
   if (!bearerToken(request)) return false;
   return !!(await mobileBearerSession(request, env));
 }
