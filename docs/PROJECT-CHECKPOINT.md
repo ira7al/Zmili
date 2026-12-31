@@ -29,3 +29,15 @@
 
 ## Last known checkpoint
 The repository discovery PR is merged and CI passed on its PR head. The unified design system is being reapplied on a conflict-safe branch based on the new main. The design branch is not yet merged or deployed. Continue from this branch and preserve the safety invariants above.
+
+
+## Follow-up checkpoint — 2026-12-31 (after PR #166)
+
+- PR #163 merged as `61f889c11c33d30c338a21f7d824de5ede2c8971`.
+- PR #165 merged as `e1d9ad3563d98bf5d9ccc79fa1dee94e2dd10548`.
+- PR #166 merged as `2cc97259144d1e8b36ccebecbe8b3da88b13f108`. It adds a separate owner-bound, 15-minute, SHA-256-bound approval for exact file contents, tests, risk, cost and rollback. After confirmation it creates a branch, commit and PR only; never merge/deploy. GitHub App write scopes are requested only from the existing installation; missing scope fails closed.
+- All three PR #166 CI workflows passed on head `f1c875baf7dc01b7d5bb17fdfb266627e2db5072`: Worker Validation, Agent Core and AI Router.
+- README contains the latest project checkpoint and developer handoff. The latest main also has subsequent documentation-only checkpoint commits.
+- Cloudflare production remains Worker version 170 with 100% traffic, but source markers remain `7c120728e5419672aa2ddee57990e528131a7754` and `direct-cloudflare-api-20261231-1528`. The new main code is not source-attested in production.
+- Official deployment dispatch is not available through the connected GitHub actions in this session. Owner must run the protected workflow manually using `main` and `confirm_production=deploy`; verify the workflow summary and deployed markers before calling it live.
+- Outstanding real acceptance: two real accounts, real Telegram delivery/replay, live provider-backed multi-agent collaboration after explicit external-data opt-in, Android PWA/offline/notifications, production-signed APK upgrade with original key, visual screenshot comparison to an accessible approved reference, and rollback rehearsal.
