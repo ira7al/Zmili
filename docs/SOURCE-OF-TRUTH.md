@@ -2,10 +2,10 @@
 
 **Reviewed:** 2026-12-31  
 **Canonical repository:** `ira7al/Zmili`  
-**Latest verified GitHub main:** `8832937c45954a6a303f19976d340bb697cf0db7`  
-**Latest observed production Worker:** `smart-agent`, version 110, 100% traffic  
-**Latest observed deployment:** `0ce28ff4-1137-46d5-b536-7ad0ae90db93`  
-**Production source commit:** **unverified** — the Cloudflare version metadata has no Git SHA/build attestation and no connected Cloudflare Builds configuration/trigger was found. Version 110 was created after PR #107 merged, but timing alone does not prove it contains main SHA `8832937c45954a6a303f19976d340bb697cf0db7`.
+**Latest verified GitHub main:** `db32dcafb5b2c90c7b0139520736bba03933956d`  
+**Latest observed production Worker:** `smart-agent`, version 112, 100% traffic  
+**Latest observed deployment:** `574777ad-6f07-46fa-be62-0b1e7d0ed5ca`  
+**Worker source parity:** **verified** — the live Worker source map's `sourcesContent` was compared byte-for-byte with all 10 source modules in the exact GitHub main commit above; all 10 matched. Cloudflare metadata itself still has no Git SHA/build attestation. Static asset contents were not independently hash-verified.
 
 
 
@@ -84,3 +84,15 @@ The post-merge Worker Validation run for `1bd0a753d9cc059eaecb10ac11200680fa8354
 - Live homepage and GitHub OAuth route both responded successfully to read-only production checks.
 - The deployment automation cannot be completed safely through the currently available connected actions: no GitHub Actions dispatch/secret-management action is exposed, and the Cloudflare Builds integration is not configured. Do not substitute a broad personal token or an unverified manual upload.
 - P0 real-account/device acceptance remains open (owner OAuth, repository mutation test, two-account memory/approval isolation, real Telegram delivery, Android PWA and APK signing/update acceptance).
+
+## Latest source parity and security checkpoint — 2026-12-31
+
+- PR #109 merged as `db32dcafb5b2c90c7b0139520736bba03933956d`.
+- Post-merge Agent Core, AI Router and Worker Validation runs all passed on that exact main SHA.
+- Cloudflare version 112 (`c03b3475-eb3c-4e54-9738-c1756e6c16f2`) is routed to 100% traffic by deployment `574777ad-6f07-46fa-be62-0b1e7d0ed5ca`.
+- The live Worker script source map was fetched from the deployed Worker and all ten `sourcesContent` entries were compared exactly with GitHub main: `ai-router.js`, `agent-core.js`, `agent-runtime.js`, `connectors.js`, `permissions.js`, `upgrade.js`, `pwa.js`, `repo-access.js`, `security.js`, and `worker.js`. All ten matched byte-for-byte. This verifies Worker JavaScript module parity even though Cloudflare metadata does not embed the Git SHA. Static asset files were not independently compared.
+- PR #109 closes an unauthenticated side-effect path: `/telegram/setup` now requires POST, exact same-origin, an authenticated GitHub session, and the configured repository owner. The integrations page exposes an owner-only setup button when the Telegram bot secret is configured.
+- Post-deploy GET smoke check for `/telegram/setup` returned HTTP 405 (expected); production homepage returned HTTP 200.
+- Remaining acceptance: owner must sign in on Android, perform real GitHub repository operations, test two real accounts for memory/approval isolation, and complete a real Telegram delivery test. PWA installation and APK signing/update acceptance remain owner-device tasks.
+- Search Console property `sc-domain:irahal.online` currently lists only `https://studio.irahal.online/store/sitemap.xml`; Zmili home and `/about` return "URL is unknown to Google". Zmili's live sitemap and robots.txt return HTTP 200, but the HYPD connector has no sitemap-submit action. Submit `https://zmili.irahal.online/sitemap.xml` manually in Search Console.
+- Production Worker bindings still include `AI_DATA_POLICY=allow_external` and `AI_ROUTER_MODE=live`. This was previously authorized by the owner; review data-sharing scope before changing it.
