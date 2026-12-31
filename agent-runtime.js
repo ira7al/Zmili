@@ -129,6 +129,17 @@ export async function listAgentRuns(env,userId,id=null){
  await init(env);if(id)return env.DB.prepare("SELECT run_id AS runId,channel,goal,status,answer,created_at AS createdAt,updated_at AS updatedAt FROM agent_runs WHERE run_id=? AND user_id=?").bind(id,userId).first();
  const r=await env.DB.prepare("SELECT run_id AS runId,channel,goal,status,answer,created_at AS createdAt,updated_at AS updatedAt FROM agent_runs WHERE user_id=? ORDER BY created_at DESC LIMIT 30").bind(userId).all();return r.results||[];
 }
+export async function listAgentRunSteps(env,userId,runId){
+ await init(env);
+ const run=await env.DB.prepare("SELECT run_id FROM agent_runs WHERE run_id=? AND user_id=?").bind(runId,userId).first();
+ if(!run)return null;
+ const result=await env.DB.prepare("SELECT id,step_index AS stepIndex,event_type AS eventType,tool_name AS tool,status,details_json AS detailsJson,created_at AS createdAt FROM agent_steps WHERE run_id=? AND user_id=? ORDER BY id ASC LIMIT 200").bind(runId,userId).all();
+ return (result.results||[]).map(row=>{
+  let details={};try{const parsed=JSON.parse(row.detailsJson||"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))details=parsed}catch{}
+  return {id:row.id,stepIndex:Number(row.stepIndex),eventType:String(row.eventType||""),tool:row.tool||null,status:row.status||null,details,createdAt:Number(row.createdAt)};
+ });
+}
+
 export async function listAgentApprovals(env,userId){
  await init(env);const r=await env.DB.prepare("SELECT approval_id AS approvalId,run_id AS runId,tool_name AS tool,status,created_at AS createdAt,expires_at AS expiresAt FROM agent_approvals WHERE user_id=? AND status='pending' ORDER BY created_at DESC LIMIT 30").bind(userId).all();return r.results||[];
 }
