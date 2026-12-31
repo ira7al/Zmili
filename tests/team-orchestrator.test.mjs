@@ -11,7 +11,7 @@ function makeDb({runs=[],artifacts=[],count=0}={}){
         if(sql.startsWith("INSERT INTO team_runs"))db.runs.push({run_id:params[0],user_id:params[1],goal:params[2],status:"planning",summary:null,created_at:params[4],updated_at:params[5]});
         if(sql.startsWith("UPDATE team_runs")){
           const row=db.runs.find(x=>x.run_id===params[params.length-2]&&x.user_id===params[params.length-1]);
-          if(row){if(sql.includes("SET status='running'")){row.status="running";row.plan_json=params[0]}else{row.status=params[0];row.summary=params[1]}}
+          if(row){if(sql.includes("SET status='running'")){row.status="running";row.plan_json=params[0]}else if(sql.includes("SET status='failed'")){row.status="failed";row.summary=params[0]}else{row.status=params[0];row.summary=params[1]}}
         }
         if(sql.startsWith("INSERT INTO team_artifacts"))db.artifacts.push({artifact_id:params[0],run_id:params[1],user_id:params[2],agent_role:params[3],title:params[4],content:params[5],status:params[6],created_at:params[7]});
         return {meta:{changes:1}};
