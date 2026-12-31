@@ -149,3 +149,8 @@ test("explicit provider order with only excluded providers returns unconfigured 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("classifyTask safely handles non-array message inputs",()=>{
+ for(const value of [null,{}, "not-an-array", 42]) assert.equal(classifyTask(value),"general");
+});
