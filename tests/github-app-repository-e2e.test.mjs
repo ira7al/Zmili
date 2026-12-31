@@ -99,7 +99,60 @@ test("a non-owner session is denied before any GitHub App token request", async 
     );
     const response = await worker.fetch(request, env, {});
     assert.equal(response.status, 403);
+    const listing = await worker.fetch(
+      new Request("https://zmili.irahal.online/repo/list", { headers: { cookie: "zs=synthetic-session" } }),
+      env,
+      {},
+    );
+    assert.equal(listing.status, 403);
     assert.equal(fetchCalls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("repository picker lists only repositories allowed by the scoped installation token", async () => {
+  const env = makeEnv("github:360656783");
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(String(input));
+    calls.push({ url: url.toString(), method: init.method || "GET", headers: init.headers || {}, body: init.body || null });
+    if (url.pathname === "/app/installations/67890/access_tokens" && init.method === "POST") {
+      return new Response(JSON.stringify({ token: "ghs_synthetic_installation_token" }), {
+        status: 201,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    if (url.pathname === "/installation/repositories" && (init.method || "GET") === "GET") {
+      return new Response(JSON.stringify({
+        repositories: [
+          { full_name: "ira7al/Zmili", default_branch: "main", private: true },
+          { full_name: "other/Not-Installed", default_branch: "main", private: false },
+        ],
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    return new Response(JSON.stringify({ message: "not found" }), {
+      status: 404,
+      headers: { "content-type": "application/json" },
+    });
+  };
+
+  try {
+    const request = new Request("https://zmili.irahal.online/repo/list", {
+      headers: { cookie: "zs=synthetic-session" },
+    });
+    const response = await worker.fetch(request, env, {});
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      repositories: [{ full_name: "ira7al/Zmili", default_branch: "main", private: true }],
+    });
+    assert.equal(calls.length, 2);
+    const tokenRequest = JSON.parse(calls[0].body);
+    assert.deepEqual(tokenRequest.repository_ids, [1517327502]);
+    assert.deepEqual(tokenRequest.permissions, { contents: "write", pull_requests: "write" });
+    assert.match(calls[1].url, /\/installation\/repositories\?per_page=100$/);
+    assert.equal(new Headers(calls[1].headers).get("authorization"), "Bearer ghs_synthetic_installation_token");
   } finally {
     globalThis.fetch = originalFetch;
   }
