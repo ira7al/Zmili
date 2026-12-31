@@ -1,0 +1,97 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { runScheduledOpsDiscovery } from "../ops-scheduled-discovery.js";
+
+function makeDb() {
+  const writes = [];
+  return {
+    writes,
+    prepare(sql) {
+      let params = [];
+      return {
+        bind(...values) { params = values; return this; },
+        async run() { writes.push({ sql, params }); return { meta: { changes: 1 } }; }
+      };
+    }
+  };
+}
+function jsonResponse(value) {
+  return new Response(JSON.stringify(value), { status: 200, headers: { "content-type": "application/json" } });
+}
+function encoded(value) {
+  return btoa(unescape(encodeURIComponent(value)));
+}
+
+test("scheduled discovery scans bounded repo docs and imports open issue proposals for the owner", async () => {
+  const DB = makeDb();
+  const imported = [];
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url: String(url), authorization: options.headers.authorization });
+    if (String(url).includes("/git/trees/main")) {
+      return jsonResponse({ truncated: false, tree: [
+        { type: "blob", path: "README.md", size: 90 },
+        { type: "blob", path: "docs/ROADMAP.md", size: 120 },
+        { type: "blob", path: "src/TODO.md", size: 101000 },
+        { type: "tree", path: "docs/FIXME.md", size: 0 }
+      ] });
+    }
+    if (String(url).includes("/contents/README.md")) {
+      return jsonResponse({ encoding: "base64", content: encoded("# Roadmap\n- [ ] Add saved note search") });
+    }
+    if (String(url).includes("/contents/docs/ROADMAP.md")) {
+      return jsonResponse({ encoding: "base64", content: encoded("- [ ] Add integration test") });
+    }
+    if (String(url).includes("/issues?")) {
+      return jsonResponse([
+        { number: 44, state: "open", title: "Fix account isolation", body: "Check tenant boundaries", labels: [] },
+        { number: 45, state: "closed", title: "Closed issue" },
+        { number: 46, state: "open", title: "PR issue wrapper", pull_request: { url: "https://api.github.com/pulls/46" } }
+      ]);
+    }
+    throw new Error("unexpected_url");
+  };
+  const result = await runScheduledOpsDiscovery(
+    { DB, GITHUB_REPO_OWNER_ID: "360656783" },
+    {
+      scheduledTime: 5000,
+      tokenProvider: async () => "short-lived-installation-token",
+      fetchImpl,
+      persistCandidates: async (db, owner, candidates) => {
+        imported.push({ db, owner, candidates });
+        return { imported: candidates.length };
+      }
+    }
+  );
+  assert.equal(result.status, "healthy");
+  assert.equal(result.documentsScanned, 2);
+  assert.equal(result.candidatesFound, 3);
+  assert.equal(result.tasksImported, 3);
+  assert.equal(imported[0].owner, "github:360656783");
+  assert.equal(imported[0].candidates.some(item => item.title === "Closed issue"), false);
+  assert.equal(imported[0].candidates.some(item => item.title === "PR issue wrapper"), false);
+  assert.ok(calls.every(call => call.authorization === "Bearer short-lived-installation-token"));
+  assert.ok(DB.writes.some(write => write.sql.includes("INSERT OR IGNORE INTO ops_discovery_cycles")));
+});
+
+test("scheduled discovery fails closed and records a degraded cycle when GitHub credentials are unavailable", async () => {
+  const DB = makeDb();
+  const result = await runScheduledOpsDiscovery(
+    { DB, GITHUB_REPO_OWNER_ID: "360656783" },
+    { scheduledTime: 6000, tokenProvider: async () => { throw new Error("github_app_not_configured"); } }
+  );
+  assert.equal(result.status, "degraded");
+  assert.equal(result.error, "github_app_not_configured");
+  assert.ok(DB.writes.some(write => write.sql.includes("INSERT OR IGNORE INTO ops_discovery_cycles")));
+});
+
+test("scheduled discovery refuses to write under an invalid owner identifier", async () => {
+  const DB = makeDb();
+  const result = await runScheduledOpsDiscovery(
+    { DB, GITHUB_REPO_OWNER_ID: "not-an-id" },
+    { scheduledTime: 7000 }
+  );
+  assert.equal(result.status, "blocked");
+  assert.equal(result.error, "owner_id_not_configured");
+  assert.ok(DB.writes.some(write => write.sql.includes("INSERT OR IGNORE INTO ops_discovery_cycles")));
+});
