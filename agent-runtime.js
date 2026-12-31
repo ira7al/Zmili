@@ -175,8 +175,34 @@ export async function listAgentTools(env, userId) {
   risk: tool.risk,
   description: tool.description,
   enabled: Number(tool.enabled) === 1,
+  availableScopes: tool.name === "memory.search" && Number(tool.enabled) === 1 ? ["read:own_memory"] : [],
   grants: byTool.get(tool.name) || [],
  }));
+}
+
+const GRANTABLE_SCOPES = Object.freeze({
+ "memory.search": ["read:own_memory"],
+});
+export async function grantAgentTool(env, userId, toolName, scope) {
+ await init(env);
+ if (typeof userId !== "string" || !userId ||
+     typeof toolName !== "string" || !/^[a-z0-9_.-]{1,100}$/i.test(toolName) ||
+     typeof scope !== "string" || !/^[a-z0-9:_-]{1,120}$/.test(scope)) {
+  return { ok: false, error: "صلاحية غير صالحة" };
+ }
+ if (!(GRANTABLE_SCOPES[toolName] || []).includes(scope)) {
+  return { ok: false, error: "النطاق غير مسموح لهذه الأداة" };
+ }
+ const tool = await env.DB.prepare("SELECT enabled FROM tool_registry WHERE name=?").bind(toolName).first();
+ if (!isToolEnabled(tool)) return { ok: false, error: "الأداة غير موجودة أو معطّلة" };
+ const now = Date.now();
+ const results = await env.DB.batch([
+  env.DB.prepare("INSERT INTO tool_grants(user_id,tool_name,scope,revoked_at,created_at) VALUES(?,?,?,NULL,?) ON CONFLICT(user_id,tool_name,scope) DO UPDATE SET revoked_at=NULL,created_at=excluded.created_at WHERE tool_grants.revoked_at IS NOT NULL").bind(userId,toolName,scope,now),
+  env.DB.prepare("INSERT INTO audit_events(user_id,run_id,event_type,details_json,created_at) SELECT ?,?,?,?,? WHERE changes()=1").bind(userId,"permissions","tool.grant_created",JSON.stringify({tool:toolName,scope}),now)
+ ]);
+ return results?.[0]?.meta?.changes
+  ? { ok: true, status: "granted" }
+  : { ok: true, status: "already_granted" };
 }
 
 export async function revokeAgentToolGrant(env, userId, toolName, scope) {

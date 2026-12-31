@@ -13,7 +13,7 @@ button{border:1px solid var(--line);background:transparent;border-radius:10px;pa
 button.danger{border-color:#b65a43;color:#9b3f2c}button:disabled{opacity:.55;cursor:wait}
 #message{min-height:24px;color:var(--muted)}@media(max-width:560px){main{padding:18px 12px 40px}header{align-items:flex-start;flex-direction:column}.grant{align-items:flex-start;flex-direction:column}}
 </style></head><body><main>
-<header><div><a href="/">← الرجوع لزميلي</a><h1>صلاحيات الأدوات</h1><p>تقدر تلغي منح الأدوات الخاصة بحسابك. إلغاء الصلاحية يمنع استخدامها في المهام الجديدة.</p></div><button id="refresh">تحديث</button></header>
+<header><div><a href="/">← الرجوع لزميلي</a><h1>صلاحيات الأدوات</h1><p>تقدر تمنح أو تلغي صلاحيات الأدوات الخاصة بحسابك. إلغاء الصلاحية يمنع استخدامها في المهام الجديدة.</p></div><button id="refresh">تحديث</button></header>
 <p id="message" role="status">بنحمّل الصلاحيات…</p><section id="list" class="list" aria-live="polite"></section>
 </main><script>
 const $=id=>document.getElementById(id);
@@ -27,26 +27,31 @@ async function load(){
    const card=el("article"),title=el("h2","",tool.name),meta=el("div","meta",tool.description+" · مستوى الخطورة: "+tool.risk+" · "+(tool.enabled?"الأداة مفعّلة على مستوى الخدمة":"الأداة معطّلة على مستوى الخدمة"));
    card.append(title,meta);
    if(!(tool.grants||[]).length)card.append(el("div","meta","لا توجد صلاحيات شخصية مسجلة لهذه الأداة."));
-   for(const grant of tool.grants||[]){
-    const row=el("div","grant"),scope=el("span","",grant.scope+(grant.active?" — نشطة":" — ملغاة"));
+   const grants=tool.grants||[];
+   for(const scopeName of tool.availableScopes||[]){
+    const grant=grants.find(item=>item.scope===scopeName);
+    const active=!!grant?.active;
+    const row=el("div","grant"),scope=el("span","",scopeName+(active?" — نشطة":grant?" — ملغاة":" — غير ممنوحة"));
     row.append(scope);
-    if(grant.active){
-     const button=el("button","danger","إلغاء الصلاحية");
-     button.addEventListener("click",async()=>{
-      button.disabled=true;
-      try{
-       const response=await fetch("/agent/tools/"+encodeURIComponent(tool.name)+"/revoke",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({scope:grant.scope})});
-       const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"تعذر إلغاء الصلاحية");
-       await load();
-      }catch(e){$("message").textContent=e.message;button.disabled=false}
-     });
-     row.append(button);
-    }
+    const button=el("button",active?"danger":"",active?"إلغاء الصلاحية":"منح الصلاحية");
+    button.addEventListener("click",async()=>{
+     button.disabled=true;
+     try{
+      const action=active?"revoke":"grant";
+      const response=await fetch("/agent/tools/"+encodeURIComponent(tool.name)+"/"+action,{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({scope:scopeName})});
+      const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"تعذر تحديث الصلاحية");
+      await load();
+     }catch(e){$("message").textContent=e.message;button.disabled=false}
+    });
+    row.append(button);card.append(row);
+   }
+   for(const grant of grants.filter(item=>!(tool.availableScopes||[]).includes(item.scope))){
+    const row=el("div","grant",grant.scope+" — نطاق غير متاح حاليًا");
     card.append(row);
    }
    $("list").append(card);
   }
-  $("message").textContent="تم تحميل "+(d.items||[]).length+" أداة. إلغاء المنح لا يحذف بياناتك.";
+  $("message").textContent="تم تحميل "+(d.items||[]).length+" أداة. إدارة المنح لا تحذف بياناتك.";
  }catch(e){$("message").textContent=e.message}
 }
 $("refresh").addEventListener("click",load);load();
