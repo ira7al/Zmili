@@ -102,3 +102,16 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 - The Worker decorates HTML routes only; JSON APIs and binary assets remain unchanged. The PWA caches the shared CSS and theme runtime without caching private API or user data.
 - Source inventory, page/route map, asset provenance, and open acceptance gates: [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md).
 - The Pinterest short URL could not be inspected, so the implementation preserves the existing neural-logo and warm-paper/rust brand language without claiming exact reference matching.
+
+
+---
+
+## Latest project checkpoint — 2026-12-31
+
+- **Latest merged main:** PR #163, commit `61f889c11c33d30c338a21f7d824de5ede2c8971` (scheduled read-only repository task discovery; proposal-only Cron).
+- **Active implementation branch:** `feat/unified-design-system-after-cron` (rebased by reconstruction from the latest main; preserves scheduled discovery and adds the shared responsive design layer).
+- **Current scope:** unified light/dark tokens, RTL/LTR, HTML-only Worker decoration, PWA public offline assets, design-system tests, and documentation. Awaiting branch CI and review; not yet merged or deployed.
+- **Safety:** no secrets, DNS, Cloudflare bindings, auth scopes, private data, external AI data policy, Telegram credentials, or APK signing key changes. No production deployment has been made from this branch.
+- **Next actions for the next developer:** run all three CI suites; review and merge only if green; deploy through the protected source-attested workflow; verify the exact GitHub SHA and Worker traffic; then complete real two-account, Telegram, Android PWA, agent-provider, production-signed APK upgrade and rollback acceptance tests.
+- **Do not declare 100%:** real-device, live integration, production provenance, screenshot comparison, and original-signing-key acceptance evidence remain outstanding. The Pinterest short URL is not yet verified.
+- Full handoff and exact next steps: [docs/PROJECT-CHECKPOINT.md](docs/PROJECT-CHECKPOINT.md).
