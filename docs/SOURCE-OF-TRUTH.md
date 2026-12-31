@@ -96,3 +96,13 @@ The post-merge Worker Validation run for `1bd0a753d9cc059eaecb10ac11200680fa8354
 - Remaining acceptance: owner must sign in on Android, perform real GitHub repository operations, test two real accounts for memory/approval isolation, and complete a real Telegram delivery test. PWA installation and APK signing/update acceptance remain owner-device tasks.
 - Search Console property `sc-domain:irahal.online` currently lists only `https://studio.irahal.online/store/sitemap.xml`; Zmili home and `/about` return "URL is unknown to Google". Zmili's live sitemap and robots.txt return HTTP 200, but the HYPD connector has no sitemap-submit action. Submit `https://zmili.irahal.online/sitemap.xml` manually in Search Console.
 - Production Worker bindings still include `AI_DATA_POLICY=allow_external` and `AI_ROUTER_MODE=live`. This was previously authorized by the owner; review data-sharing scope before changing it.
+
+
+
+## Repository and production checkpoint — 2026-12-31 10:26 UTC
+
+- Current GitHub `main` HEAD observed later in the day: `2eea773458187869d8ab059c697f0acf834b03b7` (`Complete per-user tool grant lifecycle`). AI Router run #159, Agent Core run #223, and Worker Validation run #228 all passed on this exact commit.
+- PR #100 merged as `d3dead98207528889250898b3e5f2b7d4e87a409`; Agent Core run #192 and Worker Validation run #196 passed on its head `6dcf42a9a2181198cb4d8a995118b04c6e519238`.
+- Cloudflare later reported `smart-agent` version 118 (`b87fbca4-2a48-4e11-b114-f4039752053f`) at 100% traffic under deployment `a6371be8-db38-4e88-909c-3fceff22c57b`. Its metadata does not expose a Git SHA. The earlier byte-for-byte source parity result for version 112 does not prove version 118 matches current main.
+- Treat the 10-module byte-for-byte parity check above as evidence for the specific version 112 observation only. Do not extrapolate it to later Worker versions without fetching and comparing their source maps.
+- Authenticated production acceptance remains open in issue #26. No claim is made that all OAuth, repository-write, memory, approval, Telegram, PWA, or APK flows have passed.
