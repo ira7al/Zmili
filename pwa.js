@@ -37,7 +37,16 @@ const STATIC_URLS = new Set(["/manifest.webmanifest", "/icon-192.png", "/icon-51
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.add(OFFLINE_URL))
+      .then(async (cache) => {
+        await cache.add(OFFLINE_URL);
+        // The root document is a public app shell; user data remains in authenticated APIs.
+        try {
+          const response = await fetch("/");
+          if (response.ok) await cache.put("/", response.clone());
+        } catch (_) {
+          // Offline fallback remains installable even when the app shell cannot be fetched.
+        }
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -61,7 +70,15 @@ self.addEventListener("fetch", (event) => {
   // Never cache authenticated pages, API responses, or user data.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(async () =>
+      fetch(request).then(async (response) => {
+        // Cache only the generic root app shell, never authenticated sub-pages or API data.
+        if (response.ok && url.pathname === "/") {
+          const cache = await caches.open(CACHE);
+          await cache.put("/", response.clone());
+        }
+        return response;
+      }).catch(async () =>
+        (url.pathname === "/" && await caches.match("/")) ||
         (await caches.match(OFFLINE_URL)) ||
         new Response("غير متصل بالإنترنت", {
           status: 503,
