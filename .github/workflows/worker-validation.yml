@@ -44,7 +44,7 @@ jobs:
         run: node --test tests/ops-cycles-route-e2e.test.mjs
 
       - name: Test README and GitHub issue task discovery
-        run: node --check ops-task-discovery.js && node --test tests/ops-task-discovery.test.mjs
+        run: node --check ops-task-discovery.js && node --check ops-task-store.js && node --test tests/ops-task-discovery.test.mjs tests/ops-task-store.test.mjs
 
       - name: Check required route handlers are present
         run: |
