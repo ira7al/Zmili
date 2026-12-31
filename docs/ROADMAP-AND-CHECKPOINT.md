@@ -195,3 +195,13 @@ The historical 60% section above remains as a dated checkpoint. The latest proje
 - Objective progress remains **65.0% (26/40)**; no percentage increase is claimed from this documentation/CI wiring alone.
 - GitLab connector discovery returned no visible projects for the connected account, so no GitLab push or mirror is evidenced in this checkpoint.
 - Remaining owner/device gates: real Telegram private-message reply and replay test; Android standalone/offline/update acceptance; two real account isolation; in-product GitHub branch/file/PR flow; production APK signed with the original keystore; actual coordinator/specialist delegation and scoped shared workspace memory.
+
+
+## Consolidated checkpoint — 2026-12-31 20:24 UTC
+
+- PR #181 (mobile PKCE OAuth/Expo) merged; four CI workflows passed; exact Cloudflare build deployed Worker 189.
+- PR #182 (private GitHub ActivityBridge RPC) merged; four CI workflows passed; exact Cloudflare build deployed Worker 190.
+- PR #183 (private hourly activity Worker source, D1/Workers AI/cron, tests and protected deploy workflow) merged as `3f1388a18e4e92a7eb909bb34dcff9d450f55b9b`. Agent Core and Worker Validation passed; Cloudflare Build `4a878a39-6592-4125-a68c-a141cf31de2f` deployed the existing smart-agent Worker 191 from the exact main commit. The separate zmili-activity Worker is not yet deployed; /activity remains inactive.
+- The latest eight ops_discovery_cycles rows are degraded with `github_app_private_key_invalid`. Owner must update the existing Cloudflare secret securely with a valid RSA PEM/DER key before repository discovery or activity sync can work.
+- Current objective progress remains **65.0% (26/40)**. Real device/account acceptance remains open.
+- See [docs/EXECUTION-REFERENCE.md](EXECUTION-REFERENCE.md) and [docs/acceptance/real-world-acceptance-2026-12-31.md](acceptance/real-world-acceptance-2026-12-31.md) for consolidated requirements and the acceptance evidence ledger.

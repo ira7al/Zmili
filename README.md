@@ -216,8 +216,19 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 - Read [docs/EXECUTION-REFERENCE.md](docs/EXECUTION-REFERENCE.md) for the canonical architecture, D1 inventory, safety boundaries, acceptance gates and objective-progress rules.
 - PR #181 merged as `2bc2e9f6f063c47d62093a137b67c7f73b73afc2`: Expo PKCE OAuth and revocable mobile sessions. All four CI workflows passed; Cloudflare Build `3559c7e0-2d48-47aa-a270-156df178da82` succeeded from that exact commit and Worker 189 received 100% traffic.
 - PR #182 merged as `5834492d19453fd7b9a9137baa3a04af5720cdeb`: private read-only ActivityBridge RPC. All four CI workflows passed; Cloudflare Build `48962909-a55a-43a5-90df-30ab8d03f0cd` succeeded from that exact commit and Worker 190 received 100% traffic.
-- PR #183 is open: private `zmili-activity` Worker with D1, Workers AI, hourly cron, unique activity upserts, Arabic digest and a protected source-attested deploy step. It is not merged or deployed; public `/activity` delegation is intentionally deferred to a follow-up PR.
+- PR #183 is merged: private `zmili-activity` Worker source and protected deployment workflow are in main. The separate Worker is not yet deployed and public `/activity` delegation remains deferred.
 - Live OAuth checks: `/login/github` redirects to GitHub; the request carries callback `https://zmili.irahal.online/callback/github`; invalid mobile PKCE input returns HTTP 400, and an incomplete callback returns a controlled redirect instead of the disabled OAuth 503. These do not prove a completed real-user login or saved callback setting inside GitHub Developer Settings.
 - D1 inspection: the latest eight `ops_discovery_cycles` rows are degraded with `github_app_private_key_invalid`, scanning/importing zero records. The secret binding exists but its current value is not a valid importable RSA PEM/DER key. Owner must update `GITHUB_APP_PRIVATE_KEY` securely in Cloudflare; never paste the PEM in chat or Git.
 - GitHub App Issues: read remains a separate permission requirement. No permission was expanded.
 - Objective progress remains **65.0% (26/40)**. New merged code and CI do not close owner-run Android, account-isolation, Telegram, PWA, APK or activity-Worker acceptance.
+
+
+## Latest delivery checkpoint — 2026-12-31 20:24 UTC
+
+- PR #183 merged as `3f1388a18e4e92a7eb909bb34dcff9d450f55b9b`; Worker Validation and Agent Core passed.
+- Cloudflare Build `4a878a39-6592-4125-a68c-a141cf31de2f` succeeded for that exact main commit. Existing Worker `smart-agent` version **191** receives 100% traffic. This does not mean the separate `zmili-activity` Worker is deployed.
+- The protected production workflow now includes deploy-and-verify for `zmili-activity`. It has not been run; the new Worker and public /activity route remain inactive.
+- The last eight D1 repository-discovery cycles are degraded with `github_app_private_key_invalid` and zero records scanned. Owner must securely update the existing Cloudflare Worker secret `GITHUB_APP_PRIVATE_KEY` with a valid RSA PEM/DER key from the existing GitHub App. Never paste the key in chat or Git.
+- The OAuth client ID and secret bindings are present; live login start redirects to GitHub, and incomplete callback/invalid mobile PKCE checks no longer return the disabled OAuth 503. Real successful owner login/device acceptance remains open.
+- GitHub App Issues: read is not automatically granted. The activity Worker reports permission_required unless that read-only permission already exists.
+- Objective progress remains **65.0% (26/40)**; synthetic tests and merged code do not close real Android, tenant-isolation, Telegram, PWA, APK or activity-sync acceptance.

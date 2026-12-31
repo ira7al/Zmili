@@ -77,3 +77,14 @@ The repository discovery PR is merged and CI passed on its PR head. The unified 
 - D1 inspection: the latest eight `ops_discovery_cycles` rows are degraded with `github_app_private_key_invalid`, scanning/importing zero records. The secret binding exists but its current value is not a valid importable RSA PEM/DER key. Owner must update `GITHUB_APP_PRIVATE_KEY` securely in Cloudflare; never paste the PEM in chat or Git.
 - GitHub App Issues: read remains a separate permission requirement. No permission was expanded.
 - Objective progress remains **65.0% (26/40)**. New merged code and CI do not close owner-run Android, account-isolation, Telegram, PWA, APK or activity-Worker acceptance.
+
+
+## Latest delivery checkpoint — 2026-12-31 20:24 UTC
+
+- PR #183 merged as `3f1388a18e4e92a7eb909bb34dcff9d450f55b9b`; Worker Validation and Agent Core passed.
+- Cloudflare Build `4a878a39-6592-4125-a68c-a141cf31de2f` succeeded for that exact main commit. Existing Worker `smart-agent` version **191** receives 100% traffic. This does not mean the separate `zmili-activity` Worker is deployed.
+- The protected production workflow now includes deploy-and-verify for `zmili-activity`. It has not been run; the new Worker and public /activity route remain inactive.
+- The last eight D1 repository-discovery cycles are degraded with `github_app_private_key_invalid` and zero records scanned. Owner must securely update the existing Cloudflare Worker secret `GITHUB_APP_PRIVATE_KEY` with a valid RSA PEM/DER key from the existing GitHub App. Never paste the key in chat or Git.
+- The OAuth client ID and secret bindings are present; live login start redirects to GitHub, and incomplete callback/invalid mobile PKCE checks no longer return the disabled OAuth 503. Real successful owner login/device acceptance remains open.
+- GitHub App Issues: read is not automatically granted. The activity Worker reports permission_required unless that read-only permission already exists.
+- Objective progress remains **65.0% (26/40)**; synthetic tests and merged code do not close real Android, tenant-isolation, Telegram, PWA, APK or activity-sync acceptance.
