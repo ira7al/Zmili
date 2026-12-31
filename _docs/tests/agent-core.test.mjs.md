@@ -1,4 +1,4 @@
-<!-- METADATA: {"source_path": "tests/agent-core.test.mjs", "source_sha": "60955a0e1afa8bd357f85eb3a4841b3369ec7c63", "extraction_quality": "structural", "model": "gpt-5-mini", "generated_at": "2026-12-30T21:51:09Z", "doc_type": "file"} -->
+<!-- METADATA: {"source_path": "tests/agent-core.test.mjs", "source_sha": "00b396c21d78d831f1eb5acd1ad6cb404c6636ea", "extraction_quality": "structural", "model": "gpt-5-mini", "generated_at": "2026-12-30T23:02:07Z", "doc_type": "file"} -->
 <details>
 <summary>Documentation Metadata (click to expand)</summary>
 
@@ -6,18 +6,18 @@
 {
   "doc_type": "file_overview",
   "file_path": "tests/agent-core.test.mjs",
-  "source_hash": "deb2a9aa99c28b655942ee60e8f900b715d493c43648ff00ee6a62aaee224e2c",
-  "last_updated": "2026-12-30T21:50:56.830439+00:00",
-  "git_sha": "60955a0e1afa8bd357f85eb3a4841b3369ec7c63",
-  "tokens_used": 2299,
-  "complexity_score": 1,
-  "estimated_review_time_minutes": 7,
+  "source_hash": "6260dacc87db3bccad35eff3ca98e7bce6aa4cc15a5cc0a39af77492335652cb",
+  "last_updated": "2026-12-30T23:02:07.791238+00:00",
+  "git_sha": "00b396c21d78d831f1eb5acd1ad6cb404c6636ea",
+  "tokens_used": 3083,
+  "complexity_score": 2,
+  "estimated_review_time_minutes": 11,
   "external_dependencies": [
     "node:test",
     "node:assert/strict"
   ],
-  "source_read": 4554,
-  "source_length": 4554
+  "source_read": 7688,
+  "source_length": 7688
 }
 ```
 
@@ -31,7 +31,7 @@
 
 > **File:** `tests/agent-core.test.mjs`
 
-![Complexity: Low](https://img.shields.io/badge/Complexity-Low-green) ![Review Time: 7min](https://img.shields.io/badge/Review_Time-7min-blue)
+![Complexity: Low](https://img.shields.io/badge/Complexity-Low-green) ![Review Time: 11min](https://img.shields.io/badge/Review_Time-11min-blue)
 
 ## 📑 Table of Contents
 
@@ -45,9 +45,7 @@
 
 ## Overview
 
-This file is a test suite that exercises the runAgentLoop function imported from ../agent-core.js using the node:test framework and node:assert/strict assertions. It defines a series of top-level tests that call runAgentLoop with different configurations and simulated behaviors (mock model, tools, authorization, and persistence) to verify how the agent loop responds: completing with a direct model final response, executing an authorized tool and feeding its output back to the model, waiting for approval when authorization is pending, blocking on unknown tools or denied permissions, retrying retryable failures from idempotent tools, stopping when a configured maxSteps limit is reached, and rejecting incomplete inputs before starting.
-
-Each test constructs the minimal inputs required for the scenario: runId, userId, goal, and optional parameters such as model (an async function returning structured proposals), tools (tool descriptions with execute implementations), authorize (async function returning authorization decisions), persist (collector of event types), maxSteps, and assertions about the returned result object or side effects. Several tests also assert internal interactions, such as idempotencyKey values passed to tool.execute, the number of attempts performed for retryable errors, persisted event types, and that no tool executes when approval is required.
+This file is a test suite that exercises the behavior of the runAgentLoop function imported from ../agent-core.js. Using the node:test framework and node:assert/strict assertions, it defines a series of asynchronous tests that drive runAgentLoop with different configurations (model callbacks, tool definitions, authorization callbacks, abort signals, and persistence hooks) and verify expected outcomes such as completed runs, blocked runs, waiting for approval, retry behavior, cancellation, step limits, and input validation. Each test constructs inputs and/or fake tool and authorization implementations, invokes runAgentLoop, and asserts on the returned result object and on side effects such as event persistence, tool execution, and authorization calls.
 
 ## Dependencies
 
@@ -70,16 +68,18 @@ This file is part of the **tests** directory. View the [directory index](./READM
 
 ## Architecture Notes
 
-- Uses async/await extensively for models, tool executions, authorization, and persistence callbacks.
-- Employs isolated per-test mocking of model, tools, and authorize behaviors to simulate agent interactions.
-- Asserts results using node:assert/strict and organizes tests with node:test top-level test calls.
+- Uses async test functions with node:test and async/await throughout.
+- Exercises runAgentLoop via dependency injection of model, tools, authorize, persist, and signal parameters.
+- Asserts both return values and side effects (event persistence, tool execution, authorization calls).
+- Simulates error and cancellation scenarios by throwing errors, setting retryable flags on errors, and using AbortController signals.
 
 ## What This File Does
 
-- Invoke runAgentLoop with various simulated environments to validate control-flow outcomes like completed, waiting_approval, blocked, max_steps_reached, and error-rejection states.
-- Provide mock asynchronous model functions that return either tool_call proposals or final responses to drive different agent behaviors.
-- Supply tool descriptors (name, risk, idempotent, execute) and authorization stubs to test tool execution, idempotency, retry logic, and permission handling.
-- Collect and assert persisted event types and other side effects to ensure runAgentLoop emits expected lifecycle events and enforces idempotency keys.
+- Verify that runAgentLoop returns a completed result and persists a run.completed event when the model responds with a final response.
+- Ensure that authorized tool calls are executed, their results are fed back to the model, and tool completion events are persisted.
+- Confirm that tool execution is deferred while approval is pending and that unknown or denied tools result in blocked runs with appropriate reasons.
+- Test retry semantics by asserting that idempotent tools only retry on retryable failures and that maxSteps halts the loop at the configured step limit.
+- Validate input preconditions and cancellation handling: the suite asserts that missing runId/userId/goal reject immediately, invalid tool input is rejected before authorization/execution, and abort signals cause the run to return cancelled without dispatching tools.
 
 ---
 
