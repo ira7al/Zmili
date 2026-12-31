@@ -1,9 +1,9 @@
 const PRIORITY_ORDER={P0:0,P1:1,P2:2,P3:3};
 function priorityFor(text,labels=[]){
  const value=[text,...labels].join(" ").toLowerCase();
- if(/\\bp0\\b|critical|security|data loss|tenant isolation|اختراق|تسريب|عزل الحسابات|فشل النشر/.test(value))return "P0";
- if(/\\bp1\\b|high|acceptance|release|login|oauth|telegram|apk|deployment|تسجيل الدخول|النشر|تليجرام/.test(value))return "P1";
- if(/\\bp3\\b|polish|visual|copy|تحسين شكلي|تجميل/.test(value))return "P3";
+ if(/\bp0\b|critical|security|data loss|tenant isolation|اختراق|تسريب|عزل الحسابات|فشل النشر/.test(value))return "P0";
+ if(/\bp1\b|high|acceptance|release|login|oauth|telegram|apk|deployment|تسجيل الدخول|النشر|تليجرام/.test(value))return "P1";
+ if(/\bp3\b|polish|visual|copy|تحسين شكلي|تجميل/.test(value))return "P3";
  return "P2";
 }
 function sourceKind(path){
@@ -18,9 +18,9 @@ export function buildOpsTaskCandidates(readme="",issues=[],documents=[]){
  for(const doc of docs){
   const path=String(doc?.path||"README.md").slice(0,300);
   const source=sourceKind(path);
-  String(doc?.content||"").split(/\\r?\\n/).forEach((line,index)=>{
-   const checklist=line.match(/^\\s*-\\s*\\[\\s\\]\\s+(.+)$/);
-   const marker=line.match(/^\\s*(?:[-*]\\s*)?(?:TODO|FIXME)\\s*[:\\-]\\s*(.+)$/i);
+  String(doc?.content||"").split(/\r?\n/).forEach((line,index)=>{
+   const checklist=line.match(/^\s*-\s*\[\s\]\s+(.+)$/);
+   const marker=line.match(/^\s*(?:[-*]\s*)?(?:TODO|FIXME)\s*[:-]\s*(.+)$/i);
    const match=checklist||marker;
    if(!match)return;
    const title=match[1].trim().slice(0,180);
