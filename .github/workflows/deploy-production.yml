@@ -104,3 +104,5 @@ jobs:
             code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://zmili.irahal.online${path}")"
             test "${code}" = "302" || { echo "Expected HTTP 302 for unauthenticated ${path}, got ${code}"; exit 1; }
           done
+          code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -X POST -H 'Origin: https://attacker.example' -H 'Content-Type: application/json' --data '{"name":"smoke","steps":["research"]}' https://zmili.irahal.online/workflow-drafts)"
+          test "${code}" = "403" || { echo "Expected HTTP 403 for cross-origin workflow draft mutation, got ${code}"; exit 1; }
