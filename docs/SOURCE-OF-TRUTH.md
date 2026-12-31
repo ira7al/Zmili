@@ -1,8 +1,8 @@
 # Zmili source of truth
 
 **Reviewed:** 2026-12-31  
-**Production Worker:** `smart-agent`, observed version 106 (100% traffic)  
-**Production deployment:** `9c97a313-43ab-4bd5-8564-fc543c405f18`  
+**Production Worker:** `smart-agent`, observed version 107 (100% traffic)  
+**Production deployment:** `289230ca-d18f-4d0e-bfba-b5e1a6bdefcb`  
 **Production source commit:** **unverified** — Cloudflare version metadata does not expose a Git SHA, and no Cloudflare Builds configuration or trigger is associated with this Worker. Do not infer source identity from deployment timestamps.  
 **Latest verified GitHub main at review:** `03c7da564b0a2abcadb7ace68dceff617566981c`
 
@@ -58,3 +58,10 @@ The latest observed Cloudflare deployment is Worker version 106, routed to 100% 
 Therefore, the current production source cannot be asserted to equal the latest GitHub main commit. Before enabling automated deployment, an owner must connect the confirmed GitHub repository to Cloudflare Builds and provision a dedicated least-privilege build token through the approved secret-management flow. Do not reuse broad personal API tokens, and do not create or expose token values in source control.
 
 The security follow-up PR #103 removed automatic recreation of the `memory.search` grant on each agent run. Its Agent Core and Worker Validation PR checks passed before merge; the merged main commit is `03c7da564b0a2abcadb7ace68dceff617566981c`. A post-merge CI run and a new Cloudflare deployment for this SHA have not yet been verified.
+
+
+## Latest production observation — 2026-12-31
+
+Cloudflare reports Worker version 107 at 100% traffic under deployment `289230ca-d18f-4d0e-bfba-b5e1a6bdefcb`. It was created at 09:37:09Z, before PR #105 was merged to main at 09:39:12Z. Its metadata is a Wrangler upload and contains no Git SHA or build attestation. Therefore, it is not evidence that current main commit `107a8d514209010ddcbfa3e4705aca7392df756e` is running in production.
+
+PR #105 added synthetic Telegram webhook security tests and merged to main as `107a8d514209010ddcbfa3e4705aca7392df756e`. The post-merge Worker Validation run is still pending at this checkpoint. The production source remains unverified until a controlled build/deploy workflow records the exact Git SHA and resulting Cloudflare version/deployment ID, followed by a live smoke check.
