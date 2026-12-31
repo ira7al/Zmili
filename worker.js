@@ -223,7 +223,7 @@ const baseWorker={async fetch(req,env,ctx){
   return json({error:"not found"},404);
  }
  if(path!=="/chat"||req.method!=="POST")return json({error:"not found"},404);
- const origin=req.headers.get("origin");if(origin&&origin!==url.origin)return json({error:"مرفوض"},403);
+ const origin=req.headers.get("origin");if(origin&&origin!==url.origin&&!(origin==="null"&&await mobileBearerSession(req,env)))return json({error:"مرفوض"},403);
  const owner=!!env.API_KEY&&req.headers.get("x-api-key")===env.API_KEY;
  const user=owner?null:await session(req,env);
  if(!owner&&!user)return json({error:"سجل دخول بـ GitHub الأول"},401);
