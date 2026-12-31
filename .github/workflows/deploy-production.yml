@@ -96,8 +96,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes wrangler@4.177.0 deploy --config wrangler.activity.jsonc \\
-            --var "ZMILI_ACTIVITY_BUILD_COMMIT:${GITHUB_SHA}" \\
+          npx --yes wrangler@4.177.0 deploy --config wrangler.activity.jsonc \
+            --var "ZMILI_ACTIVITY_BUILD_COMMIT:${GITHUB_SHA}" \
             --var "ZMILI_ACTIVITY_BUILD_RUN_ID:${GITHUB_RUN_ID}"
 
       - name: Verify activity Worker source, version, and 100 percent deployment
