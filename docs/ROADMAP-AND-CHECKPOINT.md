@@ -182,3 +182,16 @@ The historical 60% section above remains as a dated checkpoint. The latest proje
 - The current APK workflow is debug-only test artifact, not a production signed release.
 - Shared workspace memory, real coordinator/specialist multi-agent execution, and durable long-running workflow orchestration remain planned; they are not counted as implemented.
 - Objective progress remains **62.5% (25/40)** until owner acceptance and evidence are complete.
+
+
+## Latest verified checkpoint — 2026-12-31 14:35 UTC
+
+- Main HEAD: `bee764156cd1b382c60c3501506547027f16dc4c`.
+- Cloudflare Workers Build `73cb65a7-cad0-43ea-b293-529b08b51b82` completed successfully for that exact main commit.
+- Production Worker `smart-agent` version **145** is at **100% traffic** under deployment `052ecba6-3e6b-4ea4-9186-5732c143c9a7`.
+- This closes one reproducible source-to-build-to-production provenance unit. It does not imply the remaining authenticated user/device checks passed.
+- Telegram secret binding exists. D1 contains 36 Telegram update-deduplication records across 2026-12-30 and 2026-12-31; the current aggregate of Telegram agent runs is 2 failed and 0 completed. Inbound webhook receipt is evidenced, but successful message handling/reply is not.
+- PR #144 records the remaining owner-run acceptance checklist. The PR is open and awaits owner review; no runtime code is changed by it.
+- APK workflow still generates an ephemeral debug keystore and debug-only APK; production update-compatible signing is not implemented.
+- Real coordinator/specialist execution and workspace shared memory remain unimplemented.
+- **Objective progress: 65.0% (26/40).** The increase is solely for verified exact-source production provenance. All account/device acceptance gates remain open.
