@@ -41,3 +41,12 @@ The repository discovery PR is merged and CI passed on its PR head. The unified 
 - Cloudflare production remains Worker version 170 with 100% traffic, but source markers remain `7c120728e5419672aa2ddee57990e528131a7754` and `direct-cloudflare-api-20261231-1528`. The new main code is not source-attested in production.
 - Official deployment dispatch is not available through the connected GitHub actions in this session. Owner must run the protected workflow manually using `main` and `confirm_production=deploy`; verify the workflow summary and deployed markers before calling it live.
 - Outstanding real acceptance: two real accounts, real Telegram delivery/replay, live provider-backed multi-agent collaboration after explicit external-data opt-in, Android PWA/offline/notifications, production-signed APK upgrade with original key, visual screenshot comparison to an accessible approved reference, and rollback rehearsal.
+
+
+## Follow-up checkpoint — after PR #167
+
+- PR #167 merged as `d21914247511ef5a0815e0f58013a008a3b29f25`. The owner-only operations history API now returns both health-monitor cycles and scheduled repository-discovery cycles; Command Center shows repository documents scanned, candidates found, tasks imported, truncated-tree state and safe errors. Missing discovery-table reads fail soft.
+- Worker Validation, Agent Core and AI Router all passed for PR #167 head `6bb3c4456b48821f909d3f22984d39416a45513c`.
+- PR #164 was closed as superseded by merged PR #165; no force push was used.
+- Latest merged feature commit on main: `d21914247511ef5a0815e0f58013a008a3b29f25`. README now has a fresh developer checkpoint after that merge.
+- Production still requires the protected source-attested GitHub Actions workflow; no workflow-dispatch action is available in this session. Do not deploy directly through Cloudflare API.
