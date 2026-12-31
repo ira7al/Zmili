@@ -277,13 +277,19 @@ async function operationsTasksApi(req,env,url){
   return json({items:[],savedItems,sources:{readme:false,issues:false},discoveryError:"GitHub App يحتاج صلاحية Contents: Read وIssues: Read لتحليل المصادر.",readOnly:true});
  }
  try{
-  const [readme,issues]=await Promise.all([
-   gh(token,"/repos/ira7al/Zmili/contents/README.md"),
-   gh(token,"/repos/ira7al/Zmili/issues?state=open&per_page=50")
-  ]);
-  if(!readme||readme.encoding!=="base64"||typeof readme.content!=="string")throw new Error("README content unavailable");
-  const readmeText=new TextDecoder("utf-8",{fatal:true}).decode(unb64(readme.content.replace(/\n/g,"")));
-  return json({items:buildOpsTaskCandidates(readmeText,Array.isArray(issues)?issues:[]),savedItems,sources:{readme:true,issues:true},readOnly:true});
+  const tree=await gh(token,"/repos/ira7al/Zmili/git/trees/main?recursive=1");
+  const candidates=(tree?.tree||[]).filter(item=>item.type==="blob"&&/^(?:.*\\/)?(?:README(?:\\.[^/]*)?|CHANGELOG(?:\\.[^/]*)?|TODO(?:\\.[^/]*)?|FIXME(?:\\.[^/]*)?)$/i.test(item.path||"")&&(Number(item.size)||0)<=100000).slice(0,25);
+  const docs=await Promise.all(candidates.map(async item=>{
+   const path=item.path.split("/").map(encodeURIComponent).join("/");
+   const file=await gh(token,"/repos/ira7al/Zmili/contents/"+path+"?ref=main");
+   if(!file||file.encoding!=="base64"||typeof file.content!=="string")return null;
+   return {path:item.path,content:new TextDecoder("utf-8",{fatal:true}).decode(unb64(file.content.replace(/\\n/g,"")))};
+  }));
+  const issues=await gh(token,"/repos/ira7al/Zmili/issues?state=open&per_page=50");
+  const validDocs=docs.filter(Boolean);
+  const rootReadme=validDocs.find(item=>item.path==="README.md");
+  if(!rootReadme)throw new Error("root README unavailable");
+  return json({items:buildOpsTaskCandidates("",Array.isArray(issues)?issues:[],validDocs),savedItems,sources:{docs:true,issues:true,docCount:validDocs.length,treeTruncated:!!tree?.truncated},readOnly:true});
  }catch(error){
   const status=Number(error?.status)||502;
   if(status===403||status===404)return json({items:[],savedItems,sources:{readme:false,issues:false},discoveryError:"تعذر قراءة GitHub Issues. تأكد من صلاحية Issues: Read للتطبيق.",readOnly:true});
