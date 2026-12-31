@@ -1,0 +1,72 @@
+# Owner actions to close Zmili release acceptance
+
+GitLab is intentionally excluded from this release checkpoint. The remaining owner actions are limited to protected credentials, real-user acceptance, and device-only verification.
+
+## 1. Configure the protected GitHub production environment
+
+Open: https://github.com/ira7al/Zmili/settings/environments
+
+Create or open an environment named `production`. Enable required reviewers if available.
+
+Add these environment values for the source-attested Worker deployment:
+
+- Variable: `CLOUDFLARE_ACCOUNT_ID` — the account ID shown in Cloudflare.
+- Secret: `CLOUDFLARE_API_TOKEN` — a narrowly scoped token with Workers Scripts Write permission for the intended Cloudflare account only.
+
+Do not paste either value into an issue, pull request, source file, or chat.
+
+## 2. Run the source-attested production deployment
+
+Open: https://github.com/ira7al/Zmili/actions/workflows/deploy-production.yml
+
+- Select branch `main`.
+- Choose `deploy` for the `confirm_production` input.
+- Start the workflow and approve the protected environment if GitHub requests it.
+- Wait for all steps to finish. The workflow verifies the deployed commit marker, run ID, 100% traffic, and public/protected route smoke tests.
+- If any step fails, do not retry by manually deploying with Wrangler; share the failed run link for diagnosis.
+
+## 3. Prepare an APK signed by the existing production key
+
+Only do this if the original production Android signing keystore is available. Do not create or substitute a debug key.
+
+In the same protected `production` environment, add:
+
+- Secret `ANDROID_KEYSTORE_BASE64` — base64 encoding of the original release keystore file.
+- Secret `ANDROID_KEYSTORE_PASSWORD`.
+- Secret `ANDROID_KEY_ALIAS`.
+- Secret `ANDROID_KEY_PASSWORD`.
+- Variable `EXPECTED_SIGNING_CERT_SHA256` — SHA-256 fingerprint of the certificate used by the already-published Zmili APK.
+
+The candidate workflow refuses to build if the certificate fingerprint does not match. It creates a short-lived GitHub Actions artifact only; it does not publish to Google Play.
+
+After PR #154 is merged, open: https://github.com/ira7al/Zmili/actions/workflows/apk-production-candidate.yml
+
+Run it from `main` with a version code higher than the currently installed APK and the intended version name. Download the artifact only after signature verification passes. Install it over the existing app on a test device to verify upgrade compatibility before any store release.
+
+## 4. Real-device acceptance
+
+Open: https://zmili.irahal.online
+
+Using the primary account:
+
+- Open Command Center and create a workflow draft with two steps.
+- Save it, reload the page, open it again, and delete it.
+- Open the same account on another browser/device and confirm the saved draft appears.
+- Sign out, sign back in, and verify the session behavior.
+- Install/open the PWA, then test offline fallback and return online.
+- If Telegram is enabled, send `/start`, then a normal text question, and confirm a real reply arrives. Do not send secrets or personal data.
+
+Using a second account:
+
+- Confirm it cannot see the first account's workflow drafts, memories, runs, or approvals.
+- Confirm it cannot approve or delete another account's items.
+
+Record the observed result and, if a test fails, share the exact failing screen or GitHub Actions run link. Never share tokens, passwords, keystore files, or backup codes.
+
+## 5. Current boundaries
+
+- Workflow drafts are stored; workflow execution is not enabled.
+- The current APK workflow in `apk.yml` is debug-only and must not be installed as an upgrade over a production-signed APK.
+- Multi-agent coordinator/specialist execution still requires implementation and separate acceptance.
+- Telegram has no verified post-fix live reply yet.
+- The Pinterest reference was not accessible, so exact visual parity is not certified.
