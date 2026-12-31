@@ -107,3 +107,80 @@ test("memory API writes and deletes only rows owned by the authenticated user", 
   assert.equal(ownerDelete.status, 200);
   assert.equal(DB.state.memories.some((item) => item.id === 1), false);
 });
+
+
+function approvalsDb() {
+  const state = {
+    sessions: [
+      { hash: hash("alice-cookie"), uid: "github:alice", name: "alice", expires: Date.now() + 60_000 },
+      { hash: hash("bob-cookie"), uid: "github:bob", name: "bob", expires: Date.now() + 60_000 },
+    ],
+    approvals: [
+      { id: 10, uid: "github:alice", payload: JSON.stringify({ repo: "ira7al/Zmili", message: "Alice PR" }), status: "pending", at: Date.now() },
+      { id: 20, uid: "github:bob", payload: JSON.stringify({ repo: "ira7al/Zmili", message: "Bob PR" }), status: "pending", at: Date.now() },
+    ],
+    updates: [],
+  };
+  return {
+    state,
+    prepare(sql) {
+      let params = [];
+      return {
+        bind(...values) { params = values; return this; },
+        async first() {
+          if (sql.startsWith("SELECT uid,name FROM sessions")) {
+            const [sessionHash, now] = params;
+            const row = state.sessions.find((item) => item.hash === sessionHash && item.expires > now && item.uid.startsWith("github:"));
+            return row ? { uid: row.uid, name: row.name } : null;
+          }
+          if (sql.startsWith("SELECT payload FROM approvals WHERE id=? AND uid=? AND at>=?")) {
+            const [id, uid, since] = params;
+            const row = state.approvals.find((item) => item.id === id && item.uid === uid && item.at >= since);
+            return row ? { payload: row.payload } : null;
+          }
+          return null;
+        },
+        async all() {
+          if (sql.startsWith("SELECT id,payload FROM approvals WHERE uid=?")) {
+            const [uid, since] = params;
+            return { results: state.approvals.filter((item) => item.uid === uid && item.status === "pending" && item.at >= since).map(({id,payload}) => ({id,payload})) };
+          }
+          return { results: [] };
+        },
+        async run() {
+          if (sql.startsWith("UPDATE approvals SET status=? WHERE id=? AND uid=? AND status='pending'")) {
+            const [status, id, uid] = params;
+            const row = state.approvals.find((item) => item.id === id && item.uid === uid && item.status === "pending");
+            if (row) row.status = status;
+            state.updates.push({ sql, params, changes: row ? 1 : 0 });
+            return { meta: { changes: row ? 1 : 0 } };
+          }
+          return { meta: { changes: 0 } };
+        },
+      };
+    },
+  };
+}
+
+test("legacy GitHub PR approvals are listed only for the signed-in owner", async () => {
+  const DB = approvalsDb();
+  const alice = await worker.fetch(new Request("https://zmili.irahal.online/approvals/api", { headers: { cookie: "zs=alice-cookie" } }), { DB }, {});
+  const aliceData = await alice.json();
+  assert.deepEqual(aliceData.items.map((item) => item.message), ["Alice PR"]);
+
+  const bob = await worker.fetch(new Request("https://zmili.irahal.online/approvals/api", { headers: { cookie: "zs=bob-cookie" } }), { DB }, {});
+  const bobData = await bob.json();
+  assert.deepEqual(bobData.items.map((item) => item.message), ["Bob PR"]);
+});
+
+test("a user cannot reject or claim another user's pending PR approval", async () => {
+  const DB = approvalsDb();
+  const response = await worker.fetch(new Request("https://zmili.irahal.online/approvals/api", {
+    method: "POST",
+    headers: { cookie: "zs=bob-cookie", origin: "https://zmili.irahal.online", "content-type": "application/json" },
+    body: JSON.stringify({ id: 10, action: "reject" }),
+  }), { DB }, {});
+  assert.equal(response.status, 409);
+  assert.equal(DB.state.approvals.find((item) => item.id === 10).status, "pending");
+  assert.equal(DB.state.updates.length, 0);
+});
