@@ -31,3 +31,22 @@ test("sitemap lists the public about page while robots leaves it crawlable", asy
   assert.ok(robotsText.includes("Sitemap: https://zmili.irahal.online/sitemap.xml"));
   assert.ok(!robotsText.includes("Disallow: /about"));
 });
+
+test("workspace splash has an inline fallback that dismisses and focuses the composer", async () => {
+  const response = await worker.fetch(new Request("https://zmili.irahal.online/"), {}, {});
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(
+    html,
+    /<button id="splash"[^>]*onclick="this\.hidden=true;document\.getElementById\('t'\)\?\.focus\(\)"/,
+  );
+});
+
+test("all public GitHub sign-in CTAs explicitly navigate on click and retain href fallback", async () => {
+  const response = await worker.fetch(new Request("https://zmili.irahal.online/about"), {}, {});
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  const ctas = [...html.matchAll(/<a class="btn" href="\/login\/github" onclick="window\.location\.assign\('\/login\/github'\);return false">/g)];
+  assert.equal(ctas.length, 3, "header, hero, and footer sign-in CTAs must all have the explicit click handler");
+  assert.equal((html.match(/href="\/login\/github"/g) || []).length, 3);
+});
