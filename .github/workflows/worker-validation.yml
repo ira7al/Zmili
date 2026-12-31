@@ -189,8 +189,8 @@ jobs:
           for (let attempt = 0; attempt < 60; attempt++) {
             try {
               const [homeResponse, aboutResponse] = await Promise.all([
-                fetch('https://zmili.irahal.online/'),
-                fetch('https://zmili.irahal.online/about')
+                fetch('https://zmili.irahal.online/', { redirect: 'manual' }),
+                fetch('https://zmili.irahal.online/about', { redirect: 'manual' })
               ]);
               if (homeResponse.status === 302 && aboutResponse.status === 302) {
                 console.log('Production is protected by Cloudflare Access; anonymous smoke checks verified the login redirects. Content assertions require an authenticated runner.');
