@@ -23,7 +23,7 @@ test("security headers are present on public routes", async () => {
 test("security headers preserve OAuth redirect and state cookie", async () => {
   const response = await worker.fetch(
     new Request("https://zmili.irahal.online/login/github"),
-    { GITHUB_CLIENT_ID: "synthetic-test-client" },
+    { GITHUB_CLIENT_ID: "synthetic-test-client", GITHUB_CLIENT_SECRET: "synthetic-test-secret" },
     {},
   );
   assert.equal(response.status, 302);
