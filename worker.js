@@ -257,7 +257,7 @@ async function operationsTasksApi(req,env,url){
   let raw;try{raw=await req.text()}catch{return json({error:"تعذر قراءة الطلب"},400)}
   if(new TextEncoder().encode(raw).byteLength>100000)return json({error:"حجم قائمة المهام أكبر من المسموح"},413);
   let body;try{body=JSON.parse(raw)}catch{return json({error:"بيانات JSON غير صالحة"},400)}
-  if(!Array.isArray(body?.items)||body.items.length>100)return json({error:"قائمة المهام غير صالحة أو تتجاوز 100 عنصر"},400);
+  if(url.pathname!=="/ops/tasks/approval"&&(!Array.isArray(body?.items)||body.items.length>100))return json({error:"قائمة المهام غير صالحة أو تتجاوز 100 عنصر"},400);
   try{
    if(url.pathname==="/ops/tasks/approval"){
     if(body.action==="request"){const result=await requestOpsTaskApproval(env.DB,user.uid,body.taskId);if(result.error)return json({error:result.error},404);return json({ok:true,...result,executionEnabled:false},201)}
