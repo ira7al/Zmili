@@ -165,24 +165,41 @@ jobs:
           done
 
       - name: Verify live start and GitHub sign-in CTA handlers
+        if: github.event_name == 'push'
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
-          const [homeResponse, aboutResponse] = await Promise.all([
-            fetch('https://zmili.irahal.online/'),
-            fetch('https://zmili.irahal.online/about')
-          ]);
-          assert.equal(homeResponse.status, 200, 'production homepage must return HTTP 200');
-          assert.equal(aboutResponse.status, 200, 'production about page must return HTTP 200');
-          const [home, about] = await Promise.all([homeResponse.text(), aboutResponse.text()]);
+          const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+          let home = '', about = '', lastError = 'production site not yet updated';
+          for (let attempt = 0; attempt < 60; attempt++) {
+            try {
+              const [homeResponse, aboutResponse] = await Promise.all([
+                fetch('https://zmili.irahal.online/'),
+                fetch('https://zmili.irahal.online/about')
+              ]);
+              if (homeResponse.status === 200 && aboutResponse.status === 200) {
+                [home, about] = await Promise.all([homeResponse.text(), aboutResponse.text()]);
+                if (about.includes('three@0.180.0/build/three.module.js')) break;
+                lastError = 'Cloudflare production is still serving the previous about page';
+              } else {
+                lastError = 'production returned HTTP ' + homeResponse.status + ' / ' + aboutResponse.status;
+              }
+            } catch (error) {
+              lastError = String(error);
+            }
+            if (attempt < 59) await pause(10000);
+          }
+          assert.ok(about.includes('three@0.180.0/build/three.module.js'), lastError);
+          assert.ok(about.includes('new THREE.WebGLRenderer'), 'production page must initialize the pinned WebGL renderer');
           assert.ok(
             home.includes('<a id="splash" href="/login/github"') ||
               home.includes('<button id="splash"'),
             'production homepage must expose a GitHub sign-in entry point'
           );
-          const ctas = [...about.matchAll(/<a class="btn" href="\/login\/github" onclick="window\.location\.assign\('\/login\/github'\);return false">/g)];
-          assert.equal(ctas.length, 3, 'all three production GitHub sign-in CTAs must have explicit click handlers');
-          console.log('Production start and GitHub sign-in handlers verified.');
+          const ctas = [...about.matchAll(/<a\\b[^>]*href="\\/login\\/github"[^>]*>/g)];
+          assert.equal(ctas.length, 3, 'header, hero and final production CTAs must use the existing OAuth route');
+          assert.ok(ctas.every(([tag]) => !tag.includes('onclick=')), 'native links must not depend on inline click handlers');
+          console.log('Production 3D page and native GitHub OAuth links verified.');
           NODE
 
       - name: Verify protected routes and GitHub App token setup
