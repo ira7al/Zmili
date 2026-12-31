@@ -1,4 +1,5 @@
 import * as Crypto from "expo-crypto";
+import * as Linking from "expo-linking";
 import * as SecureStore from "expo-secure-store";
 import * as WebBrowser from "expo-web-browser";
 
@@ -39,25 +40,27 @@ export async function signInWithGitHub(): Promise<MobileSession> {
   const challenge = await pkceChallenge(verifier);
   const redirectUri = "zmili://auth/callback";
 
-  const start = new URL(API_ORIGIN + "/mobile/auth/start");
-  start.searchParams.set("state", state);
-  start.searchParams.set("code_challenge", challenge);
-  start.searchParams.set("redirect_uri", redirectUri);
+  const query = new URLSearchParams({ state, code_challenge: challenge, redirect_uri: redirectUri });
+  const startUrl = API_ORIGIN + "/mobile/auth/start?" + query.toString();
 
-  const result = await WebBrowser.openAuthSessionAsync(start.toString(), redirectUri);
+  const result = await WebBrowser.openAuthSessionAsync(startUrl, redirectUri);
   if (result.type !== "success" || !result.url) {
     throw new Error(result.type === "cancel" ? "تم إلغاء تسجيل الدخول." : "لم تكتمل جلسة تسجيل الدخول.");
   }
 
-  const callback = new URL(result.url);
-  if (callback.protocol !== "zmili:" || callback.hostname !== "auth" || callback.pathname !== "/callback") {
+  const callback = Linking.parse(result.url);
+  const callbackPath = String(callback.path || "").replace(/^\\/+/, "");
+  const callbackParams = callback.queryParams || {};
+  const returnedState = callbackParams.state;
+  const codeValue = callbackParams.code;
+  if (callback.scheme !== "zmili" || callback.hostname !== "auth" || callbackPath !== "callback") {
     throw new Error("رابط العودة للتطبيق غير صالح.");
   }
-  if (callback.searchParams.get("state") !== state) {
+  if (returnedState !== state) {
     throw new Error("فشل التحقق من حالة تسجيل الدخول.");
   }
-  const code = callback.searchParams.get("code");
-  if (!code || callback.searchParams.has("error")) {
+  const code = typeof codeValue === "string" ? codeValue : null;
+  if (!code || callbackParams.error) {
     throw new Error("تعذر إكمال تسجيل الدخول عبر GitHub.");
   }
 
