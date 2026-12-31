@@ -33,7 +33,7 @@ Repository activity adds repo_activity and repo_digest only after the private ac
 | PR #181 — secure Expo PKCE OAuth and mobile app | Merged commit 2bc2e9f6f063c47d62093a137b67c7f73b73afc2; all four CI workflows passed; Cloudflare build 3559c7e0-2d48-47aa-a270-156df178da82 succeeded from that exact commit; Worker 189 at 100% | Deployed |
 | Production OAuth bindings | Worker version 189 metadata lists GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET as secret_text; invalid mobile start input returns 400 rather than 503; /login/github redirects to GitHub; callback with missing code returns a controlled redirect, not 503 | Route/configuration verified; real owner login still pending |
 | PR #182 — private GitHub activity RPC bridge | Merged commit 5834492d19453fd7b9a9137baa3a04af5720cdeb; Worker Validation, Agent Core, AI Router and Mobile Validation passed; Cloudflare build 48962909-a55a-43a5-90df-30ab8d03f0cd succeeded from exact commit; Worker 190 at 100% | Deployed |
-| PR #183 — private hourly activity Worker | Adds D1/Workers AI, hourly cron, activity API/UI and source-attested deploy step | Open; not deployed |
+| PR #183 — private hourly activity Worker | Adds D1/Workers AI, hourly cron, activity API/UI and source-attested deploy step | Merged; separate Worker not yet deployed |
 
 Production OAuth authorize requests use callback URL https://zmili.irahal.online/callback/github. The GitHub OAuth App's settings page itself is not readable through the available connected tools, so its saved callback field is not independently inspected. The callback route is reachable and no longer returns the disabled-configuration 503 in the live incomplete-callback test; this is not a successful real OAuth session.
 
@@ -86,12 +86,13 @@ Synthetic CI and direct connector calls are not owner-run production acceptance.
 
 ## 9. Next execution order
 
-1. Finish PR #183 CI review and merge only when all required checks pass.
-2. Owner runs the protected Deploy Zmili production workflow; verify the exact commit, zmili-activity version, D1/AI/service bindings and 100% traffic.
-3. Only after the activity Worker exists, merge a separate smart-agent route-delegation PR for authenticated /activity and /activity/api. Verify no public bypass.
-4. Verify the hourly cron, D1 unique upsert behavior, Workers AI Arabic digest and issues permission status in production.
-5. Continue Issue #26's owner-run acceptance checklist and attach evidence; do not increase the objective percentage before acceptance.
-6. Continue P0/P1 fixes, then P2 connectors, P3 durable orchestration, P4 localization, P5 studio, P6 observability and P7 release readiness.
+1. Owner generates a valid RSA private key for the existing Zmili GitHub App and securely updates only the Cloudflare Worker secret GITHUB_APP_PRIVATE_KEY; do not share the PEM in chat or commit it.
+2. Verify the next five-minute repository-discovery cycle is healthy; request the minimal GitHub App Issues: read permission separately if issue collection is required.
+3. Owner runs the protected Deploy Zmili production workflow; verify the exact commit, zmili-activity version, D1/AI/ActivityBridge bindings and 100% traffic.
+4. Only after the activity Worker exists and the GitHub App token probe succeeds, merge a separate smart-agent route-delegation PR for authenticated /activity and /activity/api. Verify no public bypass.
+5. Verify the hourly cron, D1 unique upsert behavior, Workers AI Arabic digest and issues permission status in production.
+6. Continue Issue #26's owner-run acceptance checklist and attach evidence; do not increase the objective percentage before acceptance.
+7. Continue P0/P1 fixes, then P2 connectors, P3 durable orchestration, P4 localization, P5 studio, P6 observability and P7 release readiness.
 
 ## 10. Primary references
 
@@ -109,3 +110,11 @@ Synthetic CI and direct connector calls are not owner-run production acceptance.
 - The Worker has a GITHUB_APP_PRIVATE_KEY secret binding, but the current secret value cannot be imported as a valid RSA PEM/DER key. This blocks repository discovery and will also block the new ActivityBridge from minting GitHub App installation tokens.
 - Owner action required: generate/download a valid RSA private key in GitHub Developer Settings for the existing Zmili GitHub App, then update only the Cloudflare Worker secret GITHUB_APP_PRIVATE_KEY through the secure dashboard. Never paste the PEM into ChatGPT, GitHub, Notion or logs. No secret value was read or changed by this audit.
 - The GitHub OAuth client ID/secret bindings are separate and are present; production /login/github redirects to GitHub, and the mobile start route rejects invalid PKCE input with HTTP 400 rather than returning configuration HTTP 503.
+
+
+## Latest merged activity-worker checkpoint — 2026-12-31 20:24 UTC
+
+- PR #183 is merged as `3f1388a18e4e92a7eb909bb34dcff9d450f55b9b`; its Worker Validation and Agent Core checks passed.
+- Cloudflare Build `4a878a39-6592-4125-a68c-a141cf31de2f` succeeded from that exact main commit and deployed the existing smart-agent Worker version 191 to 100% traffic. The activity Worker is a separate script and is not yet deployed.
+- The protected deployment workflow now includes the activity Worker deployment and verification step. It requires owner dispatch and production-environment approval.
+- The activity sync remains blocked by the invalid existing GitHub App private key. Latest eight D1 discovery cycles are degraded with github_app_private_key_invalid. Fix that credential before enabling the hourly sync; no secret was read or changed.
