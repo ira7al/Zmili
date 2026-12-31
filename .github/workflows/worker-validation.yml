@@ -78,6 +78,8 @@ jobs:
         run: node --test tests/repo-owner-access.test.mjs
       - name: Test connector capability catalog and status boundaries
         run: node --test tests/connectors.test.mjs
+      - name: Test agent runtime tenant isolation and tool grants
+        run: node --test tests/agent-runtime-isolation.test.mjs
 
       - name: Smoke-test public production pages
         run: |
