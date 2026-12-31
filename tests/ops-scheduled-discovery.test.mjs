@@ -31,7 +31,7 @@ test("scheduled discovery scans bounded repo docs and imports open issue proposa
     if (String(url).includes("/git/trees/main")) {
       return jsonResponse({ truncated: false, tree: [
         { type: "blob", path: "README.md", size: 90 },
-        { type: "blob", path: "docs/ROADMAP.md", size: 120 },
+        { type: "blob", path: "docs/README-ROADMAP.md", size: 120 },
         { type: "blob", path: "src/TODO.md", size: 101000 },
         { type: "tree", path: "docs/FIXME.md", size: 0 }
       ] });
@@ -39,7 +39,7 @@ test("scheduled discovery scans bounded repo docs and imports open issue proposa
     if (String(url).includes("/contents/README.md")) {
       return jsonResponse({ encoding: "base64", content: encoded("# Roadmap\n- [ ] Add saved note search") });
     }
-    if (String(url).includes("/contents/docs/ROADMAP.md")) {
+    if (String(url).includes("/contents/docs/README-ROADMAP.md")) {
       return jsonResponse({ encoding: "base64", content: encoded("- [ ] Add integration test") });
     }
     if (String(url).includes("/issues?")) {
