@@ -58,8 +58,9 @@ export async function missionControlApi(req,env,user) {
   const b=await parse(req),goal=text(b?.goal,500);
   if(goal.length<5)return json({error:"اكتب هدفًا من 5 أحرف على الأقل"},400);
   const id=uid(),at=now(),steps=templates(goal);
-  await env.DB.prepare("INSERT INTO missions(mission_id,user_id,title,status,created_at,updated_at) VALUES(?,?,?,'active',?,?)").bind(id,user.uid,goal,at,at).run();
-  for(let i=0;i<steps.length;i++)await env.DB.prepare("INSERT INTO mission_tasks(task_id,mission_id,user_id,title,description,status,position,created_at,updated_at) VALUES(?,?,?,?,?,'todo',?,?,?)").bind(uid(),id,user.uid,steps[i][0],steps[i][1],i,at,at).run();
+  const writes=[env.DB.prepare("INSERT INTO missions(mission_id,user_id,title,status,created_at,updated_at) VALUES(?,?,?,'active',?,?)").bind(id,user.uid,goal,at,at)];
+  for(let i=0;i<steps.length;i++)writes.push(env.DB.prepare("INSERT INTO mission_tasks(task_id,mission_id,user_id,title,description,status,position,created_at,updated_at) VALUES(?,?,?,?,?,'todo',?,?,?)").bind(uid(),id,user.uid,steps[i][0],steps[i][1],i,at,at));
+  await env.DB.batch(writes);
   return json({ok:true,missionId:id,taskCount:steps.length},201);
  }
  const task=path.match(/^\/mission\/api\/tasks\/([a-f0-9-]+)$/);
@@ -67,7 +68,8 @@ export async function missionControlApi(req,env,user) {
   const b=await parse(req),status=text(b?.status,20);
   if(!["todo","doing","done","blocked"].includes(status))return json({error:"حالة غير صالحة"},400);
   const result=await env.DB.prepare("UPDATE mission_tasks SET status=?,updated_at=? WHERE task_id=? AND user_id=?").bind(status,now(),task[1],user.uid).run();
-  return json({ok:Number(result.meta?.changes||0)===1});
+  if(Number(result.meta?.changes||0)!==1)return json({error:"المهمة غير موجودة"},404);
+  return json({ok:true});
  }
  const review=path==="/mission/api/self-heal/review"&&method==="POST";
  if(review){
@@ -82,7 +84,8 @@ export async function missionControlApi(req,env,user) {
  if(decision&&method==="POST"){
   const status=decision[2]==="approve"?"approved":"rejected";
   const result=await env.DB.prepare("UPDATE repair_proposals SET status=?,decided_at=? WHERE proposal_id=? AND user_id=? AND status='pending'").bind(status,now(),decision[1],user.uid).run();
-  return json({ok:Number(result.meta?.changes||0)===1,status});
+  if(Number(result.meta?.changes||0)!==1)return json({error:"مقترح الإصلاح غير موجود أو تم حسمه"},404);
+  return json({ok:true,status});
  }
  if(method==="POST"&&path==="/mission/api/sandbox"){
   const b=await parse(req),name=text(b?.name,80)||"محاكاة بدون تنفيذ",steps=Array.isArray(b?.steps)?b.steps.slice(0,20):[];
