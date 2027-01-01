@@ -118,3 +118,16 @@ Synthetic CI and direct connector calls are not owner-run production acceptance.
 - Cloudflare Build `4a878a39-6592-4125-a68c-a141cf31de2f` succeeded from that exact main commit and deployed the existing smart-agent Worker version 191 to 100% traffic. The activity Worker is a separate script and is not yet deployed.
 - The protected deployment workflow now includes the activity Worker deployment and verification step. It requires owner dispatch and production-environment approval.
 - The activity sync remains blocked by the invalid existing GitHub App private key. Latest eight D1 discovery cycles are degraded with github_app_private_key_invalid. Fix that credential before enabling the hourly sync; no secret was read or changed.
+
+
+## Operational update — 2027-01-01 15:58 UTC
+
+- Latest inspected main: `3907d43290300a56d93428aec210fbc07a0a6249`. Staging source-attested deployment succeeded at `8ea5e0b0432ce413e45c2e6be50c915fe7b4076c`; staging observability remains disabled.
+- Cloudflare now confirms `zmili-activity` exists at 100% traffic with hourly Cron, D1, Workers AI and the private ActivityBridge binding. Earlier notes saying it was absent are historical.
+- Production `smart-agent` still has no outgoing `ACTIVITY` binding; PR #186 is not merged, so the public activity route is not live.
+- PR #186 head `e3f7e00ec7b331765f956d62cebb8015ebf768aa` is mergeable and all five checks pass.
+- Latest six D1 discovery cycles (15:30–15:55 UTC) are degraded: 0 documents, 0 candidates, 0 tasks. The current GitHub App installation-token error is HTTP 422, `The permissions requested are not granted to this installation.` This supersedes the prior invalid-key diagnosis.
+- D1 currently has 301 `repo_activity` rows and 11 `repo_digest` rows; these counts alone do not prove fresh successful sync.
+- Owner action: grant/approve only GitHub App `Issues: Read` on the existing installation. Do not widen scopes or share secrets.
+- Next: verify a healthy discovery cycle; refresh/review PR #186; merge only after the permission gate and required review; deploy via protected source-attested workflow; verify exact commit/run markers, binding, 100% traffic and all protected route cases.
+- Objective progress remains 65.0% (26/40). No increase without owner-run acceptance evidence. No secrets, scopes, DNS, production bindings, data, AI policy or signing keys changed in this checkpoint.
