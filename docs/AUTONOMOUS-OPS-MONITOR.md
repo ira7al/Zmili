@@ -46,3 +46,9 @@ The scheduled scan does not call AI providers, access repository secrets, change
 
 ## Permission-resilient discovery proposal — 2027-01-01 16:06 UTC
 Draft PR #204 separates the read-only GitHub App token requests: Contents-only for bounded repository documents, then Issues-only for issue collection. If the installation lacks Issues: Read, the scheduled job should still import README/TODO-derived proposals and record a partial/degraded status; the owner-only `/ops/tasks` API should still return document-derived proposals with an explicit issue-permission warning. This change is not live until PR #204 passes review and is merged.
+
+
+## CI completion update — 2027-01-01 16:09 UTC
+- PR #204 head `3f45ef91ac6e95529d1464084ce0f30844a42376`: all five checks passed (Workers Builds, Worker Validation, Agent Core, AI Router/test and Mobile). It remains draft and unmerged.
+- PR #203 head `29356ce98ae28cc939ae240408da7af3bd997b1d`: all five checks passed, including authenticated activity route tests. It remains draft and unmerged.
+- PR #202 contains the documentation refresh and is open; no PR has been merged or production deployment initiated during this continuation.
