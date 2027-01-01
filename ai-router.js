@@ -119,14 +119,35 @@ function responseText(data) {
   return chunks.join("\n");
 }
 
+function extractText(value, depth = 0) {
+  if (typeof value === "string") return value;
+  if (!value || typeof value !== "object" || depth > 5) return "";
+  if (Array.isArray(value)) return value.map((item) => extractText(item, depth + 1)).filter(Boolean).join("\\n");
+  for (const key of ["response", "output_text", "text"]) {
+    const text = extractText(value[key], depth + 1);
+    if (text) return text;
+  }
+  if (Array.isArray(value.content)) {
+    const text = value.content.map((part) => {
+      if (typeof part === "string") return part;
+      return extractText(part?.text ?? part?.content, depth + 1);
+    }).filter(Boolean).join("\\n");
+    if (text) return text;
+  }
+  const choice = value.choices?.[0]?.message?.content;
+  const choiceText = extractText(choice, depth + 1);
+  if (choiceText) return choiceText;
+  return "";
+}
+
 async function callProvider(env, provider, messages, max) {
   if (provider === "cloudflare") {
     const result = await env.AI.run(env.CF_AI_MODEL || DEFAULT_CF_MODEL, {
       messages,
       max_tokens: max,
     });
-    const response = typeof result === "string" ? result : result && (result.response || result.text);
-    if (!response) throw new Error("provider_empty_response");
+    const response = extractText(result);
+    if (!response.trim()) throw new Error("provider_empty_response");
     return { response, provider, usage: normalizedUsage(result && result.usage) };
   }
 
