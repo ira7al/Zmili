@@ -1,5 +1,3 @@
-const ready = new WeakMap();
-
 function json(value, status = 200) {
   return new Response(JSON.stringify(value), {
     status,
