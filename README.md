@@ -1,5 +1,8 @@
 # زميلي — ابدأ من هنا (نقطة حفظ 2026-12-30)
 
+> **Latest verified checkpoint — 2027-01-01 16:16 UTC (supersedes older PR/deployment notes below):** PR #202 (documentation), #204 (permission-resilient task discovery), and #203 (owner-only activity route + `ACTIVITY` service binding) have been merged into `main`. The resulting production-source commit is `3fe3b8f47c0ce367e02c528867b49d8d6d6fa659`. All five PR checks passed on #203/#204; post-merge main CI and Pages deployment are running. **Production `smart-agent` has not yet been updated**: Cloudflare still reports its prior version and no outgoing `ACTIVITY` binding. The protected `Deploy Zmili production (source-attested)` workflow is manual (`main` + `confirm_production=deploy`) and requires the configured `production` environment credentials/approval. Do not claim the live `/activity` route until that workflow succeeds and verifies source/run markers, the binding and 100% traffic. GitHub App Issues: Read remains ungranted; PR #204 lets Contents-based README/TODO discovery continue independently and report Issues as partial/degraded.
+
+
 العنوان: https://zmili.irahal.online · Worker: `smart-agent` · D1: `smart-db`
 النسخة المنشورة الحالية هي Worker متعدد الوحدات من ملفات الجذر: `worker.js` كنقطة دخول، ويستورد `agent-core.js` و`agent-runtime.js` و`ai-router.js`. **تصحيح مصدر الكود:** مجلد `lite/` داخل `zameely-checkpoint-v10.zip` لقطة قديمة (legacy v10) وليست مصدر النسخة المنشورة الحالية؛ `lite/build.py` ينتج Worker أقدم لا يحتوي Agent Core. لا تنشر ناتج `lite/build.py` فوق الإنتاج. التفاصيل في [docs/SOURCE-OF-TRUTH.md](docs/SOURCE-OF-TRUTH.md).
 
