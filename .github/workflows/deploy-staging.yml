@@ -74,7 +74,7 @@ jobs:
           import assert from "node:assert/strict";
           const account = process.env.CLOUDFLARE_ACCOUNT_ID;
           const token = process.env.CLOUDFLARE_API_TOKEN;
-          const expectedDb = "80a27d02-c786-45fb-aabb-f827ebcacb44";
+          const expectedDb = "80a27d02-c786-45fb-a78f-20c2ba312d71";
           const expectedCommit = process.env.GITHUB_SHA;
           const expectedRun = process.env.GITHUB_RUN_ID;
           async function api(script, path) {
