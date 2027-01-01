@@ -49,3 +49,13 @@ The activity Worker is not deployed by a PR preview. It must be deployed using t
 ## Production GitHub App credential blocker
 
 A read-only D1 inspection of the latest eight ops_discovery_cycles records on 2026-12-31 found all eight in degraded state with zero documents scanned and the same error: github_app_private_key_invalid. This means the existing GITHUB_APP_PRIVATE_KEY binding is present but its value cannot currently be imported as a valid RSA PEM/DER key. The ActivityBridge uses the same GitHub App signing path, so the scheduled repository sync cannot authenticate until the owner updates that Worker secret with a valid private key generated from the GitHub App settings. Never send the PEM in chat, commit it, or log it. No secret was read or changed in this audit.
+
+
+## Operational checkpoint — 2027-01-01 15:58 UTC
+
+- Cloudflare API confirms `zmili-activity` is now deployed at 100% traffic. It has the hourly Cron, D1 `smart-db`, Workers AI and private `SMART_AGENT` ActivityBridge binding. Earlier notes stating the Worker was not deployed are historical.
+- Cloudflare API confirms production `smart-agent` does not yet have the outgoing `ACTIVITY` service binding. PR #186 is still open, so `/activity` and `/activity/api` are not publicly delegated yet.
+- PR #186 head `e3f7e00ec7b331765f956d62cebb8015ebf768aa` is mergeable and five checks pass. It guards GET routes using the existing GitHub session/native Bearer auth plus repository-owner authorization.
+- D1 has 301 activity rows and 11 digests, but the six latest discovery cycles (15:30–15:55 UTC) are degraded with 0 documents scanned. The current GitHub App installation-token failure is HTTP 422 because the requested permissions are not granted to the installation.
+- Owner must grant/approve the minimal `Issues: Read` permission on the existing GitHub App installation. The Worker is designed to report `permission_required` for issue collection while retaining other activity collections; do not add broader permissions.
+- Do not merge/deploy PR #186 until the permission gate is cleared and the exact diff/review is current. Then use the protected source-attested workflow, not a direct Cloudflare upload, and verify the `ACTIVITY` binding plus protected route cases.
