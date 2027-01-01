@@ -13,7 +13,6 @@ const gates = [
   ["Telegram webhook security and replay protection", "tests/telegram-webhook-security.test.mjs"],
   ["PWA offline/cache isolation", "tests/pwa-offline.test.mjs"],
   ["native mobile PKCE/session lifecycle", "mobile-auth.test.mjs"],
-  ["production APK candidate workflow", ".github/workflows/apk-production-candidate.yml"],
 ];
 
 for (const [name, path] of gates) {
@@ -39,4 +38,12 @@ test("owner-only acceptance remains open until real account and device evidence 
     assert.ok(ownerLedger.includes(phrase), `missing owner-run acceptance item: ${phrase}`);
   }
   assert.match(ownerLedger, /Current verified score: 65\.0% \(26\/40\)/);
+});
+
+test("production APK candidate remains a protected, non-publishing workflow", () => {
+  const path = ".github/workflows/apk-production-candidate.yml";
+  assert.equal(existsSync(path), true);
+  const source = readFileSync(path, "utf8");
+  assert.match(source, /workflow_dispatch:/);
+  assert.match(source, /environment:\s*production/);
 });
