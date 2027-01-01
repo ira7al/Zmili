@@ -179,3 +179,48 @@ Synthetic CI and direct connector calls are not owner-run production acceptance.
 
 ## Production route verification — 2027-01-01 16:19 UTC
 The production `smart-agent` version 239 now has the `ACTIVITY` service binding and its deployed bundle contains the owner-only `/activity` handler. Traffic is 100%. The source/run markers are stale (old SHA `57e5d7f...`, run `53084503959`), so this is not yet a source-attested release. PR #206 adds anonymous GET (302) and non-GET (405) smoke checks; a fresh protected deployment from current main is still required to attest the current source.
+
+
+## Live audit update — 2027-01-01 17:25 UTC
+
+This section supersedes older deployment and capability claims above where they conflict. It records a read-only live audit plus changes merged after the 2026-12-31 checkpoint.
+
+### Source and CI
+- GitHub `ira7al/Zmili` remains the only confirmed source of truth. Main is `4c7d4286f29b8fe34e9025912aeef291b33313ae`; repository remains public per owner instruction until 2027-01-08.
+- GitLab group `fixPlan` is visible to the connected account but has no visible projects; the account's membership project list is empty. No GitLab remote can be safely selected.
+- PR #208 enables persisted logs/traces and query redaction in the activity Worker config.
+- PR #210 makes Pages artifact names unique per workflow attempt; the latest Pages deployment passed.
+- PR #209 adds authenticated per-user web conversation history with same-origin writes and a 30-message bound.
+- All five main checks passed for the current main commit: Agent Core, Worker Validation, AI Router, Mobile Validation and Pages. This is CI evidence, not real-device acceptance.
+
+### Production provenance and configuration
+- Production `smart-agent` is version 247 and `zmili-activity` is version 7, both at 100% traffic. Their embedded source markers still point to `b8676a7a09386a5c39b5f9c66f4ce3cadc09fb8a` / workflow run `53167294384`, not current main. Current main changes are therefore not yet production-live.
+- `smart-agent` observability is enabled. `zmili-activity` observability/traces remain disabled in production until the protected source-attested deployment applies PR #208.
+- Production AI configuration is `AI_ROUTER_MODE=live` and `AI_DATA_POLICY=allow_external`. User task/chat content may be sent to configured external providers; this setting was not changed.
+- Production secrets are present as secret bindings, but values were not read or changed.
+
+### GitHub App and discovery
+- The private key/installation-token path for repository Contents: Read is working: scheduled discovery scans four repository documents and finds three candidates.
+- The separate `issues: read` installation token still fails with `issues_permission_required`. The application code already requests Issues: Read separately. The GitHub App Developer Settings permission and installation approval remain an owner action; no permission was changed through the connector.
+- Current latest discovery cycles are degraded and import zero tasks until the App permission is granted.
+
+### D1 inventory and integrity
+- Sampled production counts: sessions 24; memories 1; agent_runs 14; agent_approvals 0; team_runs 0; team_artifacts 0; ops_tasks 3; ops_discovery_cycles 280; repo_activity 336; repo_digest 13.
+- `PRAGMA foreign_keys` is enabled, but inspected runtime table definitions contain no actual FOREIGN KEY clauses. Read-only orphan checks for mission_tasks, agent_steps, agent_approvals, team_artifacts and ops_task_events found zero orphan rows.
+- `PRAGMA foreign_key_check` returned no violations. `PRAGMA integrity_check` was denied by D1 with SQLITE_AUTH; a full integrity check is not claimed.
+- A D1 Time Travel bookmark was read. No independent export/restore was completed. An existing account R2 bucket is shared (`irahal-backups`); it was not repurposed for ZMILI. Do not rebuild tables or add foreign keys until a dedicated private backup destination and restore drill are verified.
+
+### Current capability boundaries
+- Existing user notes and Telegram history are D1-backed and user/chat scoped. PR #209's web conversation table is created lazily on first authenticated use after the protected production deployment; it is merged but not yet live.
+- The team orchestrator performs a coordinator plan, parallel text-only specialist model calls (researcher/analyst/planner/reviewer), and final synthesis. It does not execute tools or external side effects and is not a durable Cloudflare Workflows DAG.
+- The generic agent runtime has run/step/audit/approval records and a small tool registry (memory search/save). The connector catalog contains handoff-only entries for several external services; these are not direct MCP integrations inside ZMILI.
+- Telegram webhook authentication/replay behavior is covered by synthetic tests; a real private-message reply is not verified.
+- PWA offline/cache isolation is covered by synthetic CI; real Android install/offline acceptance remains open.
+- The original signing keystore and APK update compatibility have not been verified. Never replace the original signing key.
+- Real owner OAuth, two-account isolation, Telegram delivery, PWA install/offline and APK signing/update acceptance remain open.
+
+### Protected release step
+Run the source-attested workflow from `main` with the explicit `deploy` input and approve the protected `production` environment:
+https://github.com/ira7al/Zmili/actions/workflows/deploy-production.yml
+
+Do not bypass this gate with a direct Cloudflare deployment. After it completes, verify both Worker commit markers, 100% traffic, route smoke tests and the lazy conversation table creation.
