@@ -267,3 +267,9 @@ No GitHub App permission, secret, DNS, production binding, production route, D1 
 - A fresh current-main implementation is now in draft PR #203: https://github.com/ira7al/Zmili/pull/203. It reapplies the authenticated owner-only activity route, private service binding, robots exclusion and route tests against main `3907d43290300a56d93428aec210fbc07a0a6249`.
 - PR #203's Worker Validation, Agent Core, AI Router and Mobile checks were queued/in progress at this checkpoint; no result is claimed yet.
 - Keep PR #203 draft and do not merge/deploy until the owner grants GitHub App `Issues: Read`, the next discovery cycle is healthy, and the full current-main CI/review gate passes.
+
+
+### Activity sync verification — 2027-01-01 16:00 UTC
+- A fresh read-only D1 query confirms `repo_activity=322` and `repo_digest=12`.
+- Latest digest window ended at 16:00:19 UTC, contains 23 changed items, reports `issues_status=permission_required`, and records Workers AI model `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. This is evidence that the hourly activity sync and Arabic digest generation are functioning for available branches/commits/pull requests; Issues collection remains unavailable due to the missing permission.
+- Keep this separate from the five-minute `ops_discovery_cycles`: its latest 16:00:49 UTC cycle remains degraded with zero documents scanned because GitHub App installation-token creation requests a permission not granted to the installation.
