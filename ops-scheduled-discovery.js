@@ -118,8 +118,12 @@ export async function runScheduledOpsDiscovery(env, {
       );
       issues = Array.isArray(rows) ? rows : [];
       issuesStatus = "available";
-    } catch {
-      // README/TODO discovery must continue when Issues: Read is not granted.
+    } catch (error) {
+      const detail = String(error?.message || error);
+      issuesStatus = /(?:403|404|422|permission|صلاحية)/i.test(detail)
+        ? "permission_required"
+        : "unavailable";
+      // Keep README/TODO discovery useful when Issues: Read is not granted or GitHub is temporarily unavailable.
     }
     const candidates = buildOpsTaskCandidates(
       "",
@@ -136,7 +140,7 @@ export async function runScheduledOpsDiscovery(env, {
       tasksImported: Number(saved?.imported) || 0,
       treeTruncated: Boolean(tree?.truncated),
       issuesStatus,
-      error: issuesStatus === "available" ? null : "issues_permission_required"
+      error: issuesStatus === "available" ? null : issuesStatus === "permission_required" ? "issues_permission_required" : "issues_collection_unavailable"
     };
     await recordCycle(env.DB, cycle);
     return cycle;
