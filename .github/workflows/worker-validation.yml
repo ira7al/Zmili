@@ -102,8 +102,8 @@ jobs:
         run: node --check mission-control.js && node --test tests/mission-control.test.mjs tests/mission-control-route-e2e.test.mjs
       - name: Validate release audit workflow module syntax
         run: node --check release-audit-workflow.js
-      - name: Test owner-bound read-only release audit workflow
-        run: node --test tests/release-audit-workflow.test.mjs
+      - name: Test strict release audit Workflow origin policy
+        run: node --check release-audit-policy.js && node --test tests/release-audit-policy.test.mjs tests/release-audit-workflow.test.mjs
       - name: Test shared responsive design system and theme runtime
         run: node --check design-system.js && node --test tests/design-system.test.mjs
       - name: Test production acceptance evidence gates

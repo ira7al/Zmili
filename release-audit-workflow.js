@@ -1,4 +1,5 @@
 import { WorkflowEntrypoint } from "cloudflare:workers";
+import { parseAllowedAuditBaseUrl } from "./release-audit-policy.js";
 
 const REQUIRED_TABLES = ["sessions","memories","agent_runs","agent_steps","agent_approvals","tool_registry","tool_grants","audit_events"];
 const REQUIRED_INDEXES = ["idx_agent_runs_user","idx_agent_steps_run","idx_agent_approvals_user","idx_audit_events_user"];
@@ -33,10 +34,8 @@ export class ReleaseAuditWorkflow extends WorkflowEntrypoint {
       auditHost:new URL(String(this.env.RELEASE_AUDIT_BASE_URL||"https://zmili.irahal.online")).hostname,
       providers:{cloudflare:Boolean(this.env.AI&&typeof this.env.AI.run==="function"),openai:Boolean(this.env.OPENAI_API_KEY&&this.env.OPENAI_MODEL),anthropic:Boolean(this.env.ANTHROPIC_API_KEY&&this.env.ANTHROPIC_MODEL),huggingface:Boolean(this.env.HF_TOKEN&&this.env.HF_MODEL)}
     }));
-    const baseUrl = String(this.env.RELEASE_AUDIT_BASE_URL||"").replace(/\/+$/,"");
-    const parsed = new URL(baseUrl);
-    const allowedHosts = new Set(["zmili.irahal.online","smart-agent-staging.ira9al.workers.dev"]);
-    if (parsed.protocol!=="https:"||!allowedHosts.has(parsed.hostname)) throw new Error("invalid_audit_base_url");
+    const baseUrl = parseAllowedAuditBaseUrl(String(this.env.RELEASE_AUDIT_BASE_URL || ""));
+    if (!baseUrl) throw new Error("invalid_audit_base_url");
     const publicRoutes = await step.do("probe-public-routes", {retries:{limit:1,delay:"3 seconds",backoff:"exponential"},timeout:"30 seconds"}, async () => {
       const paths=["/","/robots.txt","/sitemap.xml"];
       return Promise.all(paths.map(async path=>{
