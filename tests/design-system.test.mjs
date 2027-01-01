@@ -13,6 +13,7 @@ test("shared design system serves reusable CSS and theme runtime", async () => {
   assert.match(DESIGN_SYSTEM_CSS, /prefers-reduced-motion/);
   assert.match(cssText, /perspective\(1100px\)/, "authenticated cards should receive cinematic depth");
   assert.match(cssText, /\.composer:focus-within/, "the workspace composer should use the shared glowing focus state");
+  assert.ok(cssText.includes(".grid>article"), "connector catalogue cards should use the same cosmic tool styling");
   assert.match(DESIGN_SYSTEM_CSS, /\[dir="ltr"\]/);
   assert.match(DESIGN_SYSTEM_CLIENT, /aria-label/);
   assert.equal(designSystemRoute("/unknown"), null);
