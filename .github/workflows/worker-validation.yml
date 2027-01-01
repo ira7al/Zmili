@@ -122,6 +122,8 @@ jobs:
         run: node --test tests/github-oauth-flow-e2e.test.mjs
       - name: Test memory API tenant isolation
         run: node --test tests/memory-route-isolation.test.mjs
+      - name: Test durable conversation history and account isolation
+        run: node --check conversation-store.js && node --check worker.js && node --test tests/conversation-store.test.mjs
       - name: Test Agent API origin protection
         run: node --test tests/agent-api-origin.test.mjs
       - name: Test session-derived Agent identity boundary
@@ -141,6 +143,9 @@ jobs:
 
       - name: Test hourly repository activity Worker and API
         run: node --check activity-worker.js && node --test tests/activity-worker.test.mjs
+
+      - name: Test owner-only activity route delegation
+        run: node --test tests/activity-route.test.mjs
 
       - name: Test owner-only GitHub App repository access
         run: node --test tests/repo-owner-access.test.mjs

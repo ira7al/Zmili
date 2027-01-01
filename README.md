@@ -1,5 +1,11 @@
 # زميلي — ابدأ من هنا (نقطة حفظ 2026-12-30)
 
+> **Latest production checkpoint — 2027-01-01 16:19 UTC:** PRs #202, #204, #203 and #205 are merged. Current `main` is `847e225754fff1fe5d832dc809d3aeb4c1163382`; all five post-merge CI jobs and Pages deployment passed on the runtime source commit `3fe3b8f47c0ce367e02c528867b49d8d6d6fa659`, and the later docs-only commit passed Worker Validation and Pages deployment. Cloudflare `smart-agent` is now on version 239 (`96af95a9-3127-43bc-86e8-f5d7ed7cb850`), 100% traffic, with the outgoing `ACTIVITY -> zmili-activity` binding. Read-only inspection of its deployed bundle confirms the owner-only `/activity` handler and the permission-resilient discovery code are present. **Important provenance gap:** its `ZMILI_BUILD_COMMIT` / `ZMILI_BUILD_RUN_ID` markers still identify old commit `57e5d7f516c5043d33f15e3655d6415a7ddd0f6f` / old run `53084503959`; that old source-attested workflow attempt failed its binding check before the binding was deployed. Therefore the feature is deployed, but the current production release is not yet source-attested to current `main`. PR #206 adds live anonymous-`/activity` and non-GET smoke checks. Final step: run the protected production workflow from current `main` with `confirm_production=deploy` and approve the `production` environment; it must verify fresh markers, binding, smoke tests and 100% traffic.
+
+
+> **Latest verified checkpoint — 2027-01-01 16:16 UTC (supersedes older PR/deployment notes below):** PR #202 (documentation), #204 (permission-resilient task discovery), and #203 (owner-only activity route + `ACTIVITY` service binding) have been merged into `main`. The resulting production-source commit is `3fe3b8f47c0ce367e02c528867b49d8d6d6fa659`. All five PR checks passed on #203/#204; post-merge main CI and Pages deployment are running. **Production `smart-agent` has not yet been updated**: Cloudflare still reports its prior version and no outgoing `ACTIVITY` binding. The protected `Deploy Zmili production (source-attested)` workflow is manual (`main` + `confirm_production=deploy`) and requires the configured `production` environment credentials/approval. Do not claim the live `/activity` route until that workflow succeeds and verifies source/run markers, the binding and 100% traffic. GitHub App Issues: Read remains ungranted; PR #204 lets Contents-based README/TODO discovery continue independently and report Issues as partial/degraded.
+
+
 العنوان: https://zmili.irahal.online · Worker: `smart-agent` · D1: `smart-db`
 النسخة المنشورة الحالية هي Worker متعدد الوحدات من ملفات الجذر: `worker.js` كنقطة دخول، ويستورد `agent-core.js` و`agent-runtime.js` و`ai-router.js`. **تصحيح مصدر الكود:** مجلد `lite/` داخل `zameely-checkpoint-v10.zip` لقطة قديمة (legacy v10) وليست مصدر النسخة المنشورة الحالية؛ `lite/build.py` ينتج Worker أقدم لا يحتوي Agent Core. لا تنشر ناتج `lite/build.py` فوق الإنتاج. التفاصيل في [docs/SOURCE-OF-TRUTH.md](docs/SOURCE-OF-TRUTH.md).
 
@@ -232,3 +238,58 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 - The OAuth client ID and secret bindings are present; live login start redirects to GitHub, and incomplete callback/invalid mobile PKCE checks no longer return the disabled OAuth 503. Real successful owner login/device acceptance remains open.
 - GitHub App Issues: read is not automatically granted. The activity Worker reports permission_required unless that read-only permission already exists.
 - Objective progress remains **65.0% (26/40)**; synthetic tests and merged code do not close real Android, tenant-isolation, Telegram, PWA, APK or activity-sync acceptance.
+
+
+## Operational checkpoint — 2027-01-01 15:58 UTC
+
+This section supersedes earlier activity-worker deployment notes above where they say the private Worker does not yet exist. Historical checkpoints are retained for audit history.
+
+### Verified current state
+- Latest inspected `main`: `3907d43290300a56d93428aec210fbc07a0a6249` (staging account configuration fix). Worker Validation and static Pages deployment completed successfully for this commit.
+- Isolated staging source-attested deployment succeeded on commit `8ea5e0b0432ce413e45c2e6be50c915fe7b4076c`; staging observability remains disabled, preserving the privacy boundary.
+- Cloudflare API confirms private Worker `zmili-activity` now exists and is deployed at 100% traffic, with hourly Cron, D1 `smart-db`, Workers AI, and private `SMART_AGENT` ActivityBridge binding. This supersedes the earlier statement that the Worker was absent. The inspected Cloudflare deployment does not by itself prove a matching GitHub source SHA.
+- Cloudflare API confirms `smart-agent` serves `zmili.irahal.online` at 100% traffic, but its deployed bindings do not yet include outgoing `ACTIVITY` service binding. Therefore public `/activity` delegation is not live.
+- D1 currently contains 301 `repo_activity` rows and 11 `repo_digest` rows. These counts do not prove that the latest scheduled sync is healthy or that the data is current.
+- The six latest `ops_discovery_cycles` (15:30–15:55 UTC) are `degraded`, with zero documents scanned, zero candidates and zero imported tasks. The current failure is GitHub App installation-token HTTP 422: `The permissions requested are not granted to this installation.` This is now a missing installation permission, not the earlier private-key parse failure.
+- The minimal requested owner action is to grant/approve GitHub App `Issues: Read` on the existing installation. Do not broaden other permissions or share any key/token in chat.
+- PR #186 (`feat/authenticated-activity-route-delegation`, head `e3f7e00ec7b331765f956d62cebb8015ebf768aa`) is open, mergeable, and its five checks pass. It adds owner-only authenticated GET delegation for `/activity` and `/activity/*`, including native mobile Bearer auth. It remains unmerged; the PR description's old claim that the Worker is missing/private key invalid must be refreshed.
+- No production `ACTIVITY` binding or route has been deployed from PR #186. Do not claim the public Activity UI is live.
+
+### Next execution order
+1. Owner grants the narrowly scoped GitHub App `Issues: Read` permission and accepts the installation permission update.
+2. Verify the next scheduled discovery cycle succeeds and the token probe clears; confirm branch/commit/PR collection continues even if issue collection is unavailable.
+3. Refresh PR #186's deployment-gate description against the current state, re-run checks if its base needs updating, and review the exact diff.
+4. Merge only after the permission gate and current review policy are satisfied; then use the protected source-attested production workflow (never direct Cloudflare upload) to deploy the `ACTIVITY` binding and verify exact source/run markers plus 100% traffic.
+5. Verify anonymous redirect, non-owner 403, owner access, native mobile owner access, non-GET 405, missing-binding 503, `/activity/api` data, hourly sync, unique upserts and Arabic digest.
+6. Continue the owner-run acceptance gates in Issue #26: real GitHub OAuth/session, two-account isolation, repo branch/file/PR workflow, approvals/cancel/resume, real Telegram delivery/replay, Android PWA offline/update, original-key APK upgrade, Expo device auth, accessibility/performance, backup/restore and rollback.
+7. Keep objective progress at 65.0% (26/40) until evidence-based acceptance closes additional units. Do not count documentation, unmerged PRs, synthetic CI or row counts alone as completed acceptance.
+
+### Safety
+No GitHub App permission, secret, DNS, production binding, production route, D1 data, AI data policy or APK signing key was changed during this verification. The staging privacy boundary remains unchanged. Repository is intentionally public for now; do not change visibility without a separate request.
+
+
+### Follow-up after current-main route reconstruction — 2027-01-01 16:02 UTC
+- The original PR #186 was found to be 16 commits behind current main. Its code was not merged.
+- A fresh current-main implementation is now in draft PR #203: https://github.com/ira7al/Zmili/pull/203. It reapplies the authenticated owner-only activity route, private service binding, robots exclusion and route tests against main `3907d43290300a56d93428aec210fbc07a0a6249`.
+- PR #203's Worker Validation, Agent Core, AI Router and Mobile checks were queued/in progress at this checkpoint; no result is claimed yet.
+- Keep PR #203 draft and do not merge/deploy until the owner grants GitHub App `Issues: Read`, the next discovery cycle is healthy, and the full current-main CI/review gate passes.
+
+
+### Activity sync verification — 2027-01-01 16:00 UTC
+- A fresh read-only D1 query confirms `repo_activity=322` and `repo_digest=12`.
+- Latest digest window ended at 16:00:19 UTC, contains 23 changed items, reports `issues_status=permission_required`, and records Workers AI model `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. This is evidence that the hourly activity sync and Arabic digest generation are functioning for available branches/commits/pull requests; Issues collection remains unavailable due to the missing permission.
+- Keep this separate from the five-minute `ops_discovery_cycles`: its latest 16:00:49 UTC cycle remains degraded with zero documents scanned because GitHub App installation-token creation requests a permission not granted to the installation.
+
+
+### Permission-resilient discovery follow-up — 2027-01-01 16:06 UTC
+- A code-level cause was identified: scheduled and interactive task discovery requested `Contents: Read` and `Issues: Read` together in one installation token. A missing Issues permission therefore blocked README scanning too.
+- Draft PR #204 splits the scopes: scan bounded README/CHANGELOG/TODO/FIXME documents using a Contents-only token, then request an Issues-only token separately. If Issues: Read is not granted, document-derived proposals can still be saved while the cycle is explicitly marked partial/degraded.
+- PR #204 also adds synthetic tests for the missing-permission path. CI was running at this checkpoint; no pass or merge is claimed.
+- This is a proposed fix only until PR #204 passes review and is merged. It does not grant or request broader permissions.
+
+
+### CI completion — 2027-01-01 16:09 UTC
+- Draft PR #204 head `3f45ef91ac6e95529d1464084ce0f30844a42376` passed all five checks: Workers Builds: smart-agent, Worker Validation, Agent Core, AI Router/test suite and Mobile Validation.
+- PR #204 remains draft/unmerged; its preview/build check is not a production deployment. It is ready for owner review.
+- Draft PR #203 head `29356ce98ae28cc939ae240408da7af3bd997b1d` also passed all five checks, including authenticated owner-only activity route tests. It remains unmerged pending the protected production deployment gate.
+- Documentation refresh PR #202 is open with the README, execution reference and activity/operations runbooks updated; no merge or production deployment has occurred.

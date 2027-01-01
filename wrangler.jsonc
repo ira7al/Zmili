@@ -30,6 +30,12 @@
       "database_id": "d030bc3a-8113-45eb-92b6-20c3dd519f49"
     }
   ],
+  "services": [
+    {
+      "binding": "ACTIVITY",
+      "service": "zmili-activity"
+    }
+  ],
   "workflows": [
     {
       "name": "zmili-release-audit",

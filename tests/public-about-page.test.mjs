@@ -42,8 +42,9 @@ test("workspace splash keeps its native GitHub sign-in anchor and existing neura
   assert.ok(html.includes("اضغط للبدء</small></a>"));
   assert.ok(html.includes('class="logo neural-logo" aria-hidden="true"'));
   assert.ok(html.includes('aria-label="شبكة خلايا عصبية متصلة"'));
-  assert.ok(html.includes('if(d.name){me=d;$(\"splash\").hidden=true;'));
-  assert.ok(html.includes('if(!Array.isArray(h))h=[]'));
+  assert.ok(html.includes('if(d.name){me=d;historyKey=\"zh:\"+encodeURIComponent(d.uid);$(\"splash\").hidden=true;'));
+  assert.ok(html.includes("await restoreConversation()"));
+  assert.ok(html.includes("if(!Array.isArray(local))local=[]"));
   assert.ok(html.includes('#splash[hidden]{display:none!important}'));
 });
 

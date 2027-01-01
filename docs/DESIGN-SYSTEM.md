@@ -92,3 +92,14 @@ Do not mark the redesign 100% complete until the open acceptance items above hav
 - The native iOS/Android Expo app is not part of this implementation slice; the existing installable PWA remains the current mobile app surface.
 - Automated checks cover Arabic SEO/sign-in behavior, the landing WebGL fallback contract, the workspace theme routes and reduced-motion support.
 - Production deployment is pending review, CI, visual verification and the protected source-attested release process. Do not claim exact 3D parity with a video reference without a side-by-side visual comparison.
+
+
+## Owner reference alignment — 2027-01-01
+
+The owner supplied an 18-second screen recording of a dark 3D agency experience as the visual reference. The adopted ZMILI direction is a deep-space interface with a near-black navy base, warm metallic gold and electric-blue highlights, luminous particle fields, orbital geometry, and bold editorial typography. This is a visual-language reference, not a request to copy another site's branding or content.
+
+- The public product story at `/about` retains its scroll-driven Three.js point-cloud morphs and 2D fallback.
+- The authenticated web workspace uses the same dark palette, particle backdrop and now a dedicated 3D-inspired neural core/orbital treatment in its welcome surface.
+- The native Expo app uses a matching animated orbital core built from native React Native primitives; no additional runtime dependency or account/API behavior is introduced.
+- Motion remains decorative, pointer-inert and hidden from assistive technology where appropriate; reduced-motion preferences disable the new CSS animation. Existing authentication, data requests, mobile session storage and backend routes are unchanged.
+- Production deployment remains a separate protected release gate. A merged PR or green CI does not by itself mean the new design is live.
