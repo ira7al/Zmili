@@ -219,3 +219,73 @@ test("authorization must explicitly allow a tool; truthy values are denied", asy
   assert.equal(result.reason, "permission_denied");
   assert.equal(executed, false);
 });
+
+
+test("rejects duplicate tool names before the model can dispatch either implementation", async () => {
+  let modelCalls = 0;
+  let executed = 0;
+  await assert.rejects(runAgentLoop({
+    runId: "registry-duplicate-1",
+    userId: "user-1",
+    goal: "Use a tool",
+    model: async () => { modelCalls += 1; return { type: "tool_call", tool: "lookup", input: {} }; },
+    tools: [
+      { name: "lookup", risk: "read", validateInput: async () => true, execute: async () => { executed += 1; } },
+      { name: "lookup", risk: "read", validateInput: async () => true, execute: async () => { executed += 1; } },
+    ],
+  }), /each tool needs a unique name and execute function/);
+  assert.equal(modelCalls, 0);
+  assert.equal(executed, 0);
+});
+
+test("rejects tools with unrecognized risk classes at registry construction", async () => {
+  let modelCalls = 0;
+  await assert.rejects(runAgentLoop({
+    runId: "registry-risk-1",
+    userId: "user-1",
+    goal: "Use a tool",
+    model: async () => { modelCalls += 1; return { type: "final", content: "done" }; },
+    tools: [{ name: "unsafe", risk: "admin", validateInput: async () => true, execute: async () => "no" }],
+  }), /each tool needs a unique name and execute function/);
+  assert.equal(modelCalls, 0);
+});
+
+test("rejects tools without an input validator before model execution", async () => {
+  let modelCalls = 0;
+  await assert.rejects(runAgentLoop({
+    runId: "registry-validator-1",
+    userId: "user-1",
+    goal: "Use a tool",
+    model: async () => { modelCalls += 1; return { type: "final", content: "done" }; },
+    tools: [{ name: "unvalidated", risk: "read", execute: async () => "no" }],
+  }), /each tool needs a unique name and execute function/);
+  assert.equal(modelCalls, 0);
+});
+
+test("approval requests stop execution and persist the approval boundary before returning", async () => {
+  const events = [];
+  let executed = false;
+  const result = await runAgentLoop({
+    runId: "registry-approval-1",
+    userId: "user-1",
+    goal: "Perform an external action",
+    model: async () => ({ type: "tool_call", tool: "send", input: { target: "recipient", text: "hello" } }),
+    tools: [{
+      name: "send",
+      risk: "external_write",
+      validateInput: async (input) => input.target === "recipient" && input.text === "hello",
+      execute: async () => { executed = true; },
+    }],
+    authorize: async ({ tool, input }) => {
+      assert.equal(tool.risk, "external_write");
+      assert.deepEqual(input, { target: "recipient", text: "hello" });
+      return { allowed: false, requiresApproval: true, approvalId: "approval-bound-1" };
+    },
+    persist: async (event) => events.push(event.type),
+  });
+  assert.equal(result.status, "waiting_approval");
+  assert.equal(result.approvalId, "approval-bound-1");
+  assert.equal(executed, false);
+  assert.ok(events.includes("tool.awaiting_approval"));
+  assert.equal(events.at(-1), "run.finished");
+});
