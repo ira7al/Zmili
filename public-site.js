@@ -5,7 +5,7 @@ const PAGE = String.raw`<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05070d">
 <meta name="description" content="Zmili is your autonomous AI operations team. Turn one command into research, plans, code, tests and controlled execution.">
-<link rel="canonical" href="https://zmili.irahal.online/about">
+<link rel="canonical" href="https://zmili.irahal.online/about">\n<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;700;900&display=swap" rel="stylesheet">
 <title>زميلي — زميلك اللي بيفهمك</title>
 <style>
 :root{color-scheme:dark;--bg:#05070d;--panel:#0b101a;--panel2:#101827;--ink:#f4f7fb;--muted:#a2afc2;--line:#263247;--gold:#e8bd72;--blue:#66b9ff;--white:#e9f4ff;--max:1240px;--ease:cubic-bezier(.2,.7,.15,1)}
@@ -33,7 +33,7 @@ footer{padding:45px 0;border-top:1px solid #ffffff17}.foot{display:flex;justify-
 @media(max-width:760px){.nav{height:66px;padding:0 16px}.brand{font-size:19px}.menu-toggle{display:block}.links{display:none;position:absolute;top:66px;left:0;right:0;background:#171043;border-bottom:1px solid #ffffff1a;padding:16px 22px;grid-template-columns:repeat(2,1fr);gap:15px}.links.open{display:grid}.nav-actions .btn{display:none}.wrap{width:min(100% - 32px,var(--max))}.hero{padding:118px 0 74px;min-height:auto}.hero-grid{grid-template-columns:1fr;gap:4px}.hero-copy{text-align:center}.eyebrow{justify-content:center}.hero-copy h1{font-size:clamp(46px,14vw,76px);margin:20px auto}.lead{margin:auto;font-size:14px}.hero-actions{justify-content:center}.hero-note{text-align:center}.visual{height:350px;min-height:320px;margin-top:-4px}.core{width:130px}.orbit-label.one{top:5%;right:0}.orbit-label.two{bottom:7%;left:0}section{padding:78px 0}.section-head{grid-template-columns:1fr;gap:14px;margin-bottom:30px}.section-head h2{font-size:clamp(35px,10vw,54px)}.cards{grid-template-columns:1fr}.card{min-height:170px}.roles{grid-template-columns:repeat(2,1fr)}.role{border-bottom:1px solid #ffffff18;min-height:175px}.role:nth-child(2){border-right:0}.role:nth-child(3),.role:nth-child(4){border-bottom:0}.flow{grid-template-columns:repeat(2,1fr)}.ecosystem,.memory{grid-template-columns:1fr}.planet{min-height:320px}.cap-grid{grid-template-columns:repeat(2,1fr)}.integrations{grid-template-columns:repeat(2,1fr)}.project-panel{padding:15px}.project-row{grid-template-columns:1fr .8fr .3fr;gap:8px;font-size:10px}.guardrails{grid-template-columns:1fr}.guard{border-left:0;border-top:1px solid #ffffff1b;padding:18px 0}.guard:first-child{border-top:0}.memory-visual{min-height:280px}.future{padding:60px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}#cosmos{display:none}body{background-image:radial-gradient(circle at 50% 15%,#142039 0,transparent 55%)}}
 /* Arabic particle reference: deep violet, Alexandria, coral/mint/lavender accents. */
-@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300;700;900&display=swap');
+
 body.cosmic-landing{--bg:#171043;--panel:#21185b;--panel2:#2b216d;--ink:#f6f3ff;--muted:#bdb5e6;--line:#51468d;--gold:#ff7a8a;--blue:#6ff2c8;background:#171043!important;font-family:Alexandria,system-ui,sans-serif}
 body.cosmic-landing #cosmos{background:radial-gradient(ellipse at 50% 35%,#40317f77 0,transparent 58%),#171043}
 body.cosmic-landing header{background:#171043d9;border-color:#ffffff18}
@@ -93,7 +93,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js").then(
   addShape(i=>{const t=seed(i+4101)*Math.PI*2,b=seed(i+4701)*Math.PI*2,r=.66+.17*Math.cos(b),w=.17*Math.sin(b);return i%2?[r*Math.cos(t)-.42,r*Math.sin(t),w]:[r*Math.cos(t)+.42,w,r*Math.sin(t)]});
   addShape(i=>{const y=1-2*(i+.5)/count,t=i*2.39996,r=Math.sqrt(1-y*y);return[.92*r*Math.cos(t),.92*y,.92*r*Math.sin(t)]});
   const geometry=new THREE.BufferGeometry(),positions=shapes[0].slice(),colors=new Float32Array(count*3);
-  for(let i=0;i<count;i++){const palette=[0xff7a8a,0x6ff2c8,0xa99bff,0xf6f3ff];const color=new THREE.Color(palette[i%palette.length]);colors[i*3]=color.r;colors[i*3+1]=color.g;colors[i*3+2]=color.b}
+  const palette=[0xff7a8a,0x6ff2c8,0xa99bff,0xf6f3ff];for(let i=0;i<count;i++){const color=new THREE.Color(palette[i%palette.length]);colors[i*3]=color.r;colors[i*3+1]=color.g;colors[i*3+2]=color.b}
   geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));geometry.setAttribute("color",new THREE.BufferAttribute(colors,3));
   const points=new THREE.Points(geometry,new THREE.PointsMaterial({size:low?.025:.018,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(points);
   const rings=[];for(let k=0;k<3;k++){const pts=[];for(let j=0;j<=128;j++){const a=j/128*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*(.85+k*.13),Math.sin(a)*(.85+k*.13),0))}const geo=new THREE.BufferGeometry().setFromPoints(pts),mat=new THREE.LineBasicMaterial({color:k===1?0x66b9ff:0xe8bd72,transparent:true,opacity:.25});const line=new THREE.LineLoop(geo,mat);line.rotation.set(k*.8,k*.65,k*.3);scene.add(line);rings.push(line)}
