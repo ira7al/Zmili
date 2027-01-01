@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../worker.js";
+import { generateKeyPairSync, webcrypto } from "node:crypto";
+
+globalThis.crypto ||= webcrypto;
 
 function makeDb({ uid = "github:360656783", rows = [], discoveryRows = [], missingDiscovery = false } = {}) {
   const calls = [];
@@ -29,3 +32,61 @@ test("ops task discovery requires owner access and fails closed when GitHub App 
 test("ops task import rejects unauthenticated and cross-origin writes",async()=>{const unauth=await worker.fetch(new Request("https://zmili.irahal.online/ops/tasks/import",{method:"POST"}),{DB:makeDb()},{});assert.equal(unauth.status,401);const cross=await worker.fetch(request("/ops/tasks/import","POST"),{DB:makeDb(),GITHUB_REPO_OWNER_ID:"360656783"},{});assert.equal(cross.status,403)});
 test("owner can persist task proposals without enabling execution",async()=>{const DB=makeDb();const response=await worker.fetch(new Request("https://zmili.irahal.online/ops/tasks/import",{method:"POST",headers:{cookie:"zs=synthetic-session",origin:"https://zmili.irahal.online","content-type":"application/json"},body:JSON.stringify({items:[{source:"GitHub Issue",sourceId:"9",title:"Review auth tests",description:"Check owner isolation",priority:"P1",assignee:"qa",plan:["Review"],tests:["node --test"],sourceUrl:"https://github.com/ira7al/Zmili/issues/9"}]})}),{DB,GITHUB_REPO_OWNER_ID:"360656783"},{});assert.equal(response.status,201);const body=await response.json();assert.equal(body.imported,1);assert.equal(body.executionEnabled,false);assert.ok(DB.calls.some(x=>x.sql.includes("INSERT OR IGNORE INTO ops_tasks")));assert.ok(DB.calls.some(x=>x.sql.includes("INSERT INTO ops_task_events")))});
 test("ops task import validates request size and method",async()=>{const DB=makeDb();const wrong=await worker.fetch(request("/ops/tasks/import","PUT"),{DB,GITHUB_REPO_OWNER_ID:"360656783"},{});assert.equal(wrong.status,405)});
+
+
+test("ops task discovery scans README when Issues: Read permission is unavailable", async () => {
+  const DB = makeDb();
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const originalFetch = globalThis.fetch;
+  const tokenRequests = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(String(input));
+    if (url.pathname === "/app/installations/67890/access_tokens" && init.method === "POST") {
+      const permissions = JSON.parse(init.body).permissions;
+      tokenRequests.push(permissions);
+      if (permissions.contents === "read") {
+        return new Response(JSON.stringify({ token: "docs-token" }), {
+          status: 201, headers: { "content-type": "application/json" }
+        });
+      }
+      return new Response(JSON.stringify({ message: "The permissions requested are not granted to this installation." }), {
+        status: 422, headers: { "content-type": "application/json" }
+      });
+    }
+    if (url.pathname === "/repos/ira7al/Zmili/git/trees/main") {
+      return new Response(JSON.stringify({ truncated: false, tree: [
+        { type: "blob", path: "README.md", size: 100 }
+      ] }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (url.pathname === "/repos/ira7al/Zmili/contents/README.md") {
+      return new Response(JSON.stringify({
+        encoding: "base64",
+        content: Buffer.from("# Roadmap\n- [ ] Continue README task discovery", "utf8").toString("base64")
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    return new Response(JSON.stringify({ message: "not found" }), {
+      status: 404, headers: { "content-type": "application/json" }
+    });
+  };
+  try {
+    const response = await worker.fetch(request("/ops/tasks"), {
+      DB,
+      GITHUB_APP_ID: "12345",
+      GITHUB_APP_INSTALLATION_ID: "67890",
+      GITHUB_APP_PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }),
+      GITHUB_REPO_OWNER_ID: "360656783"
+    }, {});
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.readOnly, true);
+    assert.equal(body.sources.docs, true);
+    assert.equal(body.sources.issues, false);
+    assert.equal(body.sources.issuesStatus, "permission_required");
+    assert.equal(body.items.length, 1);
+    assert.match(body.items[0].title, /Continue README task discovery/);
+    assert.match(body.discoveryError, /Issues: Read/);
+    assert.deepEqual(tokenRequests, [{ contents: "read" }, { issues: "read" }]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
