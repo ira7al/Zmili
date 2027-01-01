@@ -64,6 +64,7 @@ export async function runScheduledOpsDiscovery(env, {
   scheduledTime,
   now = Date.now(),
   tokenProvider,
+  issuesTokenProvider,
   fetchImpl = fetch,
   persistCandidates = importOpsTaskCandidates
 } = {}) {
@@ -104,25 +105,38 @@ export async function runScheduledOpsDiscovery(env, {
       return { path, content: decodeBase64(file.content) };
     }))).filter(Boolean);
 
-    const issues = await githubJson(
-      fetchImpl,
-      token,
-      "/repos/" + REPOSITORY + "/issues?state=open&per_page=" + MAX_ISSUES
-    );
+    let issues = [];
+    let issuesStatus = "permission_required";
+    try {
+      const issueToken = typeof issuesTokenProvider === "function"
+        ? await issuesTokenProvider()
+        : token;
+      const rows = await githubJson(
+        fetchImpl,
+        issueToken,
+        "/repos/" + REPOSITORY + "/issues?state=open&per_page=" + MAX_ISSUES
+      );
+      issues = Array.isArray(rows) ? rows : [];
+      issuesStatus = "available";
+    } catch {
+      // README/TODO discovery must continue when Issues: Read is not granted.
+    }
     const candidates = buildOpsTaskCandidates(
       "",
-      Array.isArray(issues) ? issues : [],
+      issues,
       documents
     );
     const saved = await persistCandidates(env.DB, "github:" + ownerId, candidates);
     const cycle = {
       cycleId,
       createdAt,
-      status: "healthy",
+      status: issuesStatus === "available" ? "healthy" : "degraded",
       documentsScanned: documents.length,
       candidatesFound: candidates.length,
       tasksImported: Number(saved?.imported) || 0,
-      treeTruncated: Boolean(tree?.truncated)
+      treeTruncated: Boolean(tree?.truncated),
+      issuesStatus,
+      error: issuesStatus === "available" ? null : "issues_permission_required"
     };
     await recordCycle(env.DB, cycle);
     return cycle;
