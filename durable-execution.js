@@ -170,3 +170,20 @@ export async function listDurableTasks(db, userId, limit = 50) {
   ).bind(bounded(userId, 180), n).all();
   return result.results || [];
 }
+
+/** Release a claimed task for a later poll without charging a retry. */
+export async function deferDurableTask(db, {
+  taskId, workerId, stage = "deferred", availableAt = Date.now() + 60_000, now = Date.now()
+} = {}) {
+  assertDb(db);
+  const id = bounded(taskId, 80), owner = bounded(workerId, 180), nextStage = bounded(stage, 100);
+  if (!id || !owner || !nextStage) throw new TypeError("taskId, workerId and stage are required");
+  const next = Math.max(now + 1_000, Number(availableAt) || now + 60_000);
+  const result = await db.prepare(
+    "UPDATE durable_tasks SET status='retry_wait',stage=?,available_at=?,lease_owner=NULL,lease_expires_at=NULL,updated_at=? WHERE task_id=? AND status='running' AND lease_owner=? AND lease_expires_at>?"
+  ).bind(nextStage, next, now, id, owner, now).run();
+  if (Number(result.meta?.changes || 0) !== 1) return { ok: false, error: "lease_lost" };
+  const row = await db.prepare("SELECT user_id FROM durable_tasks WHERE task_id=?").bind(id).first();
+  if (row) await event(db, { task_id: id, user_id: row.user_id }, "task.deferred", nextStage, { availableAt: next }, now);
+  return { ok: true, status: "retry_wait", availableAt: next };
+}

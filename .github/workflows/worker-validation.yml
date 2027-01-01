@@ -72,6 +72,8 @@ jobs:
             '/upgrade',
             '/upgrade/health',
             '/agent/tools',
+            '/agent/tasks',
+            '/agent/tasks/process',
             '/command-center',
             '/team/',
             '/agent/audit',
@@ -157,6 +159,8 @@ jobs:
         run: node --test tests/connectors.test.mjs
       - name: Test agent runtime tenant isolation and tool grants
         run: node --test tests/agent-runtime-isolation.test.mjs
+      - name: Test durable agent queue leases, retries, deferrals and consumer syntax
+        run: node --check agent-queue.js && node --check durable-execution.js && node --test tests/durable-execution.test.mjs
       - name: Test agent run step history tenant isolation
         run: node --test tests/agent-run-steps-isolation.test.mjs
       - name: Test audit and step history secret redaction

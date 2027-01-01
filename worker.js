@@ -1,4 +1,5 @@
-import { recoverExpiredDurableTasks } from "./durable-execution.js";
+import { recoverExpiredDurableTasks, enqueueDurableTask, cancelDurableTask, listDurableTasks } from "./durable-execution.js";
+import { processNextAgentTask } from "./agent-queue.js";
 import { importGitHubAppPrivateKey } from "./github-app-key.js";
 import { mobileAuthRoute, completeMobileOAuth, mobileBearerSession, isTrustedMutation } from "./mobile-auth.js";
 import { ask as routeAI, getAIStatus, canUseExternalTools, billableTokens } from "./ai-router.js";
@@ -210,6 +211,25 @@ const baseWorker={async fetch(req,env,ctx){
  if(path.startsWith("/agent/")){
   if(["POST","PUT","PATCH","DELETE"].includes(req.method)&&!await isTrustedMutation(req,env,url))return json({error:"مرفوض"},403);
   const u=await session(req,env);if(!u)return json({error:"سجل دخول بـ GitHub الأول"},401);
+  if(path==="/agent/tasks"&&req.method==="GET")return json({items:await listDurableTasks(env.DB,u.uid)});
+  if(path==="/agent/tasks"&&req.method==="POST"){
+   let body;try{body=await req.json()}catch{return json({error:"طلب غير صالح"},400)}
+   const messages=Array.isArray(body.messages)?body.messages.slice(-10).map(x=>({role:x?.role==="assistant"?"assistant":"user",content:String(x?.content??"").slice(0,14000)})).filter(x=>x.content.trim()):[];
+   if(!messages.length||!messages.some(x=>x.role==="user"))return json({error:"اكتب رسالة للمهمة أولًا"},400);
+   const key=String(body.idempotencyKey||crypto.randomUUID()).trim().slice(0,180);
+   try{const result=await enqueueDurableTask(env.DB,{userId:u.uid,taskType:"agent.run",payload:{channel:"web",conversationId:u.uid,messages,max:Math.max(256,Math.min(4000,Number(body.max)||1800))},idempotencyKey:key,maxRetries:5});return json({task:result.task,created:result.created},result.created?202:200)}catch(error){return json({error:"تعذر إضافة المهمة"},400)}
+  }
+  if(path==="/agent/tasks/process"&&req.method==="POST"){
+   if(!canAccessRepository(u,env,"ira7al/Zmili"))return json({error:"تشغيل العامل متاح لمالك زميلي فقط"},403);
+   const result=await processNextAgentTask(env,{ask:bindAgentAsk(env,ask),workerId:"manual:"+u.uid,now:Date.now()});
+   return json(result,result.status==="idle"?200:202);
+  }
+  const queuedCancel=path.match(/^\/agent\/tasks\/([a-f0-9-]+)\/cancel$/);
+  if(queuedCancel&&req.method==="POST"){
+   const result=await cancelDurableTask(env.DB,u.uid,queuedCancel[1]);
+   if(result.ok){try{await cancelAgentRun(env,u.uid,queuedCancel[1])}catch{}}
+   return json(result,result.ok?200:404);
+  }
   if(path==="/agent/runs"&&req.method==="GET")return json({items:await listAgentRuns(env,u.uid)});
   if(path==="/agent/audit"&&req.method==="GET")return json({items:await listAgentAuditEvents(env,u.uid)});
   if(path==="/agent/approvals"&&req.method==="GET")return json({items:await listAgentApprovals(env,u.uid)});
@@ -363,7 +383,7 @@ async function operationsCyclesApi(req,env,url){
   return json({error:"سجل التشغيل لم يبدأ بعد؛ انتظر أول دورة Cron."},503);
  }
 }
-export default{async fetch(req,env,ctx){const url=new URL(req.url);const response=url.pathname==="/ops/cycles"?await operationsCyclesApi(req,env,url):(url.pathname==="/ops/tasks"||url.pathname==="/ops/tasks/import"||url.pathname==="/ops/tasks/approval"||url.pathname==="/ops/tasks/execute")?await operationsTasksApi(req,env,url):await baseWorker.fetch(req,env,ctx);return withSecurityHeaders(await applyDesignSystem(response))},async scheduled(controller,env,ctx){const jobs=[runOperationsCycle(env,{scheduledTime:controller.scheduledTime}),runScheduledOpsDiscovery(env,{scheduledTime:controller.scheduledTime,tokenProvider:()=>githubAppToken(env,{contents:"read"}),issuesTokenProvider:()=>githubAppToken(env,{issues:"read"})}),recoverExpiredDurableTasks(env.DB,controller.scheduledTime).catch(error=>{console.warn("Zmili durable queue recovery unavailable",String(error?.message||error).slice(0,160));return{recovered:0,schemaUnavailable:true}})];ctx.waitUntil(Promise.allSettled(jobs).then(results=>{for(let i=0;i<results.length;i++){const result=results[i];if(result.status==="rejected")console.error(i===0?"Zmili ops cycle failed":"Zmili scheduled repository discovery failed",String(result.reason?.message||result.reason).slice(0,180));else if(i===1)console.log("Zmili scheduled repository discovery",JSON.stringify(result.value))}}))}};
+export default{async fetch(req,env,ctx){const url=new URL(req.url);const response=url.pathname==="/ops/cycles"?await operationsCyclesApi(req,env,url):(url.pathname==="/ops/tasks"||url.pathname==="/ops/tasks/import"||url.pathname==="/ops/tasks/approval"||url.pathname==="/ops/tasks/execute")?await operationsTasksApi(req,env,url):await baseWorker.fetch(req,env,ctx);return withSecurityHeaders(await applyDesignSystem(response))},async scheduled(controller,env,ctx){const jobs=[runOperationsCycle(env,{scheduledTime:controller.scheduledTime}),runScheduledOpsDiscovery(env,{scheduledTime:controller.scheduledTime,tokenProvider:()=>githubAppToken(env,{contents:"read"}),issuesTokenProvider:()=>githubAppToken(env,{issues:"read"})}),recoverExpiredDurableTasks(env.DB,controller.scheduledTime).catch(error=>{console.warn("Zmili durable queue recovery unavailable",String(error?.message||error).slice(0,160));return{recovered:0,schemaUnavailable:true}}),processNextAgentTask(env,{ask:bindAgentAsk(env,ask),workerId:"cron:smart-agent",now:controller.scheduledTime}).catch(error=>{console.warn("Zmili durable agent task failed",String(error?.message||error).slice(0,160));return{status:"error"}})];ctx.waitUntil(Promise.allSettled(jobs).then(results=>{for(let i=0;i<results.length;i++){const result=results[i];if(result.status==="rejected")console.error(i===0?"Zmili ops cycle failed":"Zmili scheduled repository discovery failed",String(result.reason?.message||result.reason).slice(0,180));else if(i===1)console.log("Zmili scheduled repository discovery",JSON.stringify(result.value))}}))}};
 
 // تعديل المستودعات: بيشتغل بس لو TOKEN_KEY متضاف. الكتابة على فرع جديد + Pull Request.
 const b64=u=>{let s="";for(const c of u)s+=String.fromCharCode(c);return btoa(s)};
