@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { durableRetryDelay, enqueueDurableTask, claimNextDurableTask, saveDurableCheckpoint, completeDurableTask, failDurableTask, recoverExpiredDurableTasks, cancelDurableTask } from "../durable-execution.js";
+
+function fakeDb() {
+  const tasks = new Map(), events = [], dead = new Map();
+  return {
+    tasks, events, dead,
+    prepare(sql) {
+      let p = [];
+      const api = {
+        bind(...values) { p = values; return api; },
+        async run() {
+          if (sql.startsWith("INSERT OR IGNORE INTO durable_tasks")) {
+            const key = p[1] + "|" + p[4];
+            if ([...tasks.values()].some(t => t.user_id + "|" + t.idempotency_key === key)) return { meta: { changes: 0 } };
+            tasks.set(p[0], { task_id:p[0], user_id:p[1], task_type:p[2], payload_json:p[3], idempotency_key:p[4], status:"queued", stage:"queued", checkpoint_json:"{}", retry_count:0, max_retries:p[5], available_at:p[6], created_at:p[7], updated_at:p[8] });
+            return { meta: { changes: 1 } };
+          }
+          if (sql.startsWith("UPDATE durable_tasks SET stage=")) {
+            const t=tasks.get(p[4]); if(t&&t.status==="running"&&t.lease_owner===p[5]&&t.lease_expires_at>p[6]) { t.stage=p[0];t.checkpoint_json=p[1];t.lease_expires_at=p[2];t.updated_at=p[3];return{meta:{changes:1}}; }
+            return {meta:{changes:0}};
+          }
+          if (sql.startsWith("UPDATE durable_tasks SET status='succeeded'")) {
+            const t=tasks.get(p[3]);if(t&&t.status==="running"&&t.lease_owner===p[4]&&t.lease_expires_at>p[5]){t.status="succeeded";t.stage="completed";t.result_json=p[0];t.completed_at=p[1];t.updated_at=p[2];t.lease_owner=null;t.lease_expires_at=null;return{meta:{changes:1}}}return{meta:{changes:0}};
+          }
+          if (sql.startsWith("UPDATE durable_tasks SET status=?,retry_count=")) {
+            const t=tasks.get(p[6]);if(t&&t.status==="running"&&t.lease_owner===p[7]&&t.lease_expires_at>p[8]){Object.assign(t,{status:p[0],retry_count:p[1],available_at:p[2],lease_owner:null,lease_expires_at:null,last_error:p[3],updated_at:p[4]});return{meta:{changes:1}}}return{meta:{changes:0}};
+          }
+          if (sql.startsWith("INSERT OR REPLACE INTO durable_task_dead_letters")) { dead.set(p[0],p);return{meta:{changes:1}}; }
+          if (sql.startsWith("INSERT INTO durable_task_events")) { events.push({task_id:p[1],user_id:p[2],type:p[3]});return{meta:{changes:1}}; }
+          if (sql.startsWith("UPDATE durable_tasks SET status='cancelled'")) { const t=tasks.get(p[1]);if(t&&t.user_id===p[2]&&["queued","retry_wait","running"].includes(t.status)){t.status="cancelled";return{meta:{changes:1}}}return{meta:{changes:0}}; }
+          return { meta: { changes: 0 } };
+        },
+        async first() {
+          if (sql.includes("WHERE user_id=? AND idempotency_key=?")) return [...tasks.values()].find(t=>t.user_id===p[0]&&t.idempotency_key===p[1])||null;
+          if (sql.includes("FROM durable_tasks WHERE task_id=? AND status='running'")) { const t=tasks.get(p[0]);return t&&t.status==="running"&&t.lease_owner===p[1]&&t.lease_expires_at>p[2]?t:null; }
+          if (sql.includes("SELECT user_id FROM durable_tasks")) { const t=tasks.get(p[0]);return t?{user_id:t.user_id}:null; }
+          return null;
+        },
+        async all() { return { results: [] }; }
+      };
+      return api;
+    },
+    async batch() { return []; }
+  };
+}
+
+test("retry backoff doubles and is capped", () => {
+  assert.equal(durableRetryDelay(0,100),100);
+  assert.equal(durableRetryDelay(1,100),200);
+  assert.equal(durableRetryDelay(8,100,500),500);
+});
+
+test("enqueue is owner-scoped and idempotent", async () => {
+  const db=fakeDb();
+  const a=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{goal:"hello"},idempotencyKey:"request-1",availableAt:100});
+  const duplicate=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{goal:"changed"},idempotencyKey:"request-1",availableAt:100});
+  const other=await enqueueDurableTask(db,{userId:"bob",taskType:"agent.run",payload:{goal:"hello"},idempotencyKey:"request-1",availableAt:100});
+  assert.equal(a.created,true);assert.equal(duplicate.created,false);assert.equal(other.created,true);
+  assert.equal(db.tasks.size,2);
+});
+
+test("a claimed task can checkpoint and complete only under its lease", async () => {
+  const db=fakeDb();
+  const queued=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{goal:"hello"},idempotencyKey:"r1",availableAt:1});
+  const task=db.tasks.get(queued.task.task_id);Object.assign(task,{status:"running",lease_owner:"worker-a",lease_expires_at:5000});
+  assert.equal((await saveDurableCheckpoint(db,{taskId:task.task_id,workerId:"worker-a",stage:"plan",checkpoint:{step:2},now:1000})).ok,true);
+  assert.equal((await saveDurableCheckpoint(db,{taskId:task.task_id,workerId:"worker-b",stage:"bad",checkpoint:{},now:1000})).error,"lease_lost");
+  assert.equal((await completeDurableTask(db,{taskId:task.task_id,workerId:"worker-a",result:{ok:true},now:1000})).status,"succeeded");
+});
+
+test("failed tasks enter bounded retry and redact bearer secrets", async () => {
+  const db=fakeDb();
+  const q=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{},idempotencyKey:"r2",maxRetries:1,availableAt:1});
+  const t=db.tasks.get(q.task.task_id);Object.assign(t,{status:"running",lease_owner:"worker",lease_expires_at:10000});
+  const retry=await failDurableTask(db,{taskId:t.task_id,workerId:"worker",error:"Bearer secret-token",now:100});
+  assert.equal(retry.status,"retry_wait");assert.equal(t.last_error,"Bearer [REDACTED]");
+  Object.assign(t,{status:"running",lease_owner:"worker",lease_expires_at:10000});
+  const dead=await failDurableTask(db,{taskId:t.task_id,workerId:"worker",error:"permanent",now:200});
+  assert.equal(dead.status,"dead_letter");assert.equal(db.dead.has(t.task_id),true);
+});
+
+test("cancel is owner-scoped", async () => {
+  const db=fakeDb();
+  const q=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{},idempotencyKey:"r3"});
+  assert.equal((await cancelDurableTask(db,"bob",q.task.task_id,1)).ok,false);
+  assert.equal((await cancelDurableTask(db,"alice",q.task.task_id,1)).ok,true);
+});
