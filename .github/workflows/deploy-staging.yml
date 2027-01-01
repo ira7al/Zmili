@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 20
     environment: staging
     env:
-      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_ACCOUNT_ID: cfef98f3663bda050a90ac5fb20a3d5c
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - name: Check out the exact staging commit
