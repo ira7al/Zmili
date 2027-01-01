@@ -358,7 +358,14 @@ async function githubAppToken(env,permissions={contents:"write",pull_requests:"w
  const signature=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned));
  const jwt=unsigned+"."+b64url(new Uint8Array(signature));
  const r=await fetch("https://api.github.com/app/installations/"+encodeURIComponent(installationId)+"/access_tokens",{method:"POST",headers:{authorization:"Bearer "+jwt,"user-agent":"ZMILI","accept":"application/vnd.github+json","content-type":"application/json"},body:JSON.stringify({repository_ids:[1517327502],permissions})});
- const d=await r.json();if(!r.ok||!d.token)throw new Error("تعذر إصدار Installation Token ("+r.status+")");
+ let d={};try{d=await r.json()}catch{}
+ if(!r.ok||!d.token){
+  const detail=String(d.message||"GitHub returned no error message").slice(0,240);
+  const errors=Array.isArray(d.errors)?d.errors.slice(0,4).map(e=>({resource:String(e.resource||"").slice(0,60),field:String(e.field||"").slice(0,60),code:String(e.code||"").slice(0,60),message:String(e.message||"").slice(0,160)})):[];
+  const doc=String(d.documentation_url||"").slice(0,240);
+  console.error("GitHub App installation token request rejected",JSON.stringify({status:r.status,message:detail,errors,documentation_url:doc,installation_id_suffix:installationId.slice(-4),repository_id:1517327502,requested_permissions:permissions}));
+  throw new Error("تعذر إصدار Installation Token ("+r.status+"): "+detail);
+ }
  return d.token;
 }
 async function gh(token,path,method="GET",body){const r=await fetch("https://api.github.com"+path,{method,headers:{authorization:"Bearer "+token,"user-agent":"zameely",accept:"application/vnd.github+json"},body:body&&JSON.stringify(body)});
