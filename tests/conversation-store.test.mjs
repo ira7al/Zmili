@@ -41,7 +41,7 @@ const req = (method, body) => new Request("https://zmili.test/conversations/api"
   ...(body === undefined ? {} : { body: JSON.stringify(body) }),
 });
 
-test("conversation history is isolated by authenticated user", async () => {
+test("conversation history is isolated by authenticated user without runtime schema writes", async () => {
   const DB = makeDb([
     { user_id: "alice", conversation_id: "default", messages_json: JSON.stringify([{ role: "user", content: "ALICE_PRIVATE" }]), updated_at: 1 },
     { user_id: "bob", conversation_id: "default", messages_json: JSON.stringify([{ role: "user", content: "BOB_PRIVATE" }]), updated_at: 2 },
@@ -53,6 +53,7 @@ test("conversation history is isolated by authenticated user", async () => {
   const query = DB.calls.find(call => call.method === "first");
   assert.match(query.sql, /WHERE user_id=\? AND conversation_id=\?/);
   assert.deepEqual(query.params, ["alice", "default"]);
+  assert.equal(DB.calls.some(call => /^(CREATE|ALTER|DROP)\s/i.test(call.sql.trim())), false);
 });
 
 test("conversation history upserts only the current user's bounded messages", async () => {
@@ -65,6 +66,25 @@ test("conversation history upserts only the current user's bounded messages", as
   assert.deepEqual(JSON.parse(row.messages_json), messages);
   assert.equal(row.user_id, "alice");
   assert.match(DB.calls.find(call => call.sql.startsWith("INSERT INTO")).sql, /ON CONFLICT\(user_id, conversation_id\) DO UPDATE/);
+  assert.equal(DB.calls.some(call => /^(CREATE|ALTER|DROP)\s/i.test(call.sql.trim())), false);
+});
+
+test("missing conversation schema fails closed instead of creating tables at runtime", async () => {
+  const calls = [];
+  const DB = {
+    prepare(sql) {
+      calls.push(sql);
+      return {
+        bind() { return this; },
+        async first() { throw new Error("no such table: conversation_history"); },
+      };
+    },
+  };
+  const response = await conversationApi(req("GET"), { DB }, new URL("https://zmili.test/conversations/api"), { uid: "alice" }, guard);
+  assert.equal(response.status, 503);
+  assert.deepEqual(calls, [
+    "SELECT messages_json, updated_at FROM conversation_history WHERE user_id=? AND conversation_id=?",
+  ]);
 });
 
 test("conversation writes reject cross-origin mutations before database writes", async () => {
