@@ -61,7 +61,7 @@ jobs:
           set -euo pipefail
           test "${GITHUB_REF}" = "refs/heads/main"
           test -n "${CLOUDFLARE_ACCOUNT_ID}" || { echo "Set the production environment variable CLOUDFLARE_ACCOUNT_ID."; exit 1; }
-          test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Set the production environment secret CLOUDFLARE_API_TOKEN with Workers Scripts Write permission."; exit 1; }
+          test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Set the production environment secret CLOUDFLARE_API_TOKEN with Workers Scripts Write, D1 Edit, and R2 Read permissions."; exit 1; }
           echo "Deploying immutable source commit ${GITHUB_SHA}."
 
       - name: Verify the retained private Production backup object
@@ -92,9 +92,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes wrangler@4.177.0 d1 execute smart-db --remote --file=migrations/0005_conversation_history.sql --config wrangler.jsonc
-          npx --yes wrangler@4.177.0 d1 execute smart-db --remote --file=migrations/0007_durable_execution.sql --config wrangler.jsonc
-          npx --yes wrangler@4.177.0 d1 execute smart-db --remote --file=migrations/0008_explicit_runtime_schemas.sql --config wrangler.jsonc
+          npx --yes wrangler@4.177.0 d1 execute smart-db --remote --yes --file=migrations/0005_conversation_history.sql --config wrangler.jsonc
+          npx --yes wrangler@4.177.0 d1 execute smart-db --remote --yes --file=migrations/0007_durable_execution.sql --config wrangler.jsonc
+          npx --yes wrangler@4.177.0 d1 execute smart-db --remote --yes --file=migrations/0008_explicit_runtime_schemas.sql --config wrangler.jsonc
 
       - name: Fail closed unless production D1 schema is fully provisioned
         shell: bash
