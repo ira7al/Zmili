@@ -148,7 +148,7 @@ jobs:
           "$BT/zipalign" -f 4 out/base.apk out/aligned.apk
           "$BT/apksigner" sign --ks "$RUNNER_TEMP/zmili-signing/release.keystore" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --ks-key-alias "$ANDROID_KEY_ALIAS" --key-pass env:ANDROID_KEY_PASSWORD --v4-signing-enabled false --out artifacts/zmili-release-candidate.apk out/aligned.apk
           "$BT/apksigner" verify --verbose --print-certs artifacts/zmili-release-candidate.apk
-          ACTUAL="$( "$BT/apksigner" verify --print-certs artifacts/zmili-release-candidate.apk | awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print toupper($2)}' )"
+          ACTUAL="$( "$BT/apksigner" verify --print-certs artifacts/zmili-release-candidate.apk | awk -F': ' '/certificate SHA-256 digest:/{print toupper($NF); exit}' )"
           EXPECTED="$(printf '%s' "$EXPECTED_SIGNING_CERT_SHA256" | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')"
           test "$ACTUAL" = "$EXPECTED"
           {
