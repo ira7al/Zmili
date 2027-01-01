@@ -16,9 +16,9 @@ const gates = [
 ];
 
 for (const [name, path] of gates) {
-  test(`acceptance gate is backed by a tracked test or protected workflow: ${name}`, () => {
+  test(`acceptance gate is backed by a tracked test and CI command: ${name}`, () => {
     assert.equal(existsSync(path), true, `missing acceptance evidence source: ${path}`);
-    assert.match(workflow, new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/^tests\\//, "tests/").replace(/^mobile-auth/, "mobile-auth")));
+    assert.ok(workflow.includes(path), `acceptance suite is not run by Worker Validation: ${path}`);
   });
 }
 
