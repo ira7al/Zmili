@@ -13,7 +13,6 @@
 
 Open the repository's GitHub Actions environments and create an environment named **staging**. Add:
 
-- Variable: `CLOUDFLARE_ACCOUNT_ID` — the existing Cloudflare account identifier.
 - Secret: `CLOUDFLARE_API_TOKEN` — a separate, narrowly scoped token for the staging Worker and staging D1 only.
 
 Do not reuse a broad production token if a staging-only token can be issued. Never commit or paste the token into source, issues, pull requests, or chat. No secret is stored in this repository.
@@ -22,7 +21,7 @@ Do not reuse a broad production token if a staging-only token can be issued. Nev
 
 The workflow `.github/workflows/deploy-staging.yml` deploys only from the `staging` branch or from a manually confirmed dispatch on that branch. It deploys the release-audit Workflow first, then the staging Worker, verifies source commit/run markers, the exact staging D1 binding, mock/deny AI policy, and 100% traffic, and smoke-tests public and protected routes.
 
-To dispatch manually, choose branch `staging`, set `confirm_staging=deploy`, and wait for the protected staging environment checks. A push to `staging` also starts the same workflow. Missing credentials fail closed before any deployment.
+To dispatch manually, choose branch `staging`, set `confirm_staging=deploy`, and wait for the protected staging environment checks. A push to `staging` also starts the same workflow. The account identifier is configured in the workflow; the staging API token is the only required GitHub secret. Missing credentials fail closed before any deployment.
 
 ## Acceptance boundaries
 
