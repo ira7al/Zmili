@@ -33,3 +33,20 @@ This file is an evidence ledger, not a declaration that the listed checks passed
 - GitHub App Issues: read is still a separate permission. The activity code fails soft and reports permission_required; no App permission was expanded.
 - The production workflow now contains a protected deploy-and-verify step for zmili-activity, but it has not been run. It requires owner dispatch/approval after the GitHub App key is fixed.
 - Objective progress remains 65.0% (26/40). These merges and deployments do not close owner-run Android, two-account isolation, repository UI mutations, Telegram reply, PWA offline, production APK signing/update, or actual activity Worker acceptance.
+
+
+## Verified production continuation — 2027-01-01 20:48 UTC
+
+- [x] Protected source-attested production deployment completed successfully for main commit `5ce051bbf5e84c05df5535015f6590ba79442f68` (workflow run #53197168612, run 14).
+- [x] Production deployment verified backup presence, additive migrations/schema preflight, both Worker deployments, source/version markers, 100% traffic and public/protected route smoke tests.
+- [x] Cloudflare reports `smart-agent` version `c1b51059-f9dd-4c51-a8bb-44787b5181f0` and `zmili-activity` version `e535d0d7-7827-4fad-9a61-d00e01aca94c`, each at 100%. The private service binding and hourly activity cron are configured.
+- [x] Read-only D1 verification shows recent five-minute repository-discovery cycles healthy (four documents scanned, five candidates found). Three latest hourly activity digests contain 16, 11 and 12 items, respectively.
+- [ ] GitHub App Issues collection remains permission-gated: all three latest activity digests report `issues_status=permission_required`. No permission was widened by this continuation.
+- [ ] Owner-run OAuth session persistence/reload/logout and old-session rejection.
+- [ ] Zmili UI repository list, harmless branch/file edit and PR creation.
+- [ ] Memory CRUD and two-account tenant isolation; approval lifecycle and cross-account denial.
+- [ ] Real Telegram private-message reply and replay/deduplication.
+- [ ] Android Chrome PWA install, standalone launch, offline fallback and update.
+- [ ] Production APK signed with the original key and update compatibility; Android Expo sign-in/restore/revoke on device.
+
+The production home and PWA manifest returned HTTP 200; unauthenticated dashboard routes redirected to GitHub sign-in. These checks do not constitute a completed owner OAuth session. Aggregate D1 counts are not acceptance evidence for CRUD, session persistence or tenant isolation. Objective progress remains **65.0% (26/40)** until real-user/device evidence is recorded.
