@@ -69,7 +69,7 @@ test("cosmic landing page exposes the progressive 3D neural experience and prese
   assert.ok(html.includes("OUR SMART TEAM"), "the agent section must present the specialist team");
   assert.ok(html.includes("HELLO. LET'S BUILD"), "the closing section must use the cinematic contact direction");
   assert.ok(html.includes('href="#pricing" data-ar="تواصل" data-en="Contact"'), "the final navigation item should lead to the contact section");
-  assert.equal((html.match(/class="integration" href="\\/integrations"/g) || []).length, 6, "integration showcase entries should open the real connector controls");
+  assert.equal(html.split('class="integration" href="/integrations"').length - 1, 6, "integration showcase entries should open the real connector controls");
   assert.ok(html.includes('data-ar="افهم"'), "execution stages must include Arabic copy");
   assert.ok(html.includes('data-ar="هندسة البرمجيات"'), "agent capabilities must include Arabic copy");
   assert.ok(html.includes('data-ar="تنسيق الوكلاء"'), "project status labels must include Arabic copy");
