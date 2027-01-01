@@ -146,9 +146,11 @@ export async function recoverExpiredDurableTasks(db, now = Date.now()) {
 export async function cancelDurableTask(db, userId, taskId, now = Date.now()) {
   assertDb(db);
   const result = await db.prepare(
-    "UPDATE durable_tasks SET status='cancelled',lease_owner=NULL,lease_expires_at=NULL,updated_at=? WHERE task_id=? AND user_id=? AND status IN ('queued','retry_wait','running')"
+    "UPDATE durable_tasks SET status='cancelled',stage='cancelled',lease_owner=NULL,lease_expires_at=NULL,updated_at=? WHERE task_id=? AND user_id=? AND status IN ('queued','retry_wait','running')"
   ).bind(now, bounded(taskId, 80), bounded(userId, 180)).run();
-  return { ok: Number(result.meta?.changes || 0) === 1 };
+  if (Number(result.meta?.changes || 0) !== 1) return { ok: false };
+  await event(db, { task_id: bounded(taskId, 80), user_id: bounded(userId, 180) }, "task.cancelled", "cancelled", {}, now);
+  return { ok: true };
 }
 
 export async function listDurableTasks(db, userId, limit = 50) {
