@@ -11,6 +11,22 @@ on:
         options:
           - no
           - deploy
+      confirm_backup_restore:
+        description: Confirm the private Production backup and isolated restore drill are complete
+        type: choice
+        required: true
+        default: no
+        options:
+          - no
+          - verified
+      apply_schema_migrations:
+        description: Apply the reviewed additive Production D1 migrations 0005, 0007 and 0008
+        type: choice
+        required: true
+        default: no
+        options:
+          - no
+          - apply
 
 permissions:
   contents: read
@@ -21,7 +37,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: inputs.confirm_production == 'deploy' && github.ref == 'refs/heads/main'
+    if: inputs.confirm_production == 'deploy' && inputs.confirm_backup_restore == 'verified' && inputs.apply_schema_migrations == 'apply' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
@@ -47,6 +63,38 @@ jobs:
           test -n "${CLOUDFLARE_ACCOUNT_ID}" || { echo "Set the production environment variable CLOUDFLARE_ACCOUNT_ID."; exit 1; }
           test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Set the production environment secret CLOUDFLARE_API_TOKEN with Workers Scripts Write permission."; exit 1; }
           echo "Deploying immutable source commit ${GITHUB_SHA}."
+
+      - name: Verify the retained private Production backup object
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+          const token = process.env.CLOUDFLARE_API_TOKEN;
+          const bucket = "irahal-backups";
+          const key = "zmili/production/smart-db/2027-01-01/000001cf-00000004-00005153-ab8213aca1ddb9368b1a5ff423e9b1c3.sql";
+          const response = await fetch(
+            `https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets/${bucket}/objects?prefix=${encodeURIComponent(key)}`,
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          assert.equal(response.ok, true, `R2 backup check returned HTTP ${response.status}`);
+          const body = await response.json();
+          assert.equal(body.success, true, JSON.stringify(body.errors || []));
+          const object = (body.result || []).find(item => item.key === key);
+          assert.ok(object, "Required Production backup object is missing.");
+          assert.equal(Number(object.size), 453785, "Production backup size does not match the verified snapshot.");
+          assert.equal(object.etag, "1e376dd07c7204e59ff038049692b560", "Production backup ETag mismatch.");
+          console.log(JSON.stringify({ bucket, key, size: object.size, etag: object.etag, status: "backup_object_verified" }));
+          NODE
+
+      - name: Apply reviewed additive Production D1 migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.177.0 d1 execute smart-db --remote --file=migrations/0005_conversation_history.sql --config wrangler.jsonc
+          npx --yes wrangler@4.177.0 d1 execute smart-db --remote --file=migrations/0007_durable_execution.sql --config wrangler.jsonc
+          npx --yes wrangler@4.177.0 d1 execute smart-db --remote --file=migrations/0008_explicit_runtime_schemas.sql --config wrangler.jsonc
 
       - name: Fail closed unless production D1 schema is fully provisioned
         shell: bash
