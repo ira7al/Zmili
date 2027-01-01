@@ -122,3 +122,15 @@ test("expired worker leases are recovered and exhausted work is dead-lettered", 
   assert.equal(task.status,"dead_letter");
   assert.equal(db.events.some(x=>x.type==="task.dead_lettered"),true);
 });
+
+test("durable queue refuses credentials and oversized payloads", async () => {
+  const db=fakeDb();
+  await assert.rejects(
+    enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{api_key:"never-store-this"},idempotencyKey:"secret"}),
+    /sensitive material/
+  );
+  await assert.rejects(
+    enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{text:"x".repeat(33000)},idempotencyKey:"oversized"}),
+    /too large/
+  );
+});
