@@ -7,9 +7,12 @@ test("shared design system serves reusable CSS and theme runtime", async () => {
   const js = designSystemRoute("/design-system-client.js");
   assert.match(css.headers.get("content-type") || "", /text\/css/);
   assert.match(js.headers.get("content-type") || "", /javascript/);
-  assert.match(await css.text(), /--zm-accent/);
+  const cssText = await css.text();
+  assert.match(cssText, /--zm-accent/);
   assert.match(await js.text(), /zmili-theme/);
   assert.match(DESIGN_SYSTEM_CSS, /prefers-reduced-motion/);
+  assert.match(cssText, /perspective\(1100px\)/, "authenticated cards should receive cinematic depth");
+  assert.match(cssText, /\.composer:focus-within/, "the workspace composer should use the shared glowing focus state");
   assert.match(DESIGN_SYSTEM_CSS, /\[dir="ltr"\]/);
   assert.match(DESIGN_SYSTEM_CLIENT, /aria-label/);
   assert.equal(designSystemRoute("/unknown"), null);

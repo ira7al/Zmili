@@ -56,3 +56,15 @@ No secrets, OAuth scopes, GitHub App permissions, D1 schema/data, DNS, Cloudflar
 - Cloudflare Build `bf8bbbcc-8cc5-4796-83dd-39f3c19172ad` succeeded from the exact commit. Worker `smart-agent` version **186** receives **100%** traffic; Version ID `0d10a476-f49a-40f8-ad90-8f69f7766141`, Deployment ID `382c0329-087b-4ea9-9e69-6d43b6a1c558`.
 - Live scrape of `/about` returned HTTP 200 and confirmed dark theme, Three.js r180, Arabic labels, all requested section IDs, no workspace theme toggle and no placeholder contact email.
 - Pricing anchor exists, but verified plan names/prices/entitlements have not been supplied; a commercial pricing table remains intentionally unpublished.
+
+
+## Agency-style 3D direction — 2027-01-01
+
+- Applied the supplied short screen-recording as a visual direction: cinematic dark space, metallic gold/electric-blue highlights, oversized outlined typography, depth on cards and orbiting particle forms.
+- Extended the Three.js particle morph sequence beyond the original five abstract forms. Scroll-driven scenes now form the ZMILI brand, agency, tools, expertise, team and hello/contact typography using locally sampled canvas glyph points; no image asset or additional font dependency is required.
+- Reframed the specialist section as **OUR SMART TEAM** while retaining the existing eight capability categories and Arabic copy. The closing CTA now reads **HELLO. LET'S BUILD** and continues to use the existing GitHub sign-in and workspace routes.
+- The six integration catalogue tiles now link to the authenticated /integrations controls. They remain catalogue entries, not claims that provider accounts are connected.
+- Extended the shared design system with restrained 3D hover depth for cards and tool surfaces, a focus glow for the workspace composer, and matching button depth. These styles apply to authenticated workspace surfaces without changing route handlers or data behavior.
+- Preserved the Canvas 2D fallback, pinned Three.js version, reduced-motion behavior, low-memory/mobile particle budget, EN/AR direction switching, SEO metadata, and native OAuth anchors.
+- This is a visual enhancement only: no OAuth/session behavior, tool grants, approval rules, connector credentials, D1 data/schema, AI provider policy, secrets, Cloudflare bindings or production settings were changed.
+- Acceptance still requires CI, a Cloudflare build from the merged source commit, live desktop/mobile screenshots, Arabic/English visual review, and an authenticated tool-by-tool smoke test. Do not claim production rollout until those checks are complete.
