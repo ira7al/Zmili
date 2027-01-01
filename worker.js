@@ -311,20 +311,22 @@ async function operationsTasksApi(req,env,url){
   const validDocs=docs.filter(Boolean);
   const rootReadme=validDocs.find(item=>item.path==="README.md");
   if(!rootReadme)throw new Error("root README unavailable");
-  let issues=[],issuesAvailable=false;
+  let issues=[],issuesStatus="unavailable";
   try{
    const issueToken=await githubAppToken(env,{issues:"read"});
    const rows=await gh(issueToken,"/repos/ira7al/Zmili/issues?state=open&per_page=50");
    issues=Array.isArray(rows)?rows:[];
-   issuesAvailable=true;
-  }catch{
-   // Keep README/TODO discovery useful when the installation has not granted Issues: Read.
+   issuesStatus="available";
+  }catch(error){
+   const detail=String(error?.message||error);
+   issuesStatus=/(?:403|404|422|permission|صلاحية)/i.test(detail)?"permission_required":"unavailable";
+   // Keep README/TODO discovery useful when Issues: Read is not granted or GitHub is temporarily unavailable.
   }
   return json({
    items:buildOpsTaskCandidates("",issues,validDocs),
    savedItems,
-   sources:{docs:true,issues:issuesAvailable,issuesStatus:issuesAvailable?"available":"permission_required",docCount:validDocs.length,treeTruncated:!!tree?.truncated},
-   discoveryError:issuesAvailable?undefined:"تم تحليل ملفات README وTODO، لكن جمع GitHub Issues يحتاج صلاحية Issues: Read.",
+   sources:{docs:true,issues:issuesStatus==="available",issuesStatus,docCount:validDocs.length,treeTruncated:!!tree?.truncated},
+   discoveryError:issuesStatus==="available"?undefined:issuesStatus==="permission_required"?"تم تحليل ملفات README وTODO، لكن جمع GitHub Issues يحتاج صلاحية Issues: Read.":"تم تحليل ملفات README وTODO، لكن تعذر الاتصال بمصدر GitHub Issues مؤقتًا.",
    readOnly:true
   });
  }catch(error){
