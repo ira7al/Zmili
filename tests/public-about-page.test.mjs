@@ -64,6 +64,10 @@ test("cosmic landing page exposes the progressive 3D neural experience and prese
   assert.ok(html.includes("prefers-reduced-motion"), "motion preferences must be respected");
   assert.ok(html.includes("scrollY/Math.max"), "particle forms must react to scroll progress");
   assert.ok(html.includes("cosmic-landing"), "cosmic page must be isolated from workspace theme overrides");
+  assert.ok(html.includes('"ZMILI","AGENCY","TOOLS","EXPERTISE","TEAM","HELLO"'), "3D particle typography must morph through the brand, tools, expertise, team and contact scenes");
+  assert.ok(html.includes("makeGlyphShape"), "particle glyph shapes must be generated locally without image assets");
+  assert.ok(html.includes("OUR SMART TEAM"), "the agent section must present the specialist team");
+  assert.ok(html.includes("HELLO. LET\'S BUILD"), "the closing section must use the cinematic contact direction");
   assert.ok(html.includes('data-ar="افهم"'), "execution stages must include Arabic copy");
   assert.ok(html.includes('data-ar="هندسة البرمجيات"'), "agent capabilities must include Arabic copy");
   assert.ok(html.includes('data-ar="تنسيق الوكلاء"'), "project status labels must include Arabic copy");
