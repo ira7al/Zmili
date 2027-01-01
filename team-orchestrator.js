@@ -1,10 +1,4 @@
 import { getAIStatus } from "./ai-router.js";
-const SCHEMA = [
-  "CREATE TABLE IF NOT EXISTS team_runs(run_id TEXT PRIMARY KEY,user_id TEXT NOT NULL,goal TEXT NOT NULL,status TEXT NOT NULL,plan_json TEXT NOT NULL,summary TEXT,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)",
-  "CREATE INDEX IF NOT EXISTS idx_team_runs_owner_created ON team_runs(user_id,created_at DESC)",
-  "CREATE TABLE IF NOT EXISTS team_artifacts(artifact_id TEXT PRIMARY KEY,run_id TEXT NOT NULL,user_id TEXT NOT NULL,agent_role TEXT NOT NULL,title TEXT NOT NULL,content TEXT NOT NULL,status TEXT NOT NULL,created_at INTEGER NOT NULL)",
-  "CREATE INDEX IF NOT EXISTS idx_team_artifacts_owner_run ON team_artifacts(user_id,run_id,created_at)"
-];
 const initialized = new WeakMap();
 const ROLES = {
   researcher: {title:"الباحث",focus:"جمع المعرفة المتاحة وتحديد ما هو معلوم وما يحتاج تحققًا."},
@@ -18,7 +12,7 @@ const json = (data,status=200)=>new Response(JSON.stringify(data),{
 async function init(db){
   if(!db)throw new TypeError("D1 binding required");
   if(initialized.has(db))return initialized.get(db);
-  const pending=(async()=>{for(const sql of SCHEMA)await db.prepare(sql).run()})();
+  const pending=(async()=>{for(const table of ["team_runs","team_artifacts"])await db.prepare("SELECT 1 FROM "+table+" LIMIT 0").run()})();
   initialized.set(db,pending);
   try{await pending}catch(error){initialized.delete(db);throw error}
 }

@@ -43,9 +43,7 @@ async function githubJson(fetchImpl, token, path) {
 }
 
 async function recordCycle(db, cycle) {
-  await db.prepare(
-    "CREATE TABLE IF NOT EXISTS ops_discovery_cycles (cycle_id TEXT PRIMARY KEY,status TEXT NOT NULL,documents_scanned INTEGER NOT NULL,candidates_found INTEGER NOT NULL,tasks_imported INTEGER NOT NULL,tree_truncated INTEGER NOT NULL,error TEXT,created_at INTEGER NOT NULL)"
-  ).run();
+  await db.prepare("SELECT 1 FROM ops_discovery_cycles LIMIT 0").run();
   await db.prepare(
     "INSERT OR IGNORE INTO ops_discovery_cycles(cycle_id,status,documents_scanned,candidates_found,tasks_imported,tree_truncated,error,created_at) VALUES(?,?,?,?,?,?,?,?)"
   ).bind(

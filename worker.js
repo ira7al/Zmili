@@ -370,7 +370,7 @@ const b64=u=>{let s="";for(const c of u)s+=String.fromCharCode(c);return btoa(s)
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const aes=async env=>crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",new TextEncoder().encode(env.TOKEN_KEY)),"AES-GCM",false,["encrypt","decrypt"]);
 async function saveToken(env,hash,token){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:"AES-GCM",iv},await aes(env),new TextEncoder().encode(token));
- await env.DB.prepare("CREATE TABLE IF NOT EXISTS tokens (hash TEXT PRIMARY KEY, iv TEXT NOT NULL, data TEXT NOT NULL)").run();
+ await env.DB.prepare("SELECT 1 FROM tokens LIMIT 0").run();
  await env.DB.prepare("INSERT INTO tokens(hash,iv,data) VALUES(?,?,?)").bind(hash,b64(iv),b64(new Uint8Array(c))).run()}
 async function loadToken(env,hash){const r=await env.DB.prepare("SELECT iv,data FROM tokens WHERE hash=?").bind(hash).first();if(!r)return null;
  return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(r.iv)},await aes(env),unb64(r.data)))}
@@ -501,8 +501,8 @@ async function repoRoute(req,env,url,approved){
 // ذاكرة المستخدم وسجل التنفيذ: كل مستخدم يشوف ويمسح بياناته بس
 const ready=new WeakSet();
 async function memInit(env){if(ready.has(env.DB))return;
- for(const q of ["CREATE TABLE IF NOT EXISTS memories(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT NOT NULL,text TEXT NOT NULL,at INTEGER NOT NULL)",
-  "CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT NOT NULL,kind TEXT NOT NULL,info TEXT NOT NULL,at INTEGER NOT NULL)"])await env.DB.prepare(q).run();
+ await env.DB.prepare("SELECT 1 FROM memories LIMIT 0").run();
+ await env.DB.prepare("SELECT 1 FROM events LIMIT 0").run();
  ready.add(env.DB)}
 const rows=async(env,q,...a)=>(await env.DB.prepare(q).bind(...a).all()).results;
 // فشل السجل أو الذاكرة ما يوقعش الطلب الأصلي
@@ -568,7 +568,7 @@ async function memoryRoute(req,env,url){
  await env.DB.prepare("INSERT INTO memories(uid,text,at) VALUES(?,?,?)").bind(user.uid,text,Date.now()).run();return json({ok:true})}
 // مركز الموافقات: مفيش كتابة على GitHub من غير موافقة صاحب الحساب
 let apReady=new WeakSet();
-async function apInit(env){if(apReady.has(env.DB))return;await env.DB.prepare("CREATE TABLE IF NOT EXISTS approvals(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT NOT NULL,payload TEXT NOT NULL,status TEXT NOT NULL,at INTEGER NOT NULL)").run();apReady.add(env.DB)}
+async function apInit(env){if(apReady.has(env.DB))return;await env.DB.prepare("SELECT 1 FROM approvals LIMIT 0").run();apReady.add(env.DB)}
 async function queuePR(env,uid,payload){await apInit(env);
  await env.DB.prepare("DELETE FROM approvals WHERE at<?").bind(Date.now()-864e5).run();
  const c=await env.DB.prepare("SELECT COUNT(*) n FROM approvals WHERE uid=? AND status='pending'").bind(uid).first();if(c.n>=5)return false;
