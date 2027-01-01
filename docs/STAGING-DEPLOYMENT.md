@@ -23,6 +23,16 @@ The workflow `.github/workflows/deploy-staging.yml` deploys only from the `stagi
 
 To dispatch manually, choose branch `staging`, set `confirm_staging=deploy`, and wait for the protected staging environment checks. A push to `staging` also starts the same workflow. The account identifier is configured in the workflow; the staging API token is the only required GitHub secret. Missing credentials fail closed before any deployment.
 
+## Post-deploy acceptance
+
+The staging workflow is considered successful only when both deployed scripts carry the exact source commit and run markers, bind to the staging D1 UUID, retain mock/deny AI policy, and receive 100% traffic. Route checks must return:
+
+- `GET /about`: HTTP 200.
+- `GET /command-center`: HTTP 302 (owner sign-in required).
+- `GET /agent/runs`: HTTP 401 (unauthenticated API access denied).
+
+A failed check blocks acceptance; it does not authorize changes to production resources.
+
 ## Acceptance boundaries
 
 - No production Worker, domain, database, secret, or traffic is changed by this staging workflow.
