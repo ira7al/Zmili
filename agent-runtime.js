@@ -52,10 +52,18 @@ export function bindAgentAsk(env, ask){
  if(typeof ask!=="function")throw new TypeError("ask must be a function");
  return (messages,max)=>ask(env,messages,max);
 }
-export async function runSharedAgent({env,userId,channel="web",conversationId=null,messages=[],ask,max=1800,signal=null}){
+export async function runSharedAgent({env,userId,channel="web",conversationId=null,messages=[],ask,max=1800,signal=null,runId:requestedRunId=null}){
  if(!env?.DB||!userId||typeof ask!=="function")throw new TypeError("DB, userId and ask are required");
- await init(env);const safeMessages=normalizeAgentMessages(messages),runId=crypto.randomUUID(),goal=String([...safeMessages].reverse().find(x=>x?.role==="user")?.content||"مهمة جديدة").slice(0,4000),now=Date.now();
- await env.DB.prepare("INSERT INTO agent_runs(run_id,user_id,channel,conversation_id,goal,status,created_at,updated_at) VALUES(?,?,?,?,?,'running',?,?)").bind(runId,userId,channel,conversationId,goal,now,now).run();
+ await init(env);const safeMessages=normalizeAgentMessages(messages),runId=requestedRunId||crypto.randomUUID(),goal=String([...safeMessages].reverse().find(x=>x?.role==="user")?.content||"مهمة جديدة").slice(0,4000),now=Date.now();
+ const existing=await env.DB.prepare("SELECT status,answer FROM agent_runs WHERE run_id=? AND user_id=?").bind(runId,userId).first();
+ if(existing&&["completed","blocked","cancelled"].includes(existing.status))return{runId,status:existing.status,answer:existing.answer||"المهمة انتهت بالفعل.",approvalId:null,provider:"unknown",task:"general",usage:null};
+ if(existing?.status==="waiting_approval"){
+  const pending=await env.DB.prepare("SELECT approval_id AS approvalId FROM agent_approvals WHERE run_id=? AND user_id=? AND status='pending' AND expires_at>=? ORDER BY created_at DESC LIMIT 1").bind(runId,userId,now).first();
+  if(pending)return{runId,status:"waiting_approval",answer:"المهمة محتاجة موافقتك قبل استكمال التنفيذ.",approvalId:pending.approvalId,provider:"unknown",task:"general",usage:null};
+ }
+ if(active.has(runId))return{runId,status:"running",answer:"المهمة قيد التنفيذ بالفعل.",approvalId:null,provider:"unknown",task:"general",usage:null};
+ if(existing)await env.DB.prepare("UPDATE agent_runs SET status='running',updated_at=? WHERE run_id=? AND user_id=?").bind(now,runId,userId).run();
+ else await env.DB.prepare("INSERT INTO agent_runs(run_id,user_id,channel,conversation_id,goal,status,created_at,updated_at) VALUES(?,?,?,?,?,'running',?,?)").bind(runId,userId,channel,conversationId,goal,now,now).run();
  const controller=new AbortController();if(signal?.aborted)controller.abort();else signal?.addEventListener("abort",()=>controller.abort(),{once:true});active.set(runId,controller);let provider="unknown",task="general";const usage={prompt_tokens:0,completion_tokens:0,total_tokens:0};
  const persist=async e=>{
   const details={};for(const k of ["step","tool","risk","reason","approvalId","status","attempt","idempotencyKey","answerSummary","error","maxSteps","outputSummary"])if(e[k]!==undefined)details[k]=redactAuditText(String(e[k]).slice(0,500));
@@ -80,8 +88,11 @@ export async function runSharedAgent({env,userId,channel="web",conversationId=nu
   if(!isToolEnabled(registered))return{allowed:false,reason:"tool_disabled"};
   if(tool.name==="memory.search"){const g=await env.DB.prepare("SELECT 1 ok FROM tool_grants WHERE user_id=? AND tool_name=? AND scope=? AND revoked_at IS NULL").bind(userId,tool.name,"read:own_memory").first();return g?{allowed:true}:{allowed:false,reason:"missing_scope"}}
   if(tool.name==="memory.save"&&safeNote(input.note)){
-   const id=crypto.randomUUID(),payload=JSON.stringify({note:input.note.trim()}),created=Date.now();
-   await env.DB.prepare("INSERT INTO agent_approvals(approval_id,user_id,run_id,tool_name,payload_json,payload_hash,status,created_at,expires_at) VALUES(?,?,?,?,?,?,'pending',?,?)").bind(id,userId,runId,tool.name,payload,await hash(payload),created,created+900000).run();
+   const payload=JSON.stringify({note:input.note.trim()}),payloadHash=await hash(payload),created=Date.now();
+   const previous=await env.DB.prepare("SELECT approval_id FROM agent_approvals WHERE user_id=? AND run_id=? AND tool_name=? AND payload_hash=? AND status='pending' AND expires_at>=? ORDER BY created_at DESC LIMIT 1").bind(userId,runId,tool.name,payloadHash,created).first();
+   if(previous)return{allowed:false,requiresApproval:true,status:"pending",approvalId:previous.approval_id};
+   const id=crypto.randomUUID();
+   await env.DB.prepare("INSERT INTO agent_approvals(approval_id,user_id,run_id,tool_name,payload_json,payload_hash,status,created_at,expires_at) VALUES(?,?,?,?,?,?,'pending',?,?)").bind(id,userId,runId,tool.name,payload,payloadHash,created,created+900000).run();
    return{allowed:false,requiresApproval:true,status:"pending",approvalId:id};
   }
   return{allowed:false,reason:"tool_not_granted"};

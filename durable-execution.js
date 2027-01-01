@@ -166,7 +166,24 @@ export async function listDurableTasks(db, userId, limit = 50) {
   assertDb(db);
   const n = Math.max(1, Math.min(100, Math.floor(Number(limit) || 50)));
   const result = await db.prepare(
-    "SELECT task_id AS taskId,task_type AS taskType,status,stage,retry_count AS retryCount,max_retries AS maxRetries,available_at AS nextActionAt,lease_expires_at AS leaseExpiresAt,last_error AS lastError,checkpoint_json AS checkpoint,created_at AS createdAt,updated_at AS updatedAt,completed_at AS completedAt FROM durable_tasks WHERE user_id=? ORDER BY created_at DESC LIMIT ?"
+    "SELECT task_id AS taskId,task_type AS taskType,status,stage,retry_count AS retryCount,max_retries AS maxRetries,available_at AS nextActionAt,lease_expires_at AS leaseExpiresAt,last_error AS lastError,checkpoint_json AS checkpoint,result_json AS result,created_at AS createdAt,updated_at AS updatedAt,completed_at AS completedAt FROM durable_tasks WHERE user_id=? ORDER BY created_at DESC LIMIT ?"
   ).bind(bounded(userId, 180), n).all();
   return result.results || [];
+}
+
+/** Release a claimed task for a later poll without charging a retry. */
+export async function deferDurableTask(db, {
+  taskId, workerId, stage = "deferred", availableAt = Date.now() + 60_000, now = Date.now()
+} = {}) {
+  assertDb(db);
+  const id = bounded(taskId, 80), owner = bounded(workerId, 180), nextStage = bounded(stage, 100);
+  if (!id || !owner || !nextStage) throw new TypeError("taskId, workerId and stage are required");
+  const next = Math.max(now + 1_000, Number(availableAt) || now + 60_000);
+  const result = await db.prepare(
+    "UPDATE durable_tasks SET status='retry_wait',stage=?,available_at=?,lease_owner=NULL,lease_expires_at=NULL,updated_at=? WHERE task_id=? AND status='running' AND lease_owner=? AND lease_expires_at>?"
+  ).bind(nextStage, next, now, id, owner, now).run();
+  if (Number(result.meta?.changes || 0) !== 1) return { ok: false, error: "lease_lost" };
+  const row = await db.prepare("SELECT user_id FROM durable_tasks WHERE task_id=?").bind(id).first();
+  if (row) await event(db, { task_id: id, user_id: row.user_id }, "task.deferred", nextStage, { availableAt: next }, now);
+  return { ok: true, status: "retry_wait", availableAt: next };
 }
