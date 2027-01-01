@@ -24,8 +24,8 @@ test("release audit is owner-bound and only reads schema/config/public routes", 
 });
 
 test("release audit uses the validated normalized origin before making probes", () => {
-  assert.match(workflow, /parseAllowedAuditBaseUrl\\(String\\(this\\.env\\.RELEASE_AUDIT_BASE_URL/);
-  assert.match(workflow, /if \\(!baseUrl\\) throw new Error\\("invalid_audit_base_url"\\)/);
+  assert.ok(workflow.includes("parseAllowedAuditBaseUrl(String(this.env.RELEASE_AUDIT_BASE_URL"));
+  assert.ok(workflow.includes('if (!baseUrl) throw new Error("invalid_audit_base_url")'));
 });
 
 test("release audit checks that private routes reject unauthenticated requests", () => {
