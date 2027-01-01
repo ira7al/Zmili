@@ -37,6 +37,8 @@ jobs:
           npx --yes wrangler@4.177.0 deploy --dry-run --config wrangler.release-audit.jsonc
           npx --yes wrangler@4.177.0 deploy --dry-run --config wrangler.jsonc
           npx --yes wrangler@4.177.0 deploy --dry-run --config wrangler.activity.jsonc
+          npx --yes wrangler@4.177.0 deploy --dry-run --config wrangler.release-audit-staging.jsonc
+          npx --yes wrangler@4.177.0 deploy --dry-run --config wrangler.staging.jsonc
 
       - name: Test five-minute autonomous operations monitor
         run: node --check ops-manager.js && node --test tests/ops-manager.test.mjs
@@ -104,6 +106,8 @@ jobs:
         run: node --check release-audit-workflow.js
       - name: Test strict release audit Workflow origin policy
         run: node --check release-audit-policy.js && node --test tests/release-audit-policy.test.mjs tests/release-audit-workflow.test.mjs
+      - name: Test staging Worker and Workflow isolation
+        run: node --test tests/staging-config.test.mjs
       - name: Test shared responsive design system and theme runtime
         run: node --check design-system.js && node --test tests/design-system.test.mjs
       - name: Test production acceptance evidence gates

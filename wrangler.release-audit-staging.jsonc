@@ -1,0 +1,38 @@
+{
+  "name": "zmili-release-audit-staging",
+  "main": "release-audit-workflow.js",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": false,
+  "vars": {
+    "GITHUB_REPO_OWNER_ID": "360656783",
+    "AI_ROUTER_MODE": "mock",
+    "AI_DATA_POLICY": "deny",
+    "RELEASE_AUDIT_BASE_URL": "https://smart-agent-staging.ira9al.workers.dev"
+  },
+  "ai": { "binding": "AI" },
+  "browser": { "binding": "BROWSER" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "smart-agent-staging",
+      "database_id": "80a27d02-c786-45fb-a78f-20c2ba312d71"
+    }
+  ],
+  "exports": {
+    "ReleaseAuditWorkflow": {
+      "type": "workflow",
+      "name": "zmili-release-audit-staging",
+      "limits": { "steps": 12 },
+      "concurrency": { "limit": 2 },
+      "default_retention": {
+        "success_retention": "3 days",
+        "error_retention": "3 days"
+      }
+    }
+  },
+  "observability": {
+    "redact_query_string": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1, "persist": true }
+  }
+}

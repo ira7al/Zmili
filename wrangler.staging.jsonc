@@ -1,0 +1,48 @@
+{
+  "name": "smart-agent-staging",
+  "assets": { "directory": "public" },
+  "main": "worker.js",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "vars": {
+    "GITHUB_REPO_OWNER_ID": "360656783",
+    "AI_ROUTER_MODE": "mock",
+    "AI_DATA_POLICY": "deny",
+    "ZMILI_ENV": "staging"
+  },
+  "ai": { "binding": "AI" },
+  "browser": { "binding": "BROWSER" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "smart-agent-staging",
+      "database_id": "80a27d02-c786-45fb-a78f-20c2ba312d71"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "zmili-release-audit-staging",
+      "binding": "RELEASE_AUDIT",
+      "class_name": "ReleaseAuditWorkflow",
+      "script_name": "zmili-release-audit-staging"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1,
+      "persist": true
+    }
+  }
+}
