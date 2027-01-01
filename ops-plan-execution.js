@@ -22,7 +22,14 @@ function validateFiles(files) {
     const path = bounded(file?.path, 180);
     const content = typeof file?.content === "string" ? file.content : null;
     if (!path || content === null || path.startsWith("/") || path.includes("\\") || path.split("/").some(part => !part || part === "." || part === "..")) throw new TypeError("مسار أو محتوى ملف غير صالح.");
-    if (/^(?:\.github\/workflows\/|wrangler(?:\.|$)|\.env|.*(?:secret|credential|private-key)|(?:security|permissions|repo-access|auth)\.js$)/i.test(path)) throw new TypeError("الملف محمي ويحتاج مسار موافقة أمني منفصل.");
+    const normalizedPath = path.toLowerCase();
+    const basename = normalizedPath.split("/").pop();
+    const protectedPath = normalizedPath.startsWith(".github/workflows/")
+      || normalizedPath.split("/").some(part => /^\.env(?:\.|$)/i.test(part))
+      || /^wrangler(?:\.|$)/i.test(basename)
+      || /(?:secret|credential|private-key)/i.test(normalizedPath)
+      || /^(?:security|permissions|repo-access|auth|mobile-auth|github-app-key)\.(?:js|mjs|cjs)$/i.test(basename);
+    if (protectedPath) throw new TypeError("الملف محمي ويحتاج مسار موافقة أمني منفصل.");
     if (!/^(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.(?:js|mjs|cjs|css|html|md|json|txt|yml|yaml)$/.test(path)) throw new TypeError("امتداد الملف غير مسموح.");
     if (/-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|(?:api[_-]?key|access[_-]?token|client[_-]?secret)\s*[:=]\s*["'][^"']{12,}/i.test(content)) throw new TypeError("المحتوى يبدو أنه يحتوي على سر أو مفتاح؛ ارفع الأسرار خارج GitHub.");
     const bytes = new TextEncoder().encode(content).byteLength;
