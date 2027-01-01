@@ -42,14 +42,14 @@ function ActionButton({ title, onPress, secondary = false, disabled = false }: {
   );
 }
 
-const ORBIT_PARTICLES = [
+const ORBIT_PARTICLES: { left: string; top: string; gold?: boolean }[] = [
   { left: "14%", top: "34%", gold: true }, { left: "25%", top: "14%" },
   { left: "74%", top: "16%", gold: true }, { left: "88%", top: "42%" },
   { left: "78%", top: "78%", gold: true }, { left: "20%", top: "76%" },
   { left: "48%", top: "7%", gold: true }, { left: "52%", top: "91%" },
   { left: "5%", top: "57%", gold: true }, { left: "94%", top: "62%" },
   { left: "36%", top: "88%" }, { left: "65%", top: "5%", gold: true },
-] as const;
+];
 
 function CosmicOrb() {
   const spinValue = useRef(new Animated.Value(0)).current;
