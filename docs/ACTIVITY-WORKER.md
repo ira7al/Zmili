@@ -59,3 +59,10 @@ A read-only D1 inspection of the latest eight ops_discovery_cycles records on 20
 - D1 has 301 activity rows and 11 digests, but the six latest discovery cycles (15:30–15:55 UTC) are degraded with 0 documents scanned. The current GitHub App installation-token failure is HTTP 422 because the requested permissions are not granted to the installation.
 - Owner must grant/approve the minimal `Issues: Read` permission on the existing GitHub App installation. The Worker is designed to report `permission_required` for issue collection while retaining other activity collections; do not add broader permissions.
 - Do not merge/deploy PR #186 until the permission gate is cleared and the exact diff/review is current. Then use the protected source-attested workflow, not a direct Cloudflare upload, and verify the `ACTIVITY` binding plus protected route cases.
+
+
+## Route reconstruction follow-up — 2027-01-01 16:02 UTC
+- The earlier PR #186 branch diverged from current main (16 commits behind) and was not merged.
+- A clean current-main replacement is draft PR #203: https://github.com/ira7al/Zmili/pull/203. It re-applies the authenticated activity route/service binding and tests on main `3907d43290300a56d93428aec210fbc07a0a6249`.
+- CI for PR #203 was queued/in progress at this checkpoint. Do not claim it passed until the actual check runs complete.
+- Permission gate remains GitHub App installation-token HTTP 422; owner must approve minimal `Issues: Read`. Keep draft until that gate and current review/CI are clear.
