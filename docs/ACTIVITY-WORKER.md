@@ -49,3 +49,26 @@ The activity Worker is not deployed by a PR preview. It must be deployed using t
 ## Production GitHub App credential blocker
 
 A read-only D1 inspection of the latest eight ops_discovery_cycles records on 2026-12-31 found all eight in degraded state with zero documents scanned and the same error: github_app_private_key_invalid. This means the existing GITHUB_APP_PRIVATE_KEY binding is present but its value cannot currently be imported as a valid RSA PEM/DER key. The ActivityBridge uses the same GitHub App signing path, so the scheduled repository sync cannot authenticate until the owner updates that Worker secret with a valid private key generated from the GitHub App settings. Never send the PEM in chat, commit it, or log it. No secret was read or changed in this audit.
+
+
+## Operational checkpoint — 2027-01-01 15:58 UTC
+
+- Cloudflare API confirms `zmili-activity` is now deployed at 100% traffic. It has the hourly Cron, D1 `smart-db`, Workers AI and private `SMART_AGENT` ActivityBridge binding. Earlier notes stating the Worker was not deployed are historical.
+- Cloudflare API confirms production `smart-agent` does not yet have the outgoing `ACTIVITY` service binding. PR #186 is still open, so `/activity` and `/activity/api` are not publicly delegated yet.
+- PR #186 head `e3f7e00ec7b331765f956d62cebb8015ebf768aa` is mergeable and five checks pass. It guards GET routes using the existing GitHub session/native Bearer auth plus repository-owner authorization.
+- D1 has 301 activity rows and 11 digests, but the six latest discovery cycles (15:30–15:55 UTC) are degraded with 0 documents scanned. The current GitHub App installation-token failure is HTTP 422 because the requested permissions are not granted to the installation.
+- Owner must grant/approve the minimal `Issues: Read` permission on the existing GitHub App installation. The Worker is designed to report `permission_required` for issue collection while retaining other activity collections; do not add broader permissions.
+- Do not merge/deploy PR #186 until the permission gate is cleared and the exact diff/review is current. Then use the protected source-attested workflow, not a direct Cloudflare upload, and verify the `ACTIVITY` binding plus protected route cases.
+
+
+## Route reconstruction follow-up — 2027-01-01 16:02 UTC
+- The earlier PR #186 branch diverged from current main (16 commits behind) and was not merged.
+- A clean current-main replacement is draft PR #203: https://github.com/ira7al/Zmili/pull/203. It re-applies the authenticated activity route/service binding and tests on main `3907d43290300a56d93428aec210fbc07a0a6249`.
+- CI for PR #203 was queued/in progress at this checkpoint. Do not claim it passed until the actual check runs complete.
+- Permission gate remains GitHub App installation-token HTTP 422; owner must approve minimal `Issues: Read`. Keep draft until that gate and current review/CI are clear.
+
+
+## Activity sync read-only verification — 2027-01-01 16:00 UTC
+- D1 contains 322 `repo_activity` rows and 12 `repo_digest` rows.
+- Latest digest window ended at 16:00:19 UTC, summarizes 23 changed items, records `issues_status=permission_required`, and used Workers AI model `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. This confirms the scheduled activity collection and Arabic digest path are operating for available repository collections.
+- This is distinct from the five-minute operations task-discovery cycle, which remains degraded at 16:00:49 UTC with zero documents scanned due to GitHub App installation-token HTTP 422. Issues collection remains permission-gated.

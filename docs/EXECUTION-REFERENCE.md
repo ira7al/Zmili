@@ -118,3 +118,41 @@ Synthetic CI and direct connector calls are not owner-run production acceptance.
 - Cloudflare Build `4a878a39-6592-4125-a68c-a141cf31de2f` succeeded from that exact main commit and deployed the existing smart-agent Worker version 191 to 100% traffic. The activity Worker is a separate script and is not yet deployed.
 - The protected deployment workflow now includes the activity Worker deployment and verification step. It requires owner dispatch and production-environment approval.
 - The activity sync remains blocked by the invalid existing GitHub App private key. Latest eight D1 discovery cycles are degraded with github_app_private_key_invalid. Fix that credential before enabling the hourly sync; no secret was read or changed.
+
+
+## Operational update — 2027-01-01 15:58 UTC
+
+- Latest inspected main: `3907d43290300a56d93428aec210fbc07a0a6249`. Staging source-attested deployment succeeded at `8ea5e0b0432ce413e45c2e6be50c915fe7b4076c`; staging observability remains disabled.
+- Cloudflare now confirms `zmili-activity` exists at 100% traffic with hourly Cron, D1, Workers AI and the private ActivityBridge binding. Earlier notes saying it was absent are historical.
+- Production `smart-agent` still has no outgoing `ACTIVITY` binding; PR #186 is not merged, so the public activity route is not live.
+- PR #186 head `e3f7e00ec7b331765f956d62cebb8015ebf768aa` is mergeable and all five checks pass.
+- Latest six D1 discovery cycles (15:30–15:55 UTC) are degraded: 0 documents, 0 candidates, 0 tasks. The current GitHub App installation-token error is HTTP 422, `The permissions requested are not granted to this installation.` This supersedes the prior invalid-key diagnosis.
+- D1 currently has 301 `repo_activity` rows and 11 `repo_digest` rows; these counts alone do not prove fresh successful sync.
+- Owner action: grant/approve only GitHub App `Issues: Read` on the existing installation. Do not widen scopes or share secrets.
+- Next: verify a healthy discovery cycle; refresh/review PR #186; merge only after the permission gate and required review; deploy via protected source-attested workflow; verify exact commit/run markers, binding, 100% traffic and all protected route cases.
+- Objective progress remains 65.0% (26/40). No increase without owner-run acceptance evidence. No secrets, scopes, DNS, production bindings, data, AI policy or signing keys changed in this checkpoint.
+
+
+## Route reconstruction follow-up — 2027-01-01 16:02 UTC
+- The earlier PR #186 branch diverged from current main (16 commits behind) and was not merged.
+- A clean current-main replacement is draft PR #203: https://github.com/ira7al/Zmili/pull/203. It re-applies the authenticated activity route/service binding and tests on main `3907d43290300a56d93428aec210fbc07a0a6249`.
+- CI for PR #203 was queued/in progress at this checkpoint. Do not claim it passed until the actual check runs complete.
+- Permission gate remains GitHub App installation-token HTTP 422; owner must approve minimal `Issues: Read`. Keep draft until that gate and current review/CI are clear.
+
+
+## Activity sync read-only verification — 2027-01-01 16:00 UTC
+- D1 contains 322 `repo_activity` rows and 12 `repo_digest` rows.
+- Latest digest window ended at 16:00:19 UTC, summarizes 23 changed items, records `issues_status=permission_required`, and used Workers AI model `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. This confirms the scheduled activity collection and Arabic digest path are operating for available repository collections.
+- This is distinct from the five-minute operations task-discovery cycle, which remains degraded at 16:00:49 UTC with zero documents scanned due to GitHub App installation-token HTTP 422. Issues collection remains permission-gated.
+
+
+## Permission-resilient discovery proposal — 2027-01-01 16:06 UTC
+- Draft PR #204: https://github.com/ira7al/Zmili/pull/204 identifies that combined `Contents: Read` + `Issues: Read` token requests caused the entire scheduled discovery cycle to stop before reading README files.
+- The proposed fix separates Contents-only document scanning from the Issues-only request. Missing Issues permission will preserve README/TODO proposals and mark the cycle partial/degraded with `issues_permission_required`.
+- The same fallback is proposed for the owner-only `/ops/tasks` API. CI is pending; do not treat the change as live until review, merge and protected deployment.
+
+
+## CI completion update — 2027-01-01 16:09 UTC
+- PR #204 head `3f45ef91ac6e95529d1464084ce0f30844a42376`: all five checks passed (Workers Builds, Worker Validation, Agent Core, AI Router/test and Mobile). It remains draft and unmerged.
+- PR #203 head `29356ce98ae28cc939ae240408da7af3bd997b1d`: all five checks passed, including authenticated activity route tests. It remains draft and unmerged.
+- PR #202 contains the documentation refresh and is open; no PR has been merged or production deployment initiated during this continuation.
