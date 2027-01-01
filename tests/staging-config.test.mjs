@@ -15,6 +15,7 @@ test("staging Worker is isolated from production data and custom domains", () =>
   assert.equal(app.vars.AI_ROUTER_MODE, "mock");
   assert.equal(app.vars.AI_DATA_POLICY, "deny");
   assert.equal(app.vars.ZMILI_ENV, "staging");
+  assert.equal(app.observability.enabled, false, "staging observability must remain disabled until separately approved");
   assert.equal(app.d1_databases[0].database_name, "smart-agent-staging");
   assert.notEqual(app.d1_databases[0].database_id, production.d1_databases[0].database_id);
   assert.equal(app.workflows[0].script_name, "zmili-release-audit-staging");

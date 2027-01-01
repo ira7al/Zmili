@@ -7,6 +7,7 @@
 - Staging release-audit Workflow: `zmili-release-audit-staging`, pointed only at the staging Worker and staging D1.
 - Staging AI policy is deliberately fixed to `AI_ROUTER_MODE=mock` and `AI_DATA_POLICY=deny`. No external provider data is sent.
 - The staging config intentionally has no custom production domain, no production cron triggers, and no production D1 binding.
+- Staging observability remains disabled to preserve its existing privacy/telemetry setting; enabling persistent traces or logs requires a separate explicit approval.
 
 ## One-time GitHub environment setup
 
