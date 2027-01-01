@@ -177,6 +177,6 @@ test("Cloudflare AI adapter rejects unrecognized objects instead of leaking obje
     AI_PROVIDER_ORDER: "cloudflare",
     AI: { run: async () => { calls += 1; return { response: { unexpected: true } }; } },
   }, [{ role: "user", content: "هاي" }], 64).catch((error) => error);
-  assert.equal(calls, 2);
+  assert.equal(calls, 1);
   assert.equal(result.message, "all_ai_providers_unavailable");
 });
