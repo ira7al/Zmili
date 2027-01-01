@@ -142,3 +142,32 @@ No production deployment until:
 - Authorization, tenant isolation, approval binding, idempotency, and cancellation tests pass.
 - The deployed Worker version and smoke tests are verified.
 - Any production-impacting action has explicit user approval.
+
+
+## 9. Live implementation status — 2027-01-01
+
+This is the current verified implementation boundary; it supersedes the earlier 2026-12-30 baseline where they differ.
+
+### Implemented in source
+- GitHub OAuth/session routes, owner-only repository access, same-origin mutation checks, protected approval flows, and synthetic tenant-isolation tests.
+- Agent runtime with persisted runs, steps, audit events, tool registry, per-user tool grants, approval payload hashes, expiry and cancellation.
+- The current default tool registry seeds `memory.search` and `memory.save`; it is not yet a general-purpose MCP server or a fully connected external-tool catalog.
+- Team orchestration performs a coordinator-generated plan of two or three specialist text tasks, runs the specialist model calls concurrently, stores artifacts, and synthesizes a final response. Specialist agents do not execute tools or external side effects.
+- User notes are D1-backed and scoped by internal user ID. Telegram chat history is D1-backed and scoped by Telegram chat. Web chat history is currently local in deployed production; PR #209 adds per-user D1 persistence and is merged but awaits the protected production deployment.
+- GitHub repository activity has a private Worker, D1 activity/digest tables and hourly schedule. Contents: Read works; Issues: Read is still missing from the GitHub App installation.
+- PWA service-worker/offline behavior, OAuth flows, Telegram webhook security and multi-agent ownership have synthetic CI coverage. Synthetic checks are not real account/device acceptance.
+
+### Production-only privacy and deployment facts
+- The production router is configured `AI_ROUTER_MODE=live` and `AI_DATA_POLICY=allow_external`. This differs from the old baseline's mock/deny configuration: task/chat content may be sent to configured external model providers. Do not describe production as deny-by-default.
+- Production Worker source markers still point to commit `b8676a7a09386a5c39b5f9c66f4ce3cadc09fb8a`, while current main is `4c7d4286f29b8fe34e9025912aeef291b33313ae`. The merged conversation persistence and activity observability changes are not live until the protected source-attested deployment completes.
+- No verified production backup/restore drill exists. Runtime table definitions currently lack actual foreign-key clauses; add them only through a tested, backed-up migration.
+- The GitLab `fixPlan` group is visible but has no visible projects. GitHub is the only confirmed source of truth.
+
+### Remaining acceptance
+- Real owner OAuth/session lifecycle and two independent account isolation test.
+- GitHub App Issues: Read-only permission update and verified successful issue import.
+- Real Telegram private-message reply and deduplication.
+- Real Android PWA install, offline fallback and update activation.
+- Original-keystore APK signing and update compatibility.
+- Dedicated private D1 backup, restore drill, then a backward-compatible foreign-key migration plan.
+- Production source attestation for current main and live verification of the newly added web conversation history API.
