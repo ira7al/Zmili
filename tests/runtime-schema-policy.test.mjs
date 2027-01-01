@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 test("request-path agent and operations modules do not execute schema DDL", async () => {
   for (const path of ["agent-runtime.js","ops-task-store.js","ops-task-approvals.js"]) {
     const source=await readFile(new URL("../"+path,import.meta.url),"utf8");
-    assert.doesNotMatch(source,/CREATE\\s+(?:TABLE|INDEX)\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?/i,path+" must use pre-provisioned migrations");
+    assert.doesNotMatch(source,/CREATE\s+(?:TABLE|INDEX)\s+(?:IF\s+NOT\s+EXISTS\s+)?/i,path+" must use pre-provisioned migrations");
   }
 });
 
