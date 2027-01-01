@@ -45,14 +45,9 @@ async function ensureSchema(db) {
   let pending = schemaReady.get(db);
   if (!pending) {
     pending = (async () => {
-      const statements = [
-        "CREATE TABLE IF NOT EXISTS mobile_auth_flows (state_hash TEXT PRIMARY KEY, app_state TEXT NOT NULL, code_challenge TEXT NOT NULL, redirect_uri TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)",
-        "CREATE TABLE IF NOT EXISTS mobile_auth_codes (code_hash TEXT PRIMARY KEY, uid TEXT NOT NULL, name TEXT NOT NULL, code_challenge TEXT NOT NULL, app_state TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)",
-        "CREATE TABLE IF NOT EXISTS mobile_sessions (token_hash TEXT PRIMARY KEY, uid TEXT NOT NULL, name TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL, revoked_at INTEGER)",
-        "CREATE INDEX IF NOT EXISTS idx_mobile_sessions_uid ON mobile_sessions(uid, expires_at)",
-        "CREATE TABLE IF NOT EXISTS audit_events (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, run_id TEXT NOT NULL, event_type TEXT NOT NULL, details_json TEXT NOT NULL, created_at INTEGER NOT NULL)",
-      ];
-      for (const statement of statements) await db.prepare(statement).run();
+      for (const table of ["mobile_auth_flows","mobile_auth_codes","mobile_sessions","audit_events"]) {
+        await db.prepare("SELECT 1 FROM " + table + " LIMIT 0").run();
+      }
     })();
     schemaReady.set(db, pending);
     pending.catch(() => schemaReady.delete(db));
