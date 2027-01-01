@@ -150,3 +150,9 @@ Synthetic CI and direct connector calls are not owner-run production acceptance.
 - Draft PR #204: https://github.com/ira7al/Zmili/pull/204 identifies that combined `Contents: Read` + `Issues: Read` token requests caused the entire scheduled discovery cycle to stop before reading README files.
 - The proposed fix separates Contents-only document scanning from the Issues-only request. Missing Issues permission will preserve README/TODO proposals and mark the cycle partial/degraded with `issues_permission_required`.
 - The same fallback is proposed for the owner-only `/ops/tasks` API. CI is pending; do not treat the change as live until review, merge and protected deployment.
+
+
+## CI completion update — 2027-01-01 16:09 UTC
+- PR #204 head `3f45ef91ac6e95529d1464084ce0f30844a42376`: all five checks passed (Workers Builds, Worker Validation, Agent Core, AI Router/test and Mobile). It remains draft and unmerged.
+- PR #203 head `29356ce98ae28cc939ae240408da7af3bd997b1d`: all five checks passed, including authenticated activity route tests. It remains draft and unmerged.
+- PR #202 contains the documentation refresh and is open; no PR has been merged or production deployment initiated during this continuation.
