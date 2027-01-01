@@ -10,8 +10,7 @@ const bounded = (value, limit) => typeof value === "string" ? value.trim().slice
 async function init(db) {
   if (!db) throw new TypeError("D1 binding required");
   if (ready.has(db)) return;
-  await db.prepare("CREATE TABLE IF NOT EXISTS ops_plan_executions(approval_id TEXT PRIMARY KEY,task_id TEXT NOT NULL,user_id TEXT NOT NULL,payload_json TEXT NOT NULL,payload_hash TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('pending','executing','executed','failed','expired')),created_at INTEGER NOT NULL,expires_at INTEGER NOT NULL,decided_at INTEGER,branch_name TEXT,commit_sha TEXT,pr_number INTEGER,pr_url TEXT,error TEXT)").run();
-  await db.prepare("CREATE INDEX IF NOT EXISTS idx_ops_plan_executions_owner ON ops_plan_executions(user_id,status,created_at DESC)").run();
+  await db.prepare("SELECT 1 FROM ops_plan_executions LIMIT 0").run();
   ready.add(db);
 }
 
