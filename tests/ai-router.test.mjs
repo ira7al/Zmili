@@ -154,3 +154,29 @@ test("explicit provider order with only excluded providers returns unconfigured 
 test("classifyTask safely handles non-array message inputs",()=>{
  for(const value of [null,{}, "not-an-array", 42]) assert.equal(classifyTask(value),"general");
 });
+
+
+test("Cloudflare AI adapter extracts text from structured response objects", async () => {
+  const result = await ask({
+    AI_ROUTER_MODE: "live",
+    AI_DATA_POLICY: "allow_external",
+    AI_PROVIDER_ORDER: "cloudflare",
+    AI: { run: async () => ({ response: { content: [{ type: "text", text: "هاي، أنا زميلي." }] }, usage: { total_tokens: 9 } }) },
+  }, [{ role: "user", content: "هاي" }], 64);
+  assert.equal(result.response, "هاي، أنا زميلي.");
+  assert.equal(result.provider, "cloudflare");
+  assert.equal(result.usage.total_tokens, 9);
+  assert.notEqual(result.response, "[object Object]");
+});
+
+test("Cloudflare AI adapter rejects unrecognized objects instead of leaking object coercion", async () => {
+  let calls = 0;
+  const result = await ask({
+    AI_ROUTER_MODE: "live",
+    AI_DATA_POLICY: "allow_external",
+    AI_PROVIDER_ORDER: "cloudflare",
+    AI: { run: async () => { calls += 1; return { response: { unexpected: true } }; } },
+  }, [{ role: "user", content: "هاي" }], 64).catch((error) => error);
+  assert.equal(calls, 2);
+  assert.equal(result.message, "all_ai_providers_unavailable");
+});
