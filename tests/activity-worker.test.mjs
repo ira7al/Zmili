@@ -74,7 +74,7 @@ test("hourly sync stores normalized repository activity with unique kind/ref and
   assert.equal(aiCalls, 1);
   assert.ok(DB.calls.some((call) => call.sql.includes("ON CONFLICT(kind,ref) DO UPDATE")));
   assert.ok(DB.calls.some((call) => call.sql.includes("INSERT INTO repo_digest")));
-  assert.equal(DB.calls.some((call) => /^(CREATE|ALTER|DROP)\\s/i.test(call.sql.trim())), false);
+  assert.equal(DB.calls.some((call) => /^(CREATE|ALTER|DROP)\s/i.test(call.sql.trim())), false);
 });
 
 test("issue permission is reported without losing branch, commit or pull request collection", async () => {
@@ -87,7 +87,7 @@ test("issue permission is reported without losing branch, commit or pull request
   const result = await syncRepoActivity(env, 7200000);
   assert.equal(result.issuesStatus, "permission_required");
   assert.equal(result.collected, 3);
-  assert.equal(DB.calls.some((call) => /^(CREATE|ALTER|DROP)\\s/i.test(call.sql.trim())), false);
+  assert.equal(DB.calls.some((call) => /^(CREATE|ALTER|DROP)\s/i.test(call.sql.trim())), false);
 });
 
 test("external GitHub URLs are replaced by repository-local safe links", async () => {
