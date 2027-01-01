@@ -4,7 +4,7 @@ const MAX_LEASE_MS = 10 * 60_000;
 const MAX_BACKOFF_MS = 60 * 60_000;
 
 const SENSITIVE_KEY = /^(?:api[_-]?key|access[_-]?token|refresh[_-]?token|oauth[_-]?token|bot[_-]?token|client[_-]?secret|password|passwd|authorization|cookie|session|private[_-]?key|secret)$/i;
-const SECRET_VALUE = /(?:Bearer\\s+[A-Za-z0-9._~+\\/-]{12,}|(?:gh[pousr]_|github_pat_|sk-|glpat-)[A-Za-z0-9_-]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/i;
+const SECRET_VALUE = /(?:Bearer\s+[A-Za-z0-9._~+\/-]{12,}|(?:gh[pousr]_|github_pat_|sk-|glpat-)[A-Za-z0-9_-]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/i;
 function containsSensitiveMaterial(value) {
   if (typeof value === "string") return SECRET_VALUE.test(value);
   if (Array.isArray(value)) return value.some(containsSensitiveMaterial);
