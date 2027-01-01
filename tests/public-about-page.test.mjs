@@ -12,7 +12,7 @@ test("public cinematic about page is indexable and describes the product surface
     '<title>زميلي — زميلك اللي بيفهمك</title>',
     'name="description"',
     'rel="canonical" href="https://zmili.irahal.online/about"',
-    'زميلك اللي<br>بيفهمك',
+    'data-ar="زميلك اللي&lt;br&gt;بيفهمك"',
     'MEET YOUR',
     'AI Agents',
     'GitHub',
