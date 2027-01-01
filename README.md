@@ -260,3 +260,10 @@ This section supersedes earlier activity-worker deployment notes above where the
 
 ### Safety
 No GitHub App permission, secret, DNS, production binding, production route, D1 data, AI data policy or APK signing key was changed during this verification. The staging privacy boundary remains unchanged. Repository is intentionally public for now; do not change visibility without a separate request.
+
+
+### Follow-up after current-main route reconstruction — 2027-01-01 16:02 UTC
+- The original PR #186 was found to be 16 commits behind current main. Its code was not merged.
+- A fresh current-main implementation is now in draft PR #203: https://github.com/ira7al/Zmili/pull/203. It reapplies the authenticated owner-only activity route, private service binding, robots exclusion and route tests against main `3907d43290300a56d93428aec210fbc07a0a6249`.
+- PR #203's Worker Validation, Agent Core, AI Router and Mobile checks were queued/in progress at this checkpoint; no result is claimed yet.
+- Keep PR #203 draft and do not merge/deploy until the owner grants GitHub App `Issues: Read`, the next discovery cycle is healthy, and the full current-main CI/review gate passes.
