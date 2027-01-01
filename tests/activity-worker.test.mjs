@@ -72,9 +72,9 @@ test("hourly sync stores normalized repository activity with unique kind/ref and
   assert.equal(result.issuesStatus, "available");
   assert.equal(result.model, "@cf/meta/llama-3.3-70b-instruct-fp8-fast");
   assert.equal(aiCalls, 1);
-  assert.ok(DB.calls.some((call) => call.sql.includes("UNIQUE(kind, ref)")));
   assert.ok(DB.calls.some((call) => call.sql.includes("ON CONFLICT(kind,ref) DO UPDATE")));
   assert.ok(DB.calls.some((call) => call.sql.includes("INSERT INTO repo_digest")));
+  assert.equal(DB.calls.some((call) => /^(CREATE|ALTER|DROP)\\s/i.test(call.sql.trim())), false);
 });
 
 test("issue permission is reported without losing branch, commit or pull request collection", async () => {
@@ -87,7 +87,7 @@ test("issue permission is reported without losing branch, commit or pull request
   const result = await syncRepoActivity(env, 7200000);
   assert.equal(result.issuesStatus, "permission_required");
   assert.equal(result.collected, 3);
-  assert.ok(DB.calls.some((call) => call.sql.includes("CREATE TABLE IF NOT EXISTS repo_activity")));
+  assert.equal(DB.calls.some((call) => /^(CREATE|ALTER|DROP)\\s/i.test(call.sql.trim())), false);
 });
 
 test("external GitHub URLs are replaced by repository-local safe links", async () => {
@@ -119,6 +119,24 @@ test("activity page and authenticated-proxy API return no-store responses", asyn
   assert.equal(payload.items[0].ref, "abc123");
   assert.equal(payload.digest.summary_ar, "اتعمل تحديث للمستودع.");
   assert.equal(api.headers.get("cache-control"), "no-store");
+});
+
+test("activity API fails closed when its pre-provisioned schema is missing", async () => {
+  const DB = {
+    prepare() {
+      return {
+        bind() { return this; },
+        async all() { throw new Error("no such table: repo_activity"); },
+        async first() { throw new Error("no such table: repo_digest"); },
+      };
+    },
+  };
+  const response = await worker.fetch(
+    new Request("https://zmili.irahal.online/activity/api"),
+    { DB },
+  );
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "activity_schema_unavailable" });
 });
 
 test("hourly scheduled event runs the sync through waitUntil", async () => {
