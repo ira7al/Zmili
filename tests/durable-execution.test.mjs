@@ -51,6 +51,7 @@ function fakeDb() {
             for(const x of expired){x.retry_count++;x.status=x.retry_count>x.max_retries?"dead_letter":"retry_wait";x.available_at=p[0];x.lease_owner=null;x.lease_expires_at=null;x.last_error="worker_lease_expired";x.updated_at=p[1];}
             return {results:expired};
           }
+          if (sql.startsWith("SELECT task_id AS taskId")) return { results:[...tasks.values()].filter(x=>x.user_id===p[0]).sort((a,b)=>b.created_at-a.created_at).slice(0,p[1]).map(x=>({taskId:x.task_id,taskType:x.task_type,status:x.status,stage:x.stage,result:x.result_json?JSON.parse(x.result_json):null})) };
           return { results: [] };
         }
       };
@@ -147,4 +148,16 @@ test("approval deferral releases the lease without consuming retries", async () 
   assert.equal(task.stage,"waiting_approval");
   assert.equal(task.retry_count,2);
   assert.equal(task.lease_owner,null);
+});
+
+test("task listing returns stored result and never crosses user boundaries", async () => {
+  const db=fakeDb();
+  const own=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{},idempotencyKey:"result-visible"});
+  const other=await enqueueDurableTask(db,{userId:"bob",taskType:"agent.run",payload:{},idempotencyKey:"other-user"});
+  const ownTask=db.tasks.get(own.task.task_id),otherTask=db.tasks.get(other.task.task_id);
+  ownTask.status="succeeded";ownTask.result_json=JSON.stringify({answer:"done"});
+  otherTask.status="succeeded";otherTask.result_json=JSON.stringify({answer:"private"});
+  const rows=await (await import("../durable-execution.js")).listDurableTasks(db,"alice");
+  assert.equal(rows.length,1);
+  assert.deepEqual(rows[0].result,{answer:"done"});
 });
