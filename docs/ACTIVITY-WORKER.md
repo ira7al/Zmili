@@ -80,3 +80,10 @@ PR #203 has merged into `main` at `3fe3b8f47c0ce367e02c528867b49d8d6d6fa659`. So
 
 ## Latest deployment evidence — 2027-01-01 16:19 UTC
 Cloudflare read-only inspection confirms `smart-agent` version 239 has `ACTIVITY -> zmili-activity` and the deployed bundle includes the owner-only activity route. The version is receiving 100% traffic. Its provenance markers still point to old source SHA `57e5d7f...` and run `53084503959`, so do not label it source-attested. PR #206 adds live anonymous/non-GET route smoke tests; a fresh protected workflow run from current main remains required.
+
+
+## Explicit schema provisioning (safety requirement)
+
+- The Worker runtime does not create or alter D1 tables or indexes. The scheduled sync and API require the pre-provisioned `repo_activity`, `idx_repo_activity_updated`, and `repo_digest` schema.
+- The canonical schema is recorded in `migrations/0006_repo_activity.sql`. This file is a migration artifact only; it is not applied automatically by the Worker or CI.
+- If the schema is missing, the read API returns HTTP 503 and the scheduled sync logs a bounded failure. Provisioning any production D1 schema requires an independent backup, a successful restore drill, and explicit owner approval.

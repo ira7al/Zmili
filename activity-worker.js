@@ -1,47 +1,9 @@
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const REPOSITORY = "ira7al/Zmili";
-const schemaReady = new WeakMap();
-
 const json = (body, status = 200) => Response.json(body, {
   status,
   headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" },
 });
-
-async function ensureSchema(db) {
-  let pending = schemaReady.get(db);
-  if (!pending) {
-    pending = (async () => {
-      await db.prepare(`CREATE TABLE IF NOT EXISTS repo_activity (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        kind TEXT NOT NULL,
-        ref TEXT NOT NULL,
-        title TEXT NOT NULL,
-        url TEXT NOT NULL,
-        actor TEXT,
-        state TEXT,
-        occurred_at TEXT,
-        payload_json TEXT NOT NULL,
-        created_at INTEGER NOT NULL,
-        updated_at INTEGER NOT NULL,
-        UNIQUE(kind, ref)
-      )`).run();
-      await db.prepare("CREATE INDEX IF NOT EXISTS idx_repo_activity_updated ON repo_activity(updated_at DESC)").run();
-      await db.prepare(`CREATE TABLE IF NOT EXISTS repo_digest (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        window_start INTEGER NOT NULL,
-        window_end INTEGER NOT NULL UNIQUE,
-        summary_ar TEXT NOT NULL,
-        item_count INTEGER NOT NULL,
-        issues_status TEXT NOT NULL,
-        model TEXT NOT NULL,
-        created_at INTEGER NOT NULL
-      )`).run();
-    })();
-    schemaReady.set(db, pending);
-    pending.catch(() => schemaReady.delete(db));
-  }
-  await pending;
-}
 
 function cleanText(value, max = 240) {
   return String(value || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
@@ -120,7 +82,6 @@ function fallbackSummary(items, issuesStatus) {
 
 export async function syncRepoActivity(env, scheduledAt = Date.now()) {
   if (!env.DB || !env.SMART_AGENT || !env.AI) throw new Error("activity_bindings_unavailable");
-  await ensureSchema(env.DB);
   const snapshot = await env.SMART_AGENT.getRepoActivitySnapshot();
   if (!snapshot || snapshot.repository !== REPOSITORY) throw new Error("activity_snapshot_invalid");
   const items = normalizeSnapshot(snapshot, scheduledAt);
@@ -189,20 +150,24 @@ export async function syncRepoActivity(env, scheduledAt = Date.now()) {
 }
 
 async function activityApi(env, url) {
-  await ensureSchema(env.DB);
   const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit")) || 50));
-  const [activity, digest] = await Promise.all([
-    env.DB.prepare(`SELECT kind,ref,title,url,actor,state,occurred_at,updated_at
-      FROM repo_activity ORDER BY updated_at DESC LIMIT ?`).bind(limit).all(),
-    env.DB.prepare(`SELECT window_start,window_end,summary_ar,item_count,issues_status,model,created_at
-      FROM repo_digest ORDER BY window_end DESC LIMIT 1`).first(),
-  ]);
-  return json({
-    repository: REPOSITORY,
-    items: activity.results || [],
-    digest: digest || null,
-    issuesStatus: digest?.issues_status || "unknown",
-  });
+  try {
+    const [activity, digest] = await Promise.all([
+      env.DB.prepare(`SELECT kind,ref,title,url,actor,state,occurred_at,updated_at
+        FROM repo_activity ORDER BY updated_at DESC LIMIT ?`).bind(limit).all(),
+      env.DB.prepare(`SELECT window_start,window_end,summary_ar,item_count,issues_status,model,created_at
+        FROM repo_digest ORDER BY window_end DESC LIMIT 1`).first(),
+    ]);
+    return json({
+      repository: REPOSITORY,
+      items: activity.results || [],
+      digest: digest || null,
+      issuesStatus: digest?.issues_status || "unknown",
+    });
+  } catch {
+    // Schema is provisioned explicitly; never attempt DDL in a request path.
+    return json({ error: "activity_schema_unavailable" }, 503);
+  }
 }
 
 const PAGE = `<!doctype html>
