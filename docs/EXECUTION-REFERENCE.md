@@ -224,3 +224,18 @@ Run the source-attested workflow from `main` with the explicit `deploy` input an
 https://github.com/ira7al/Zmili/actions/workflows/deploy-production.yml
 
 Do not bypass this gate with a direct Cloudflare deployment. After it completes, verify both Worker commit markers, 100% traffic, route smoke tests and the lazy conversation table creation.
+
+
+## Verified continuation checkpoint — 2027-01-01 20:48 UTC
+
+This section supersedes older production deployment and activity-worker status statements above where they conflict.
+
+- Main source commit: `5ce051bbf5e84c05df5535015f6590ba79442f68` (PR #229; nested protected-path validation hardening).
+- PR #229 merged successfully. Worker Validation run #53197001513, Agent Core run #53197001444 and Pages run #53197001495 completed successfully.
+- Protected production deployment run #53197168612 (run 14) completed successfully for that exact main SHA. The workflow verified the retained private backup, applied reviewed additive D1 migrations, checked schema preflight and complete Worker bundles, deployed both Workers, verified source/version markers and 100% traffic, and passed public/protected route smoke tests.
+- Live Cloudflare API architecture reads confirm `smart-agent` deployment version `c1b51059-f9dd-4c51-a8bb-44787b5181f0` at 100%, and `zmili-activity` version `e535d0d7-7827-4fad-9a61-d00e01aca94c` at 100%. The private ActivityBridge service binding is present in both directions; the activity Worker has its hourly `0 * * * *` schedule. These are configuration/deployment checks, not proof that every scheduled run succeeded.
+- Read-only production D1 check: latest five-minute discovery cycles are healthy and scanning four documents/finding five candidates; latest inspected cycle imported zero tasks. Earlier cycles in the same sample reported `issues_permission_required`. The latest three hourly activity digests contain 16, 11 and 12 items respectively, while all three still report `issues_status=permission_required`. The repository activity table contains 374 records. Do not claim Issues collection is enabled; do not expand GitHub App permissions automatically.
+- Read-only aggregate checks found one memory record, no approval rows, and 26 unexpired sessions. Counts do not prove owner login persistence, CRUD correctness, approval lifecycle, or two-account isolation; no personal record contents or session identifiers were read.
+- Public production home and PWA manifest returned HTTP 200 in the current scrape. Unauthenticated requests to `/mission-control` and `/command-center` redirect through GitHub OAuth; `/login/github` reaches GitHub sign-in. This verifies the auth gate/route only, not a completed real-user login. Scrape responses may be cached.
+- Production acceptance remains open for real owner OAuth reload/logout, Zmili repository UI branch/file/PR operations, two-account memory and approval isolation, Telegram live reply/replay, Android Chrome PWA install/offline/update, production APK signing/update with the original key, and device-level Expo sign-in/restore/revoke.
+- Objective score remains 65.0% (26/40); do not increase it on the basis of deployment, synthetic CI or aggregate database counts alone.
