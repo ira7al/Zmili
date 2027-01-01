@@ -18,6 +18,8 @@ body:not(.cosmic-landing) :where(.topbar,.composer-wrap){background:rgba(5,8,16,
 body:not(.cosmic-landing) :where(.notice){background:rgba(228,189,105,.1);border-color:rgba(228,189,105,.24);color:#f3e7ca}
 body:not(.cosmic-landing) :where(.card,.panel,.surface,.agent,.stat,.workflow,.item,.team-output){transform-style:preserve-3d;transition:transform .28s cubic-bezier(.2,.7,.15,1),border-color .28s,box-shadow .28s,background-color .28s}
 body:not(.cosmic-landing) :where(.card,.agent,.stat,.workflow,.item):hover{transform:perspective(1100px) rotateX(1.5deg) translateY(-3px);border-color:rgba(88,201,255,.38);box-shadow:0 22px 52px rgba(0,0,0,.3),0 0 26px rgba(88,201,255,.05)}
+body:not(.cosmic-landing) .grid>article{background:linear-gradient(145deg,rgba(16,28,45,.96),rgba(7,13,24,.98));border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 42px rgba(0,0,0,.24);color:var(--ink);backdrop-filter:blur(14px);transition:transform .28s cubic-bezier(.2,.7,.15,1),border-color .28s,box-shadow .28s}
+body:not(.cosmic-landing) .grid>article:hover{transform:perspective(1000px) rotateX(2deg) translateY(-4px);border-color:rgba(88,201,255,.42);box-shadow:0 24px 54px rgba(0,0,0,.34),0 0 28px rgba(88,201,255,.06)}
 body:not(.cosmic-landing) :where(.composer:focus-within){border-color:rgba(228,189,105,.48);box-shadow:0 18px 54px rgba(0,0,0,.36),0 0 28px rgba(228,189,105,.08)}
 body:not(.cosmic-landing) :where(.brandmark){transform:perspective(500px) rotateY(-12deg);box-shadow:0 0 32px rgba(88,201,255,.16),inset 0 0 26px rgba(228,189,105,.1)}
 body:not(.cosmic-landing) :where(.primary,.btn.primary,#send):hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(228,189,105,.24)}
