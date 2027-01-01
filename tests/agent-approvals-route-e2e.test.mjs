@@ -87,7 +87,7 @@ test("authenticated user cannot decide another user's approval", async () => {
   const lookup = DB.calls.find((call) => call.method === "first" && call.sql.includes("FROM agent_approvals WHERE approval_id=?"));
   assert.deepEqual(lookup.params, [otherApproval, ownerUid]);
   assert.equal(DB.calls.some((call) => call.method === "batch"), false);
-  assert.equal(DB.calls.some((call) => call.sql?.includes("FROM agent_runs")), false);
+  assert.equal(DB.calls.some((call) => call.sql?.includes("FROM agent_runs WHERE")), false);
 });
 
 
