@@ -166,7 +166,7 @@ export async function listDurableTasks(db, userId, limit = 50) {
   assertDb(db);
   const n = Math.max(1, Math.min(100, Math.floor(Number(limit) || 50)));
   const result = await db.prepare(
-    "SELECT task_id AS taskId,task_type AS taskType,status,stage,retry_count AS retryCount,max_retries AS maxRetries,available_at AS nextActionAt,lease_expires_at AS leaseExpiresAt,last_error AS lastError,checkpoint_json AS checkpoint,created_at AS createdAt,updated_at AS updatedAt,completed_at AS completedAt FROM durable_tasks WHERE user_id=? ORDER BY created_at DESC LIMIT ?"
+    "SELECT task_id AS taskId,task_type AS taskType,status,stage,retry_count AS retryCount,max_retries AS maxRetries,available_at AS nextActionAt,lease_expires_at AS leaseExpiresAt,last_error AS lastError,checkpoint_json AS checkpoint,result_json AS result,created_at AS createdAt,updated_at AS updatedAt,completed_at AS completedAt FROM durable_tasks WHERE user_id=? ORDER BY created_at DESC LIMIT ?"
   ).bind(bounded(userId, 180), n).all();
   return result.results || [];
 }
