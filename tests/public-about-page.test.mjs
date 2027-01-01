@@ -8,11 +8,11 @@ test("public cinematic about page is indexable and describes the product surface
   assert.match(response.headers.get("content-type") || "", /text\/html/);
   const html = await response.text();
   for (const text of [
-    '<html lang="en" dir="ltr">',
+    '<html lang="ar" dir="rtl">',
     '<title>Zmili — Your AI. Your Team. Your Future.</title>',
     'name="description"',
     'rel="canonical" href="https://zmili.irahal.online/about"',
-    'YOUR AI.<br>YOUR TEAM.',
+    'زميلك اللي<br>بيفهمك',
     'MEET YOUR',
     'AI Agents',
     'GitHub',
@@ -65,8 +65,8 @@ test("cosmic landing page exposes the progressive 3D neural experience and prese
   assert.ok(html.includes("prefers-reduced-motion"), "motion preferences must be respected");
   assert.ok(html.includes("scrollY/Math.max"), "particle forms must react to scroll progress");
   assert.ok(html.includes("cosmic-landing"), "cosmic page must be isolated from workspace theme overrides");
-  assert.ok(html.includes('"ZMILI","AGENCY","TOOLS","EXPERTISE","TEAM","HELLO"'), "3D particle typography must morph through the brand, tools, expertise, team and contact scenes");
-  assert.ok(html.includes("makeGlyphShape"), "particle glyph shapes must be generated locally without image assets");
+  assert.ok(html.includes("Scroll morphs through the four supplied Zmili forms: chat, open book, linked rings, sphere."), "particles must morph through the supplied four forms");
+  assert.ok(html.includes("0xff7a8a") && html.includes("0x6ff2c8") && html.includes("0xa99bff"), "particle palette must match the supplied coral, mint and lavender direction");\n  assert.ok(html.includes("family=Alexandria"), "Arabic landing typography must use Alexandria");\n  assert.ok(html.includes("root.lang=\"ar\";root.dir=\"rtl\""), "Arabic RTL must be the default language and direction");
   assert.ok(html.includes("OUR SMART TEAM"), "the agent section must present the specialist team");
   assert.ok(html.includes("HELLO. LET'S BUILD"), "the closing section must use the cinematic contact direction");
   assert.ok(html.includes('href="#pricing" data-ar="تواصل" data-en="Contact"'), "the final navigation item should lead to the contact section");
