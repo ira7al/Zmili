@@ -166,3 +166,16 @@ Synthetic CI and direct connector calls are not owner-run production acceptance.
 - Cloudflare read-only diagram still shows the previous `smart-agent` deployment with no outgoing `ACTIVITY` binding. The route is not yet live in production.
 - Production deploy is manual and source-attested: run `Deploy Zmili production (source-attested)` from `main`, set `confirm_production=deploy`, and satisfy the `production` environment approval/credentials. Never substitute direct Cloudflare upload.
 - Only claim completion after the workflow verifies both Worker source/run markers, `ACTIVITY` binding, smoke tests and 100% traffic.
+
+
+## Latest production verification — 2027-01-01 16:19 UTC
+- Current main before the smoke-test follow-up: `847e225754fff1fe5d832dc809d3aeb4c1163382`; PR #202/#204/#203/#205 are merged.
+- Main runtime CI and Pages deployment passed. Cloudflare reports `smart-agent` version 239 (`96af95a9-3127-43bc-86e8-f5d7ed7cb850`) at 100% traffic, with `ACTIVITY -> zmili-activity` configured.
+- Read-only deployed-bundle inspection confirms the owner-only `/activity` handler and permission-resilient discovery logic are present.
+- Provenance markers remain stale: `ZMILI_BUILD_COMMIT=57e5d7f516c5043d33f15e3655d6415a7ddd0f6f`, `ZMILI_BUILD_RUN_ID=53084503959`. The old source-attested run failed its binding assertion before the current binding appeared. Do not call the current deployment source-attested.
+- PR #206 adds explicit production smoke checks for anonymous `GET /activity` (302) and non-GET `POST /activity` (405).
+- Final required step: run `Deploy Zmili production (source-attested)` from latest `main`, select `confirm_production=deploy`, approve the protected `production` environment, then verify new source/run markers and 100% traffic.
+
+
+## Production route verification — 2027-01-01 16:19 UTC
+The production `smart-agent` version 239 now has the `ACTIVITY` service binding and its deployed bundle contains the owner-only `/activity` handler. Traffic is 100%. The source/run markers are stale (old SHA `57e5d7f...`, run `53084503959`), so this is not yet a source-attested release. PR #206 adds anonymous GET (302) and non-GET (405) smoke checks; a fresh protected deployment from current main is still required to attest the current source.
