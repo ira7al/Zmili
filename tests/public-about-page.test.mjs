@@ -9,7 +9,7 @@ test("public cinematic about page is indexable and describes the product surface
   const html = await response.text();
   for (const text of [
     '<html lang="ar" dir="rtl">',
-    '<title>Zmili — Your AI. Your Team. Your Future.</title>',
+    '<title>زميلي — زميلك اللي بيفهمك</title>',
     'name="description"',
     'rel="canonical" href="https://zmili.irahal.online/about"',
     'زميلك اللي<br>بيفهمك',
