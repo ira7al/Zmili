@@ -67,7 +67,7 @@ test("cosmic landing page exposes the progressive 3D neural experience and prese
   assert.ok(html.includes("cosmic-landing"), "cosmic page must be isolated from workspace theme overrides");
   assert.ok(html.includes("Scroll morphs through the four supplied Zmili forms: chat, open book, linked rings, sphere."), "particles must morph through the supplied four forms");
   assert.ok(html.includes("0xff7a8a") && html.includes("0x6ff2c8") && html.includes("0xa99bff"), "particle palette must match the supplied coral, mint and lavender direction");
-  assert.ok(html.includes("family=Alexandria", "Arabic landing typography must use Alexandria");
+  assert.ok(html.includes("family=Alexandria"), "Arabic landing typography must use Alexandria");
   assert.ok(html.includes("root.lang=\"ar\";root.dir=\"rtl\""), "Arabic RTL must be the default language and direction");
   assert.ok(html.includes("OUR SMART TEAM"), "the agent section must present the specialist team");
   assert.ok(html.includes("HELLO. LET'S BUILD"), "the closing section must use the cinematic contact direction");
