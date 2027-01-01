@@ -33,12 +33,25 @@ function fakeDb() {
           return { meta: { changes: 0 } };
         },
         async first() {
+          if (sql.includes("UPDATE durable_tasks SET status=")) {
+            const candidate=[...tasks.values()].filter(x=>["queued","retry_wait"].includes(x.status)&&x.available_at<=p[3]).sort((a,b)=>a.available_at-b.available_at||a.created_at-b.created_at)[0];
+            if(!candidate)return null;
+            Object.assign(candidate,{status:"running",lease_owner:p[0],lease_expires_at:p[1],updated_at:p[2],stage:candidate.stage==="queued"?"claimed":candidate.stage});
+            return candidate;
+          }
           if (sql.includes("WHERE user_id=? AND idempotency_key=?")) return [...tasks.values()].find(t=>t.user_id===p[0]&&t.idempotency_key===p[1])||null;
           if (sql.includes("FROM durable_tasks WHERE task_id=? AND status='running'")) { const t=tasks.get(p[0]);return t&&t.status==="running"&&t.lease_owner===p[1]&&t.lease_expires_at>p[2]?t:null; }
           if (sql.includes("SELECT user_id FROM durable_tasks")) { const t=tasks.get(p[0]);return t?{user_id:t.user_id}:null; }
           return null;
         },
-        async all() { return { results: [] }; }
+        async all() {
+          if (sql.startsWith("UPDATE durable_tasks SET status=CASE")) {
+            const expired=[...tasks.values()].filter(x=>x.status==="running"&&x.lease_expires_at<=p[2]);
+            for(const x of expired){x.retry_count++;x.status=x.retry_count>x.max_retries?"dead_letter":"retry_wait";x.available_at=p[0];x.lease_owner=null;x.lease_expires_at=null;x.last_error="worker_lease_expired";x.updated_at=p[1];}
+            return {results:expired};
+          }
+          return { results: [] };
+        }
       };
       return api;
     },
@@ -86,4 +99,25 @@ test("cancel is owner-scoped", async () => {
   const q=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{},idempotencyKey:"r3"});
   assert.equal((await cancelDurableTask(db,"bob",q.task.task_id,1)).ok,false);
   assert.equal((await cancelDurableTask(db,"alice",q.task.task_id,1)).ok,true);
+});
+
+
+test("claim uses an exclusive worker lease and supports due tasks only", async () => {
+  const db=fakeDb();
+  const q=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{},idempotencyKey:"claim",availableAt:10});
+  const claimed=await claimNextDurableTask(db,"worker-a",{now:20,leaseMs:10000});
+  assert.equal(claimed.task_id,q.task.task_id);
+  assert.equal(claimed.lease_expires_at,10020);
+  assert.equal(await claimNextDurableTask(db,"worker-b",{now:21}),null);
+});
+
+test("expired worker leases are recovered and exhausted work is dead-lettered", async () => {
+  const db=fakeDb();
+  const q=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{},idempotencyKey:"recover",maxRetries:0});
+  const task=db.tasks.get(q.task.task_id);
+  Object.assign(task,{status:"running",lease_owner:"crashed-worker",lease_expires_at:50});
+  const recovered=await recoverExpiredDurableTasks(db,100);
+  assert.deepEqual(recovered,{recovered:1,deadLettered:1});
+  assert.equal(task.status,"dead_letter");
+  assert.equal(db.events.some(x=>x.type==="task.dead_lettered"),true);
 });
