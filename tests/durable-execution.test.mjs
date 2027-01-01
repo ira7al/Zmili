@@ -27,7 +27,7 @@ function fakeDb() {
           if (sql.startsWith("UPDATE durable_tasks SET status=?,retry_count=")) {
             const t=tasks.get(p[5]);if(t&&t.status==="running"&&t.lease_owner===p[6]&&t.lease_expires_at>p[7]){Object.assign(t,{status:p[0],retry_count:p[1],available_at:p[2],lease_owner:null,lease_expires_at:null,last_error:p[3],updated_at:p[4]});return{meta:{changes:1}}}return{meta:{changes:0}};
           }
-          if (sql.startsWith("INSERT OR REPLACE INTO durable_task_dead_letters")) { dead.set(p[0],p);return{meta:{changes:1}}; }
+          if (sql.startsWith("INSERT OR REPLACE INTO durable_task_dead_letters")) { dead.set(p[p.length-1],p);return{meta:{changes:1}}; }
           if (sql.startsWith("INSERT INTO durable_task_events")) { events.push({task_id:p[1],user_id:p[2],type:p[3]});return{meta:{changes:1}}; }
           if (sql.startsWith("UPDATE durable_tasks SET status='cancelled'")) { const t=tasks.get(p[1]);if(t&&t.user_id===p[2]&&["queued","retry_wait","running"].includes(t.status)){t.status="cancelled";return{meta:{changes:1}}}return{meta:{changes:0}}; }
           return { meta: { changes: 0 } };
