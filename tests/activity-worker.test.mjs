@@ -138,3 +138,16 @@ test("activity API rejects non-GET methods", async () => {
   const response = await worker.fetch(new Request("https://zmili.irahal.online/activity/api", { method: "POST" }), { DB: makeDb() });
   assert.equal(response.status, 405);
 });
+
+
+test("activity Worker config enables persisted logs, traces, full sampling and query redaction", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const config = JSON.parse(await readFile(new URL("../wrangler.activity.jsonc", import.meta.url), "utf8"));
+  assert.equal(config.observability?.enabled, true);
+  assert.equal(config.observability?.redact_query_string, true);
+  assert.equal(config.observability?.head_sampling_rate, 1);
+  assert.equal(config.observability?.logs?.enabled, true);
+  assert.equal(config.observability?.logs?.persist, true);
+  assert.equal(config.observability?.traces?.enabled, true);
+  assert.equal(config.observability?.traces?.persist, true);
+});
