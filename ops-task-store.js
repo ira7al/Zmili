@@ -1,14 +1,11 @@
 const ready=new WeakMap();
-const SCHEMA=[
- "CREATE TABLE IF NOT EXISTS ops_tasks(task_id TEXT PRIMARY KEY,user_id TEXT NOT NULL,source TEXT NOT NULL,source_id TEXT NOT NULL,title TEXT NOT NULL,description TEXT NOT NULL,priority TEXT NOT NULL CHECK(priority IN ('P0','P1','P2','P3')),status TEXT NOT NULL DEFAULT 'proposed',assignee TEXT NOT NULL,files_json TEXT NOT NULL,plan_json TEXT NOT NULL,tests_json TEXT NOT NULL,source_url TEXT,approval_status TEXT NOT NULL DEFAULT 'not_requested',created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,UNIQUE(user_id,source,source_id))",
- "CREATE INDEX IF NOT EXISTS idx_ops_tasks_owner_status ON ops_tasks(user_id,status,priority,updated_at DESC)",
- "CREATE TABLE IF NOT EXISTS ops_task_events(event_id TEXT PRIMARY KEY,task_id TEXT NOT NULL,user_id TEXT NOT NULL,actor TEXT NOT NULL,event_type TEXT NOT NULL,details_json TEXT NOT NULL,created_at INTEGER NOT NULL)",
- "CREATE INDEX IF NOT EXISTS idx_ops_task_events_owner ON ops_task_events(user_id,task_id,created_at DESC)"
-];
 async function init(db){
  if(!db)throw new TypeError("D1 binding required");
  if(ready.has(db))return ready.get(db);
- const pending=(async()=>{for(const sql of SCHEMA)await db.prepare(sql).run()})();
+ const pending=(async()=>{
+  await db.prepare("SELECT 1 FROM ops_tasks LIMIT 0").run();
+  await db.prepare("SELECT 1 FROM ops_task_events LIMIT 0").run();
+ })();
  ready.set(db,pending);
  try{await pending}catch(error){ready.delete(db);throw error}
 }

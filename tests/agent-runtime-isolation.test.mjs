@@ -370,19 +370,17 @@ test("a replayed approval cannot repeat side effects after the pending-state com
 });
 
 
-test("runtime schema initialization is cached per D1 binding after success", async () => {
+test("runtime schema readiness is cached per D1 binding without DDL", async () => {
   const DB = makeDb({ runs: seededRuns });
   await listAgentRuns({ DB }, "alice");
   await listAgentRuns({ DB }, "alice");
-
-  const schemaWrites = DB.calls.filter((call) =>
-    call.method === "run" && /^CREATE (?:TABLE|INDEX) IF NOT EXISTS/.test(call.sql)
-  );
-  assert.equal(schemaWrites.length, 10, "schema DDL should run once per D1 binding");
+  const probes = DB.calls.filter((call) => call.method === "run" && /^SELECT 1 FROM /.test(call.sql));
+  assert.equal(probes.length, 7, "pre-provisioned schema is checked once per D1 binding");
+  assert.equal(DB.calls.some((call) => /CREATE (?:TABLE|INDEX)/i.test(call.sql)), false);
 });
 
-test("failed runtime schema initialization can be retried", async () => {
-  let failFirstWrite = true;
+test("failed read-only schema readiness check can be retried", async () => {
+  let failFirstRead = true;
   const calls = [];
   const DB = {
     calls,
@@ -392,23 +390,15 @@ test("failed runtime schema initialization can be retried", async () => {
         bind(...values) { params = values; return this; },
         async run() {
           calls.push({ method: "run", sql, params });
-          if (failFirstWrite) {
-            failFirstWrite = false;
-            throw new Error("transient D1 failure");
-          }
+          if (failFirstRead) { failFirstRead = false; throw new Error("transient D1 failure"); }
           return { meta: { changes: 0 } };
         },
         async all() { return { results: [] }; },
       };
     },
   };
-
   await assert.rejects(listAgentRuns({ DB }, "alice"), /transient D1 failure/);
-  const rows = await listAgentRuns({ DB }, "alice");
-  assert.deepEqual(rows, []);
-  assert.equal(
-    calls.filter((call) => call.method === "run" && /^CREATE (?:TABLE|INDEX) IF NOT EXISTS/.test(call.sql)).length,
-    11,
-    "one failed first attempt plus all ten DDL statements on retry",
-  );
+  assert.deepEqual(await listAgentRuns({ DB }, "alice"), []);
+  assert.equal(calls.filter((call) => /^SELECT 1 FROM /.test(call.sql)).length, 8);
+  assert.equal(calls.some((call) => /CREATE (?:TABLE|INDEX)/i.test(call.sql)), false);
 });
