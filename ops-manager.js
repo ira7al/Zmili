@@ -14,7 +14,7 @@ export async function runOperationsCycle(env, options = {}) {
   const now = Number(options.scheduledTime) || Number(options.now) || Date.now();
   const fetchImpl = options.fetchImpl || fetch;
 
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS ops_cycles (cycle_id TEXT PRIMARY KEY, status TEXT NOT NULL, checks_json TEXT NOT NULL, created_at INTEGER NOT NULL)").run();
+  await env.DB.prepare("SELECT 1 FROM ops_cycles LIMIT 0").run();
 
   const checks = await Promise.all([
     (async () => {
