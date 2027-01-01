@@ -7,30 +7,6 @@ function json(value, status = 200) {
   });
 }
 
-async function init(db) {
-  let pending = ready.get(db);
-  if (!pending) {
-    pending = (async () => {
-      await db.prepare(`CREATE TABLE IF NOT EXISTS conversation_history (
-        conversation_id TEXT NOT NULL,
-        user_id TEXT NOT NULL,
-        messages_json TEXT NOT NULL,
-        created_at INTEGER NOT NULL,
-        updated_at INTEGER NOT NULL,
-        PRIMARY KEY(user_id, conversation_id)
-      )`).run();
-      await db.prepare("CREATE INDEX IF NOT EXISTS idx_conversation_history_owner_updated ON conversation_history(user_id, updated_at DESC)").run();
-    })();
-    ready.set(db, pending);
-  }
-  try {
-    await pending;
-  } catch (error) {
-    ready.delete(db);
-    throw error;
-  }
-}
-
 function validMessages(value) {
   if (!Array.isArray(value) || value.length > 30) return null;
   const messages = [];
@@ -55,7 +31,6 @@ export async function conversationApi(req, env, url, user, mutationGuard) {
   }
 
   try {
-    await init(env.DB);
     const conversationId = "default";
     if (req.method === "GET") {
       const row = await env.DB.prepare(
