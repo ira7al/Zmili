@@ -76,3 +76,7 @@ A read-only D1 inspection of the latest eight ops_discovery_cycles records on 20
 
 ## Post-merge status — 2027-01-01 16:16 UTC
 PR #203 has merged into `main` at `3fe3b8f47c0ce367e02c528867b49d8d6d6fa659`. Source now delegates authenticated owner-only `/activity` requests to the private `zmili-activity` service through the `ACTIVITY` binding. This is not live in production yet: Cloudflare still serves the prior `smart-agent` version without the outgoing binding. Production activation must use the protected source-attested workflow and pass its source/run marker, binding, smoke-test and 100%-traffic checks.
+
+
+## Latest deployment evidence — 2027-01-01 16:19 UTC
+Cloudflare read-only inspection confirms `smart-agent` version 239 has `ACTIVITY -> zmili-activity` and the deployed bundle includes the owner-only activity route. The version is receiving 100% traffic. Its provenance markers still point to old source SHA `57e5d7f...` and run `53084503959`, so do not label it source-attested. PR #206 adds live anonymous/non-GET route smoke tests; a fresh protected workflow run from current main remains required.
