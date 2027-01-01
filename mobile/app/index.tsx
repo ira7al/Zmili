@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,8 +17,8 @@ import {
   type MobileSession,
 } from "../src/auth";
 
-type Counts = { runs: number; approvals: number; memories: number; integrations: number };
-const emptyCounts: Counts = { runs: 0, approvals: 0, memories: 0, integrations: 0 };
+type Counts = { runs: number | null; approvals: number | null; memories: number | null; integrations: number | null };
+const emptyCounts: Counts = { runs: null, approvals: null, memories: null, integrations: null };
 
 function ActionButton({ title, onPress, secondary = false, disabled = false }: {
   title: string; onPress: () => void; secondary?: boolean; disabled?: boolean;
@@ -44,10 +45,14 @@ export default function HomeScreen() {
   const [session, setSession] = useState<MobileSession | null>(null);
   const [counts, setCounts] = useState<Counts>(emptyCounts);
   const [busy, setBusy] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [error, setError] = useState("");
 
   const refresh = useCallback(async () => {
+    setRefreshing(true);
     setError("");
+    try {
     const [runs, approvals, memory, integrations] = await Promise.allSettled([
       apiGet<{ items?: unknown[] }>("/agent/runs"),
       apiGet<{ items?: unknown[] }>("/agent/approvals"),
@@ -55,13 +60,17 @@ export default function HomeScreen() {
       apiGet<{ items?: unknown[] }>("/integrations/api"),
     ]);
     setCounts({
-      runs: runs.status === "fulfilled" ? runs.value.items?.length || 0 : 0,
-      approvals: approvals.status === "fulfilled" ? approvals.value.items?.length || 0 : 0,
-      memories: memory.status === "fulfilled" ? memory.value.memories?.length || 0 : 0,
-      integrations: integrations.status === "fulfilled" ? integrations.value.items?.length || 0 : 0,
+      runs: runs.status === "fulfilled" ? runs.value.items?.length ?? 0 : null,
+      approvals: approvals.status === "fulfilled" ? approvals.value.items?.length ?? 0 : null,
+      memories: memory.status === "fulfilled" ? memory.value.memories?.length ?? 0 : null,
+      integrations: integrations.status === "fulfilled" ? integrations.value.items?.length ?? 0 : null,
     });
     const failed = [runs, approvals, memory, integrations].filter((x) => x.status === "rejected");
-    if (failed.length) setError("بعض بيانات لوحة التحكم لم تُحمّل. اسحب للتحديث أو حاول مرة أخرى.");
+    if (failed.length) setError("بعض البيانات غير متاحة حاليًا. الأرقام المعروضة بعلامة — لم يتم تحميلها.");
+    setLastUpdated(new Date());
+    } finally {
+      setRefreshing(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -106,17 +115,20 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        refreshControl={session ? <RefreshControl refreshing={refreshing} onRefresh={() => { void refresh(); }} tintColor="#e8b86e" colors={["#e8b86e"]} /> : undefined}
+      >
         <View style={styles.header}>
           <View style={styles.mark}><Text style={styles.markText}>Z</Text></View>
           <View>
             <Text style={styles.brand}>ZMILI</Text>
-            <Text style={styles.tagline}>YOUR AI. YOUR TEAM. YOUR FUTURE.</Text>
+            <Text style={styles.tagline}>مساعدك الذكي · مساحة عملك</Text>
           </View>
         </View>
 
         <View style={styles.hero}>
-          <Text style={styles.eyebrow}>AUTONOMOUS OPERATIONS</Text>
+          <Text style={styles.eyebrow}>{session ? "مساحة العمل الخاصة بي" : "مساعدك الذكي الشخصي"}</Text>
           <Text style={styles.title}>{session ? "أهلاً بيك في زميلي" : "عقلك التنفيذي في جيبك"}</Text>
           <Text style={styles.copy}>
             {session
@@ -129,13 +141,19 @@ export default function HomeScreen() {
             <>
               <Text style={styles.identity}>{session.user.name}</Text>
               <Text style={styles.expiry}>الجلسة تنتهي: {new Date(session.expires_at).toLocaleString()}</Text>
-              <ActionButton title="تحديث لوحة التحكم" onPress={() => { void refresh(); }} secondary />
+              <ActionButton title={refreshing ? "جاري التحديث…" : "تحديث لوحة التحكم"} onPress={() => { void refresh(); }} secondary disabled={refreshing || busy} />
               <ActionButton title="تسجيل الخروج وإلغاء الجلسة" onPress={logout} secondary disabled={busy} />
             </>
           ) : null}
         </View>
 
         {session ? (
+          <View style={styles.dashboard}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>نظرة عامة</Text>
+              <View style={styles.livePill}><View style={styles.liveDot} /><Text style={styles.liveText}>متصل</Text></View>
+            </View>
+            <Text style={styles.updatedAt}>{lastUpdated ? `آخر تحديث: ${lastUpdated.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })}` : "في انتظار تحميل البيانات"}</Text>
           <View style={styles.grid}>
             {([
               ["تشغيلات الوكلاء", counts.runs],
@@ -144,10 +162,11 @@ export default function HomeScreen() {
               ["التكاملات", counts.integrations],
             ] as const).map(([label, value]) => (
               <View key={label} style={styles.metric}>
-                <Text style={styles.metricValue}>{value}</Text>
+                <Text style={styles.metricValue}>{value === null ? "—" : value}</Text>
                 <Text style={styles.metricLabel}>{label}</Text>
               </View>
             ))}
+          </View>
           </View>
         ) : null}
 
@@ -166,6 +185,13 @@ const styles = StyleSheet.create({
   markText: { color: "#f2c77e", fontSize: 26, fontWeight: "900" },
   brand: { color: "#f4f5f7", fontSize: 20, fontWeight: "900", letterSpacing: 4 },
   tagline: { color: "#7f9bb8", fontSize: 9, letterSpacing: 1.2, marginTop: 3 },
+  dashboard: { gap: 10 },
+  sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  sectionTitle: { color: "#f6f4ef", fontSize: 18, fontWeight: "800", textAlign: "right" },
+  livePill: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: "#102a27", borderWidth: 1, borderColor: "#24564d" },
+  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#52c7a5" },
+  liveText: { color: "#8fe0c6", fontSize: 11, fontWeight: "700" },
+  updatedAt: { color: "#7f91a7", fontSize: 11, textAlign: "right" },
   hero: { marginTop: 26, padding: 22, borderRadius: 24, backgroundColor: "#0b1422", borderWidth: 1, borderColor: "#24354b", gap: 14 },
   eyebrow: { color: "#e8b86e", fontSize: 10, letterSpacing: 2, fontWeight: "800" },
   title: { color: "#f6f4ef", fontSize: 30, fontWeight: "800", textAlign: "right", lineHeight: 42 },
