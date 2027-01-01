@@ -290,9 +290,9 @@ async function operationsTasksApi(req,env,url){
   return json({error:"قائمة المهام الدائمة غير متاحة حاليًا."},503);
  }
  let token;
- try{token=await githubAppToken(env,{contents:"read",issues:"read"})}
+ try{token=await githubAppToken(env,{contents:"read"})}
  catch(error){
-  return json({items:[],savedItems,sources:{readme:false,issues:false},discoveryError:"GitHub App يحتاج صلاحية Contents: Read وIssues: Read لتحليل المصادر.",readOnly:true});
+  return json({items:[],savedItems,sources:{readme:false,issues:false},discoveryError:"GitHub App يحتاج صلاحية Contents: Read لقراءة ملفات المصادر.",readOnly:true});
  }
  try{
   const tree=await gh(token,"/repos/ira7al/Zmili/git/trees/main?recursive=1");
@@ -308,11 +308,27 @@ async function operationsTasksApi(req,env,url){
    if(!file||file.encoding!=="base64"||typeof file.content!=="string")return null;
    return {path:item.path,content:new TextDecoder("utf-8",{fatal:true}).decode(unb64(file.content.replaceAll("\n","")))};
   }));
-  const issues=await gh(token,"/repos/ira7al/Zmili/issues?state=open&per_page=50");
   const validDocs=docs.filter(Boolean);
   const rootReadme=validDocs.find(item=>item.path==="README.md");
   if(!rootReadme)throw new Error("root README unavailable");
-  return json({items:buildOpsTaskCandidates("",Array.isArray(issues)?issues:[],validDocs),savedItems,sources:{docs:true,issues:true,docCount:validDocs.length,treeTruncated:!!tree?.truncated},readOnly:true});
+  let issues=[],issuesStatus="unavailable";
+  try{
+   const issueToken=await githubAppToken(env,{issues:"read"});
+   const rows=await gh(issueToken,"/repos/ira7al/Zmili/issues?state=open&per_page=50");
+   issues=Array.isArray(rows)?rows:[];
+   issuesStatus="available";
+  }catch(error){
+   const detail=String(error?.message||error);
+   issuesStatus=/(?:403|404|422|permission|صلاحية)/i.test(detail)?"permission_required":"unavailable";
+   // Keep README/TODO discovery useful when Issues: Read is not granted or GitHub is temporarily unavailable.
+  }
+  return json({
+   items:buildOpsTaskCandidates("",issues,validDocs),
+   savedItems,
+   sources:{docs:true,issues:issuesStatus==="available",issuesStatus,docCount:validDocs.length,treeTruncated:!!tree?.truncated},
+   discoveryError:issuesStatus==="available"?undefined:issuesStatus==="permission_required"?"تم تحليل ملفات README وTODO، لكن جمع GitHub Issues يحتاج صلاحية Issues: Read.":"تم تحليل ملفات README وTODO، لكن تعذر الاتصال بمصدر GitHub Issues مؤقتًا.",
+   readOnly:true
+  });
  }catch(error){
   const status=Number(error?.status)||502;
   if(status===403||status===404)return json({items:[],savedItems,sources:{readme:false,issues:false},discoveryError:"تعذر قراءة GitHub Issues. تأكد من صلاحية Issues: Read للتطبيق.",readOnly:true});
@@ -336,7 +352,7 @@ async function operationsCyclesApi(req,env,url){
   return json({error:"سجل التشغيل لم يبدأ بعد؛ انتظر أول دورة Cron."},503);
  }
 }
-export default{async fetch(req,env,ctx){const url=new URL(req.url);const response=url.pathname==="/ops/cycles"?await operationsCyclesApi(req,env,url):(url.pathname==="/ops/tasks"||url.pathname==="/ops/tasks/import"||url.pathname==="/ops/tasks/approval"||url.pathname==="/ops/tasks/execute")?await operationsTasksApi(req,env,url):await baseWorker.fetch(req,env,ctx);return withSecurityHeaders(await applyDesignSystem(response))},async scheduled(controller,env,ctx){const jobs=[runOperationsCycle(env,{scheduledTime:controller.scheduledTime}),runScheduledOpsDiscovery(env,{scheduledTime:controller.scheduledTime,tokenProvider:()=>githubAppToken(env,{contents:"read",issues:"read"})})];ctx.waitUntil(Promise.allSettled(jobs).then(results=>{for(let i=0;i<results.length;i++){const result=results[i];if(result.status==="rejected")console.error(i===0?"Zmili ops cycle failed":"Zmili scheduled repository discovery failed",String(result.reason?.message||result.reason).slice(0,180));else if(i===1)console.log("Zmili scheduled repository discovery",JSON.stringify(result.value))}}))}};
+export default{async fetch(req,env,ctx){const url=new URL(req.url);const response=url.pathname==="/ops/cycles"?await operationsCyclesApi(req,env,url):(url.pathname==="/ops/tasks"||url.pathname==="/ops/tasks/import"||url.pathname==="/ops/tasks/approval"||url.pathname==="/ops/tasks/execute")?await operationsTasksApi(req,env,url):await baseWorker.fetch(req,env,ctx);return withSecurityHeaders(await applyDesignSystem(response))},async scheduled(controller,env,ctx){const jobs=[runOperationsCycle(env,{scheduledTime:controller.scheduledTime}),runScheduledOpsDiscovery(env,{scheduledTime:controller.scheduledTime,tokenProvider:()=>githubAppToken(env,{contents:"read"}),issuesTokenProvider:()=>githubAppToken(env,{issues:"read"})})];ctx.waitUntil(Promise.allSettled(jobs).then(results=>{for(let i=0;i<results.length;i++){const result=results[i];if(result.status==="rejected")console.error(i===0?"Zmili ops cycle failed":"Zmili scheduled repository discovery failed",String(result.reason?.message||result.reason).slice(0,180));else if(i===1)console.log("Zmili scheduled repository discovery",JSON.stringify(result.value))}}))}};
 
 // تعديل المستودعات: بيشتغل بس لو TOKEN_KEY متضاف. الكتابة على فرع جديد + Pull Request.
 const b64=u=>{let s="";for(const c of u)s+=String.fromCharCode(c);return btoa(s)};
