@@ -131,3 +131,10 @@ Synthetic CI and direct connector calls are not owner-run production acceptance.
 - Owner action: grant/approve only GitHub App `Issues: Read` on the existing installation. Do not widen scopes or share secrets.
 - Next: verify a healthy discovery cycle; refresh/review PR #186; merge only after the permission gate and required review; deploy via protected source-attested workflow; verify exact commit/run markers, binding, 100% traffic and all protected route cases.
 - Objective progress remains 65.0% (26/40). No increase without owner-run acceptance evidence. No secrets, scopes, DNS, production bindings, data, AI policy or signing keys changed in this checkpoint.
+
+
+## Route reconstruction follow-up — 2027-01-01 16:02 UTC
+- The earlier PR #186 branch diverged from current main (16 commits behind) and was not merged.
+- A clean current-main replacement is draft PR #203: https://github.com/ira7al/Zmili/pull/203. It re-applies the authenticated activity route/service binding and tests on main `3907d43290300a56d93428aec210fbc07a0a6249`.
+- CI for PR #203 was queued/in progress at this checkpoint. Do not claim it passed until the actual check runs complete.
+- Permission gate remains GitHub App installation-token HTTP 422; owner must approve minimal `Issues: Read`. Keep draft until that gate and current review/CI are clear.
