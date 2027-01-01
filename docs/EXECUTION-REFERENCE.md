@@ -138,3 +138,9 @@ Synthetic CI and direct connector calls are not owner-run production acceptance.
 - A clean current-main replacement is draft PR #203: https://github.com/ira7al/Zmili/pull/203. It re-applies the authenticated activity route/service binding and tests on main `3907d43290300a56d93428aec210fbc07a0a6249`.
 - CI for PR #203 was queued/in progress at this checkpoint. Do not claim it passed until the actual check runs complete.
 - Permission gate remains GitHub App installation-token HTTP 422; owner must approve minimal `Issues: Read`. Keep draft until that gate and current review/CI are clear.
+
+
+## Activity sync read-only verification — 2027-01-01 16:00 UTC
+- D1 contains 322 `repo_activity` rows and 12 `repo_digest` rows.
+- Latest digest window ended at 16:00:19 UTC, summarizes 23 changed items, records `issues_status=permission_required`, and used Workers AI model `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. This confirms the scheduled activity collection and Arabic digest path are operating for available repository collections.
+- This is distinct from the five-minute operations task-discovery cycle, which remains degraded at 16:00:49 UTC with zero documents scanned due to GitHub App installation-token HTTP 422. Issues collection remains permission-gated.
