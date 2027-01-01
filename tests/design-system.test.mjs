@@ -10,6 +10,8 @@ test("shared design system serves reusable CSS and theme runtime", async () => {
   assert.match(await css.text(), /--zm-accent/);
   assert.match(await js.text(), /zmili-theme/);
   assert.match(DESIGN_SYSTEM_CSS, /prefers-reduced-motion/);
+  assert.match(DESIGN_SYSTEM_CSS, /perspective\(1100px\)/, "authenticated cards should receive cinematic depth");
+  assert.match(DESIGN_SYSTEM_CSS, /\.composer:focus-within/, "the workspace composer should use the shared glowing focus state");
   assert.match(DESIGN_SYSTEM_CSS, /\[dir="ltr"\]/);
   assert.match(DESIGN_SYSTEM_CLIENT, /aria-label/);
   assert.equal(designSystemRoute("/unknown"), null);
