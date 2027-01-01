@@ -86,11 +86,11 @@ test("a claimed task can checkpoint and complete only under its lease", async ()
 test("failed tasks enter bounded retry and redact bearer secrets", async () => {
   const db=fakeDb();
   const q=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{},idempotencyKey:"r2",maxRetries:1,availableAt:1});
-  const t=db.tasks.get(q.task.task_id);Object.assign(t,{status:"running",lease_owner:"worker",lease_expires_at:10000});
-  const retry=await failDurableTask(db,{taskId:t.task_id,workerId:"worker",error:"Bearer secret-token",now:100});
+  const t=db.tasks.get(q.task.task_id),now=Date.now();Object.assign(t,{status:"running",lease_owner:"worker",lease_expires_at:now+10000});
+  const retry=await failDurableTask(db,{taskId:t.task_id,workerId:"worker",error:"Bearer secret-token",now:now+100});
   assert.equal(retry.status,"retry_wait");assert.equal(t.last_error,"Bearer [REDACTED]");
-  Object.assign(t,{status:"running",lease_owner:"worker",lease_expires_at:10000});
-  const dead=await failDurableTask(db,{taskId:t.task_id,workerId:"worker",error:"permanent",now:200});
+  Object.assign(t,{status:"running",lease_owner:"worker",lease_expires_at:now+20000});
+  const dead=await failDurableTask(db,{taskId:t.task_id,workerId:"worker",error:"permanent",now:now+200});
   assert.equal(dead.status,"dead_letter");assert.equal(db.dead.has(t.task_id),true);
 });
 
@@ -104,11 +104,12 @@ test("cancel is owner-scoped", async () => {
 
 test("claim uses an exclusive worker lease and supports due tasks only", async () => {
   const db=fakeDb();
-  const q=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{},idempotencyKey:"claim",availableAt:10});
-  const claimed=await claimNextDurableTask(db,"worker-a",{now:20,leaseMs:10000});
+  const now=Date.now()+1000;
+  const q=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{},idempotencyKey:"claim",availableAt:now});
+  const claimed=await claimNextDurableTask(db,"worker-a",{now:now+10,leaseMs:10000});
   assert.equal(claimed.task_id,q.task.task_id);
-  assert.equal(claimed.lease_expires_at,10020);
-  assert.equal(await claimNextDurableTask(db,"worker-b",{now:21}),null);
+  assert.equal(claimed.lease_expires_at,now+10010);
+  assert.equal(await claimNextDurableTask(db,"worker-b",{now:now+11}),null);
 });
 
 test("expired worker leases are recovered and exhausted work is dead-lettered", async () => {
