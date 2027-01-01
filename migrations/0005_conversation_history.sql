@@ -1,5 +1,6 @@
 -- Per-account durable web conversation history.
--- The runtime also creates this table idempotently for deployments that use lazy schema initialization.
+-- Apply explicitly through the reviewed migration path after backup/restore readiness.
+-- The application request path must never create or alter this schema.
 CREATE TABLE IF NOT EXISTS conversation_history (
   conversation_id TEXT NOT NULL,
   user_id TEXT NOT NULL,
