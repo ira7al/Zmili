@@ -95,3 +95,46 @@ test("scheduled discovery refuses to write under an invalid owner identifier", a
   assert.equal(result.error, "owner_id_not_configured");
   assert.ok(DB.writes.some(write => write.sql.includes("INSERT OR IGNORE INTO ops_discovery_cycles")));
 });
+
+
+test("scheduled discovery imports README tasks when the installation lacks Issues: Read", async () => {
+  const DB = makeDb();
+  const imported = [];
+  const fetchImpl = async (url, options) => {
+    const target = String(url);
+    assert.equal(options.headers.authorization, "Bearer docs-token");
+    if (target.includes("/git/trees/main")) {
+      return jsonResponse({ truncated: false, tree: [
+        { type: "blob", path: "README.md", size: 90 },
+        { type: "blob", path: "TODO.md", size: 40 }
+      ] });
+    }
+    if (target.includes("/contents/README.md")) {
+      return jsonResponse({ encoding: "base64", content: encoded("# Roadmap\n- [ ] Continue from README") });
+    }
+    if (target.includes("/contents/TODO.md")) {
+      return jsonResponse({ encoding: "base64", content: encoded("- [ ] Add permission-aware issue discovery") });
+    }
+    throw new Error("unexpected_url");
+  };
+  const result = await runScheduledOpsDiscovery(
+    { DB, GITHUB_REPO_OWNER_ID: "360656783" },
+    {
+      scheduledTime: 8000,
+      tokenProvider: async () => "docs-token",
+      issuesTokenProvider: async () => { throw new Error("github_http_422"); },
+      fetchImpl,
+      persistCandidates: async (db, owner, candidates) => {
+        imported.push({ owner, candidates });
+        return { imported: candidates.length };
+      }
+    }
+  );
+  assert.equal(result.status, "degraded");
+  assert.equal(result.issuesStatus, "permission_required");
+  assert.equal(result.error, "issues_permission_required");
+  assert.equal(result.documentsScanned, 2);
+  assert.equal(result.candidatesFound, 2);
+  assert.equal(result.tasksImported, 2);
+  assert.equal(imported[0].owner, "github:360656783");
+});
