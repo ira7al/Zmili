@@ -134,8 +134,16 @@ const baseWorker={async fetch(req,env,ctx){
  const mobile=await mobileAuthRoute(req,env,url);if(mobile)return mobile;
  const design=designSystemRoute(path);if(design)return design;
  const app=pwaRoute(path,ICONS);if(app)return app;
- if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nDisallow: /repo\nDisallow: /memory\nDisallow: /approvals\nDisallow: /admin\nDisallow: /agent\nDisallow: /integrations\nDisallow: /permissions\nDisallow: /upgrade\nDisallow: /logout\nDisallow: /callback\nDisallow: /login\nDisallow: /chat\nDisallow: /me\nDisallow: /ai\nDisallow: /telegram\nDisallow: /command-center\nDisallow: /mission\nDisallow: /studio\nSitemap: https://zmili.irahal.online/sitemap.xml\n",{headers:{"content-type":"text/plain;charset=utf-8","cache-control":"public, max-age=3600"}});
+ if(path==="/robots.txt")return new Response("User-agent: *\nAllow: /\nDisallow: /repo\nDisallow: /memory\nDisallow: /approvals\nDisallow: /admin\nDisallow: /agent\nDisallow: /integrations\nDisallow: /permissions\nDisallow: /upgrade\nDisallow: /logout\nDisallow: /callback\nDisallow: /login\nDisallow: /chat\nDisallow: /me\nDisallow: /ai\nDisallow: /telegram\nDisallow: /command-center\nDisallow: /mission\nDisallow: /studio\nDisallow: /activity\nSitemap: https://zmili.irahal.online/sitemap.xml\n",{headers:{"content-type":"text/plain;charset=utf-8","cache-control":"public, max-age=3600"}});
  if(path==="/about"||path==="/platform")return publicSitePage();
+ if(path==="/activity"||path.startsWith("/activity/")){
+  if(req.method!=="GET")return json({error:"method_not_allowed"},405);
+  const u=await session(req,env);
+  if(!u)return go("/login/github");
+  if(!canAccessRepository(u,env,"ira7al/Zmili"))return json({error:"activity_owner_only"},403);
+  if(!env.ACTIVITY)return json({error:"activity_worker_unavailable"},503);
+  return env.ACTIVITY.fetch(req);
+ }
  if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://zmili.irahal.online/</loc></url><url><loc>https://zmili.irahal.online/about</loc></url></urlset>',{headers:{"content-type":"application/xml;charset=utf-8","cache-control":"public, max-age=3600"}});
  if(path==="/")return new Response(HTML,{headers:{"content-type":"text/html;charset=utf-8","x-frame-options":"DENY"}});
  const m=path.match(/^\/(login|callback)\/(github)$/);
