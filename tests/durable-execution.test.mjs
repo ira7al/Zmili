@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { durableRetryDelay, enqueueDurableTask, claimNextDurableTask, saveDurableCheckpoint, completeDurableTask, failDurableTask, recoverExpiredDurableTasks, cancelDurableTask } from "../durable-execution.js";
+import { durableRetryDelay, enqueueDurableTask, claimNextDurableTask, saveDurableCheckpoint, completeDurableTask, failDurableTask, recoverExpiredDurableTasks, cancelDurableTask, deferDurableTask } from "../durable-execution.js";
 
 function fakeDb() {
   const tasks = new Map(), events = [], dead = new Map();
@@ -29,6 +29,7 @@ function fakeDb() {
           }
           if (sql.startsWith("INSERT OR REPLACE INTO durable_task_dead_letters")) { dead.set(p[p.length-1],p);return{meta:{changes:1}}; }
           if (sql.startsWith("INSERT INTO durable_task_events")) { events.push({task_id:p[1],user_id:p[2],type:p[3]});return{meta:{changes:1}}; }
+          if (sql.startsWith("UPDATE durable_tasks SET status='retry_wait',stage=")) { const t=tasks.get(p[3]);if(t&&t.status==="running"&&t.lease_owner===p[4]&&t.lease_expires_at>p[5]){Object.assign(t,{status:"retry_wait",stage:p[0],available_at:p[1],lease_owner:null,lease_expires_at:null,updated_at:p[2]});return{meta:{changes:1}}}return{meta:{changes:0}}; }
           if (sql.startsWith("UPDATE durable_tasks SET status='cancelled'")) { const t=tasks.get(p[1]);if(t&&t.user_id===p[2]&&["queued","retry_wait","running"].includes(t.status)){t.status="cancelled";return{meta:{changes:1}}}return{meta:{changes:0}}; }
           return { meta: { changes: 0 } };
         },
@@ -133,4 +134,17 @@ test("durable queue refuses credentials and oversized payloads", async () => {
     enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{text:"x".repeat(33000)},idempotencyKey:"oversized"}),
     /too large/
   );
+});
+
+test("approval deferral releases the lease without consuming retries", async () => {
+  const db=fakeDb();
+  const q=await enqueueDurableTask(db,{userId:"alice",taskType:"agent.run",payload:{},idempotencyKey:"approval-defer"});
+  const task=db.tasks.get(q.task.task_id),now=Date.now();
+  Object.assign(task,{status:"running",lease_owner:"worker",lease_expires_at:now+10000,retry_count:2});
+  const result=await deferDurableTask(db,{taskId:task.task_id,workerId:"worker",stage:"waiting_approval",availableAt:now+60000,now});
+  assert.equal(result.ok,true);
+  assert.equal(task.status,"retry_wait");
+  assert.equal(task.stage,"waiting_approval");
+  assert.equal(task.retry_count,2);
+  assert.equal(task.lease_owner,null);
 });
