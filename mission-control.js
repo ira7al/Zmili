@@ -1,21 +1,9 @@
 import { redactAuditText, sanitizeAuditDetails } from "./agent-runtime.js";
-const SCHEMA = [
-"CREATE TABLE IF NOT EXISTS missions(mission_id TEXT PRIMARY KEY,user_id TEXT NOT NULL,title TEXT NOT NULL,status TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)",
-"CREATE INDEX IF NOT EXISTS idx_missions_user ON missions(user_id,updated_at DESC)",
-"CREATE TABLE IF NOT EXISTS mission_tasks(task_id TEXT PRIMARY KEY,mission_id TEXT NOT NULL,user_id TEXT NOT NULL,title TEXT NOT NULL,description TEXT NOT NULL,status TEXT NOT NULL,position INTEGER NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)",
-"CREATE INDEX IF NOT EXISTS idx_mission_tasks_owner ON mission_tasks(user_id,mission_id,position)",
-"CREATE TABLE IF NOT EXISTS repair_proposals(proposal_id TEXT PRIMARY KEY,user_id TEXT NOT NULL,run_id TEXT NOT NULL,summary TEXT NOT NULL,evidence_json TEXT NOT NULL,status TEXT NOT NULL,created_at INTEGER NOT NULL,decided_at INTEGER)",
-"CREATE INDEX IF NOT EXISTS idx_repair_proposals_owner ON repair_proposals(user_id,status,created_at DESC)",
-"CREATE UNIQUE INDEX IF NOT EXISTS idx_repair_proposals_owner_run ON repair_proposals(user_id,run_id)",
-"CREATE TABLE IF NOT EXISTS usage_ledger(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,run_id TEXT NOT NULL UNIQUE,provider TEXT NOT NULL,model TEXT,input_tokens INTEGER NOT NULL,output_tokens INTEGER NOT NULL,total_tokens INTEGER NOT NULL,estimated_cost_usd REAL,created_at INTEGER NOT NULL)",
-"CREATE INDEX IF NOT EXISTS idx_usage_owner ON usage_ledger(user_id,created_at DESC)",
-"CREATE TABLE IF NOT EXISTS sandbox_runs(sandbox_id TEXT PRIMARY KEY,user_id TEXT NOT NULL,name TEXT NOT NULL,status TEXT NOT NULL,input_json TEXT NOT NULL,result_json TEXT NOT NULL,created_at INTEGER NOT NULL)"
-];
 const ready = new WeakMap();
 async function init(db) {
  if (!db) throw new TypeError("D1 binding required");
  if (ready.has(db)) return ready.get(db);
- const p = (async()=>{ for (const sql of SCHEMA) await db.prepare(sql).run(); })();
+ const p = (async()=>{ for (const table of ["missions","mission_tasks","repair_proposals","usage_ledger","sandbox_runs"]) await db.prepare("SELECT 1 FROM "+table+" LIMIT 0").run(); })();
  ready.set(db,p);
  try { await p; } catch(e) { ready.delete(db); throw e; }
 }
