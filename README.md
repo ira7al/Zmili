@@ -273,3 +273,10 @@ No GitHub App permission, secret, DNS, production binding, production route, D1 
 - A fresh read-only D1 query confirms `repo_activity=322` and `repo_digest=12`.
 - Latest digest window ended at 16:00:19 UTC, contains 23 changed items, reports `issues_status=permission_required`, and records Workers AI model `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. This is evidence that the hourly activity sync and Arabic digest generation are functioning for available branches/commits/pull requests; Issues collection remains unavailable due to the missing permission.
 - Keep this separate from the five-minute `ops_discovery_cycles`: its latest 16:00:49 UTC cycle remains degraded with zero documents scanned because GitHub App installation-token creation requests a permission not granted to the installation.
+
+
+### Permission-resilient discovery follow-up — 2027-01-01 16:06 UTC
+- A code-level cause was identified: scheduled and interactive task discovery requested `Contents: Read` and `Issues: Read` together in one installation token. A missing Issues permission therefore blocked README scanning too.
+- Draft PR #204 splits the scopes: scan bounded README/CHANGELOG/TODO/FIXME documents using a Contents-only token, then request an Issues-only token separately. If Issues: Read is not granted, document-derived proposals can still be saved while the cycle is explicitly marked partial/degraded.
+- PR #204 also adds synthetic tests for the missing-permission path. CI was running at this checkpoint; no pass or merge is claimed.
+- This is a proposed fix only until PR #204 passes review and is merged. It does not grant or request broader permissions.
