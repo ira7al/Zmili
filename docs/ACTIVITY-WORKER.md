@@ -72,3 +72,7 @@ A read-only D1 inspection of the latest eight ops_discovery_cycles records on 20
 - D1 contains 322 `repo_activity` rows and 12 `repo_digest` rows.
 - Latest digest window ended at 16:00:19 UTC, summarizes 23 changed items, records `issues_status=permission_required`, and used Workers AI model `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. This confirms the scheduled activity collection and Arabic digest path are operating for available repository collections.
 - This is distinct from the five-minute operations task-discovery cycle, which remains degraded at 16:00:49 UTC with zero documents scanned due to GitHub App installation-token HTTP 422. Issues collection remains permission-gated.
+
+
+## Post-merge status — 2027-01-01 16:16 UTC
+PR #203 has merged into `main` at `3fe3b8f47c0ce367e02c528867b49d8d6d6fa659`. Source now delegates authenticated owner-only `/activity` requests to the private `zmili-activity` service through the `ACTIVITY` binding. This is not live in production yet: Cloudflare still serves the prior `smart-agent` version without the outgoing binding. Production activation must use the protected source-attested workflow and pass its source/run marker, binding, smoke-test and 100%-traffic checks.

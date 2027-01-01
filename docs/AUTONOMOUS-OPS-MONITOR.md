@@ -52,3 +52,11 @@ Draft PR #204 separates the read-only GitHub App token requests: Contents-only f
 - PR #204 head `3f45ef91ac6e95529d1464084ce0f30844a42376`: all five checks passed (Workers Builds, Worker Validation, Agent Core, AI Router/test and Mobile). It remains draft and unmerged.
 - PR #203 head `29356ce98ae28cc939ae240408da7af3bd997b1d`: all five checks passed, including authenticated activity route tests. It remains draft and unmerged.
 - PR #202 contains the documentation refresh and is open; no PR has been merged or production deployment initiated during this continuation.
+
+
+## Post-merge handoff — 2027-01-01 16:16 UTC
+- PR #204 is merged at current main source `3fe3b8f47c0ce367e02c528867b49d8d6d6fa659`; document-based task discovery uses Contents-only access, then independently attempts Issues-only collection.
+- Missing Issues permission is now a partial/degraded source status rather than a reason to stop README/TODO scanning.
+- PR #203 is merged; the owner-only activity route and service binding are in source but not yet deployed to production.
+- The five PR checks passed; post-merge main CI and Pages publication are running.
+- Production activation still requires the manual source-attested workflow on main with `confirm_production=deploy` and the protected production environment approval.

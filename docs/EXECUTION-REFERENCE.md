@@ -156,3 +156,13 @@ Synthetic CI and direct connector calls are not owner-run production acceptance.
 - PR #204 head `3f45ef91ac6e95529d1464084ce0f30844a42376`: all five checks passed (Workers Builds, Worker Validation, Agent Core, AI Router/test and Mobile). It remains draft and unmerged.
 - PR #203 head `29356ce98ae28cc939ae240408da7af3bd997b1d`: all five checks passed, including authenticated activity route tests. It remains draft and unmerged.
 - PR #202 contains the documentation refresh and is open; no PR has been merged or production deployment initiated during this continuation.
+
+
+## Post-merge production release checkpoint — 2027-01-01 16:16 UTC
+- PR #202, #204 and #203 are merged into `main`; current source commit: `3fe3b8f47c0ce367e02c528867b49d8d6d6fa659`.
+- PR #203 provides the authenticated owner-only `/activity` route and `ACTIVITY -> zmili-activity` service binding in source.
+- PR #204 separates Contents-only document scanning from Issues-only collection. Missing Issues permission no longer blocks README/TODO proposals; the cycle remains explicitly partial/degraded.
+- All five CI checks passed on both PR heads. Post-merge main CI/Pages publication are running.
+- Cloudflare read-only diagram still shows the previous `smart-agent` deployment with no outgoing `ACTIVITY` binding. The route is not yet live in production.
+- Production deploy is manual and source-attested: run `Deploy Zmili production (source-attested)` from `main`, set `confirm_production=deploy`, and satisfy the `production` environment approval/credentials. Never substitute direct Cloudflare upload.
+- Only claim completion after the workflow verifies both Worker source/run markers, `ACTIVITY` binding, smoke tests and 100% traffic.
