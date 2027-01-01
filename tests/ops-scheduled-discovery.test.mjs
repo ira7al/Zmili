@@ -138,3 +138,33 @@ test("scheduled discovery imports README tasks when the installation lacks Issue
   assert.equal(result.tasksImported, 2);
   assert.equal(imported[0].owner, "github:360656783");
 });
+
+
+test("scheduled discovery labels transient Issues API failures separately from missing permission", async () => {
+  const DB = makeDb();
+  const result = await runScheduledOpsDiscovery(
+    { DB, GITHUB_REPO_OWNER_ID: "360656783" },
+    {
+      scheduledTime: 9000,
+      tokenProvider: async () => "docs-token",
+      issuesTokenProvider: async () => "issues-token",
+      fetchImpl: async (url) => {
+        const target = String(url);
+        if (target.includes("/git/trees/main")) return jsonResponse({ tree: [
+          { type: "blob", path: "README.md", size: 40 }
+        ] });
+        if (target.includes("/contents/README.md")) {
+          return jsonResponse({ encoding: "base64", content: encoded("- [ ] Preserve document discovery") });
+        }
+        if (target.includes("/issues?")) return new Response("temporary failure", { status: 503 });
+        throw new Error("unexpected_url");
+      },
+      persistCandidates: async (db, owner, candidates) => ({ imported: candidates.length })
+    }
+  );
+  assert.equal(result.status, "degraded");
+  assert.equal(result.issuesStatus, "unavailable");
+  assert.equal(result.error, "issues_collection_unavailable");
+  assert.equal(result.documentsScanned, 1);
+  assert.equal(result.tasksImported, 1);
+});
