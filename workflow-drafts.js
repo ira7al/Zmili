@@ -1,7 +1,3 @@
-const SCHEMA = [
-  "CREATE TABLE IF NOT EXISTS workflow_drafts(draft_id TEXT PRIMARY KEY,user_id TEXT NOT NULL,name TEXT NOT NULL,definition_json TEXT NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL)",
-  "CREATE INDEX IF NOT EXISTS idx_workflow_drafts_owner_updated ON workflow_drafts(user_id,updated_at DESC)"
-];
 const ready = new WeakMap();
 const ALLOWED_STEPS = new Set(["research","code","analysis","test","security","approval"]);
 const json = (data,status=200) => new Response(JSON.stringify(data), {
@@ -11,7 +7,7 @@ const json = (data,status=200) => new Response(JSON.stringify(data), {
 async function init(db) {
   if (!db) throw new TypeError("D1 binding required");
   if (ready.has(db)) return ready.get(db);
-  const pending = (async()=>{ for (const sql of SCHEMA) await db.prepare(sql).run(); })();
+  const pending = (async()=>{ await db.prepare("SELECT 1 FROM workflow_drafts LIMIT 0").run(); })();
   ready.set(db,pending);
   try { await pending; } catch (error) { ready.delete(db); throw error; }
 }
