@@ -4,6 +4,7 @@ import { parseAllowedAuditBaseUrl } from "../release-audit-policy.js";
 
 test("accepts only the exact HTTPS production and staging origins", () => {
   assert.equal(parseAllowedAuditBaseUrl("https://zmili.irahal.online"), "https://zmili.irahal.online");
+  assert.equal(parseAllowedAuditBaseUrl("https://zmili.irahal.online:443/"), "https://zmili.irahal.online");
   assert.equal(parseAllowedAuditBaseUrl("https://smart-agent-staging.ira9al.workers.dev/"), "https://smart-agent-staging.ira9al.workers.dev");
 });
 
