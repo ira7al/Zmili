@@ -50,3 +50,34 @@ This file is an evidence ledger, not a declaration that the listed checks passed
 - [ ] Production APK signed with the original key and update compatibility; Android Expo sign-in/restore/revoke on device.
 
 The production home and PWA manifest returned HTTP 200; unauthenticated dashboard routes redirected to GitHub sign-in. These checks do not constitute a completed owner OAuth session. Aggregate D1 counts are not acceptance evidence for CRUD, session persistence or tenant isolation. Objective progress remains **65.0% (26/40)** until real-user/device evidence is recorded.
+
+
+## ZMILI V5 live continuation — 2027-01-02
+
+### Verified source and CI
+- [x] PR #235 merged as `932a2298ccbd491fc6d7ec2144cd3ccdbfb20e52`; Agent Core run #502, Worker Validation run #583, and Pages run #36 succeeded on the merge commit.
+- [x] Added mobile CSS regression coverage in PR #236 and merged as `90da13f8c13fbca7ec68f2c220680da4e1c21d69`. Agent Core and Worker Validation checks passed on PR head `636d52a7c4a1db34974d24e81ef39e92bde311fb`; the Agent Core job reported 276 tests passed and zero failures.
+- [x] Current main HEAD at this checkpoint: `90da13f8c13fbca7ec68f2c220680da4e1c21d69`.
+- [x] Repository remains PUBLIC; no visibility change was made.
+
+### Discovery and database evidence
+- [x] Production discovery cycles are healthy and repeatedly scan 4 documents / find 5 candidates.
+- [x] All five candidates already exist once in `ops_tasks` as `proposed`; the table has a unique constraint on `(user_id,source,source_id)`. Recent `tasks_imported=0` cycles are idempotent duplicate skips, not evidence of a failed first import.
+- [x] No task approval was bypassed and no proposed task was executed.
+- [x] Production D1 contains 37 application tables; staging contains 35. The only production-only schema objects are `repo_activity`, `repo_digest`, and `idx_repo_activity_updated`, supplied by migration `0006_repo_activity.sql` for the production-only Activity Worker. Remaining schema-definition differences are formatting-only; no destructive synchronization was performed.
+- [x] Production backup object was found in private R2 with the expected size (453,785 bytes) and ETag (`1e376dd07c7204e59ff038049692b560`). This proves object presence, not a completed isolated restore drill.
+
+### Runtime and durable execution
+- [x] Staging Worker `smart-agent-staging` is deployed at 100% traffic from staging commit `baec48cf86d9e1856203448a04c1a402179956b6`, run `53190046737`; it uses staging D1, `AI_ROUTER_MODE=mock`, and `AI_DATA_POLICY=deny`.
+- [x] Production `smart-agent` version `f733ef2b-d2e7-49ff-8fd6-4d32dc714a5e` reports build commit `09ccb86629c2aeb427ef87a29a2ba23f2194dde2`, which is 18 commits behind main at the time of comparison. Production is therefore not source-attested to current main.
+- [x] Durable execution code and automated tests cover idempotent enqueue, exclusive leases, checkpoints, retry/backoff, dead-lettering, lease recovery, cancellation, secret rejection, and owner isolation.
+- [ ] Live Production durable queue lifecycle is not yet proven: the current production queue and dead-letter tables contain no records.
+- [ ] Activity Worker source marker is absent from its Wrangler configuration; add an immutable build commit/run marker before claiming full source attestation.
+
+### Blockers and owner-only acceptance
+- [ ] Main and staging branches are both reported by GitHub as unprotected. The connected GitHub integration cannot read or modify branch protection (admin endpoint returned HTTP 403); no protection change was made.
+- [ ] PR #236 is merged; no additional test-only PR is pending from this checkpoint.
+- [ ] Production deployment remains gated by the repository's `workflow_dispatch` inputs: `confirm_production=deploy`, `confirm_backup_restore=verified`, and `apply_schema_migrations=apply`. The backup object is present, but an isolated restore drill was not independently verified and the deployment workflow was not dispatched.
+- [ ] Android/PWA install and offline acceptance, original-key APK signing/update compatibility, real OAuth persistence/logout, two-account memory/approval isolation, real Telegram reply, owner-authenticated repository mutations, and end-to-end multi-agent live execution remain unverified.
+
+This checkpoint records observed state only. It does not mark the overall ZMILI Autonomous AI Operating System complete or increase the previously recorded real-user/device acceptance score.
