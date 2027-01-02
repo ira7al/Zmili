@@ -2,6 +2,15 @@
 name: Build ZMILI APK (test artifact)
 on:
   workflow_dispatch:
+    inputs:
+      build_type:
+        description: "APK type"
+        required: true
+        type: choice
+        options:
+          - debug
+          - release
+        default: debug
 
 permissions:
   contents: read
@@ -102,7 +111,18 @@ jobs:
           }
           JAVA
 
-      - name: Build and sign test APK
+      - name: Validate release signing secrets
+        if: inputs.build_type == 'release'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" && test -n "$KEYSTORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD" || { echo "Missing one or more Android signing secrets"; exit 1; }
+
+      - name: Build APK
         shell: bash
         run: |
           set -euo pipefail
@@ -128,7 +148,7 @@ jobs:
       - name: Upload test artifact
         uses: actions/upload-artifact@v4
         with:
-          name: zmili-debug-apk
-          path: artifacts/zmili-debug.apk
+          name: zmili-${{ inputs.build_type }}-apk
+          path: artifacts/*.apk
           if-no-files-found: error
           retention-days: 7
