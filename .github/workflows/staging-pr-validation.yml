@@ -32,6 +32,11 @@ jobs:
 
       - name: Test staging environment isolation
         run: node --test tests/staging-config.test.mjs
+      - name: Test isolated guest session security primitives
+        run: node --check guest-sessions.js && node --test tests/guest-sessions.test.mjs
+
+      - name: Test guest session and isolated guest chat API
+        run: node --check guest-session-api.js && node --test tests/guest-session-api.test.mjs
 
       - name: Validate staging Worker bundles without deployment
         run: |
