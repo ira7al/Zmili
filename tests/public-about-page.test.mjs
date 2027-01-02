@@ -35,7 +35,7 @@ test("sitemap lists the public about page while robots leaves it crawlable", asy
 });
 
 test("workspace splash keeps its native GitHub sign-in anchor and existing neural logo", async () => {
-  const response = await worker.fetch(new Request("https://zmili.irahal.online/"), {}, {});
+  const response = await worker.fetch(new Request("https://zmili.irahal.online/app"), {}, {});
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /<a id="splash" href="\/login\/github"[^>]*aria-label="ابدأ استخدام زميلي"[^>]*>/);
