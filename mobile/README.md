@@ -2,6 +2,8 @@
 
 This is the native Android/iOS client for the existing Zmili Cloudflare Worker. It uses the same application identity as the existing Android package: `online.irahal.zmili`.
 
+The native client follows the official ZMILI identity: purple `#171043`, coral `#ff7a8a`, mint `#6ff2c8`, lilac `#a99bff`, and Alexandria typography. Arabic RTL and English LTR are switchable, as are light and dark themes. Theme/language preferences are stored locally in SecureStore; they are not account secrets.
+
 ## Authentication design
 
 1. The app creates an unpredictable state and a PKCE verifier/challenge.
@@ -30,4 +32,4 @@ The Android package and iOS bundle identifier are both `online.irahal.zmili`. Be
 
 ## Current scope
 
-The first native slice provides GitHub sign-in, secure session restore/revocation and a live dashboard summary sourced from the existing agent, approval, memory and integration APIs. Further screens and device acceptance remain staged work.
+The first native slice provides GitHub sign-in, secure session restore/revocation and a live dashboard summary sourced from the existing agent, approval, memory and integration APIs. The official visual system, Alexandria font, RTL/LTR switch, light/dark theme and reduced-motion support are now part of this slice. Further feature screens and real-device acceptance remain staged work.
