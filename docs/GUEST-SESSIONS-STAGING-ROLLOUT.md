@@ -11,7 +11,7 @@
 - Migration `0009_guest_sessions.sql` was applied additively to the staging D1 only after the verified backup/restore.
 - Post-migration verification confirmed all four guest tables and both indexes exist and contain zero rows.
 - Staging E2E acceptance passed in [run 53307833818](https://github.com/ira7al/Zmili/actions/runs/53307833818): secure cookie/session lifecycle, same-origin enforcement, preview chat/history, two-session isolation, fail-closed session token quota, revocation, and no live AI. The workflow removed all synthetic guest rows and verified all four guest tables were empty.
-- Guest sessions were temporarily enabled for that one Staging-only E2E run, then disabled again in the follow-up staging deploy. The deployed staging Worker remains bound only to the staging D1 UUID; `AI_ROUTER_MODE=mock`, `AI_DATA_POLICY=deny`, and `GUEST_SESSIONS_ENABLED` is unset (disabled by default).
+- Guest sessions were temporarily enabled for that one Staging-only E2E run, then disabled again in the follow-up staging deploy. The deployed staging Worker remains bound only to the staging D1 UUID; `AI_ROUTER_MODE=mock`, `AI_DATA_POLICY=deny`, and `GUEST_SESSIONS_ENABLED=false` is explicit (disabled by default; required because `keep_vars=true` retains previous Worker vars).
 - No Production database, Worker, secret, flag, DNS or traffic was changed.
 
 ## Current safety state
