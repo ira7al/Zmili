@@ -35,3 +35,14 @@ test("unconfigured and handoff integrations are reported honestly", () => {
   assert.equal(items.find((item) => item.id === "app-developer").status, "handoff_only");
   assert.equal(items.find((item) => item.id === "web-developer").status, "handoff_only");
 });
+
+
+test("integration cards expose a working action that opens the assistant setup task", async () => {
+  const { integrationsPage } = await import("../connectors.js");
+  const response = integrationsPage();
+  const html = await response.text();
+  assert.match(html, /استخدم المساعدة في زميلي/);
+  assert.match(html, /ابدأ إعداد الخدمة/);
+  assert.match(html, /location\.href="\/\?task=connectors"/);
+  assert.match(html, /action\.addEventListener\("click"/);
+});

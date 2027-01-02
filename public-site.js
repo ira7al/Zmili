@@ -74,6 +74,15 @@ const rings=st>=6?3:2;for(let k=0;k<rings;k++){ctx.beginPath();ctx.ellipse(cx,cy
 function onScroll(){scroll=scrollY;activeStage=stage();document.body.dataset.stage=activeStage}addEventListener("resize",resize,{passive:true});addEventListener("scroll",onScroll,{passive:true});addEventListener("pointermove",e=>{pointer.x=e.clientX/Math.max(1,w);pointer.y=e.clientY/Math.max(1,h)},{passive:true});resize();onScroll();if(ctx&&!reduce)raf=requestAnimationFrame(draw);else document.body.classList.add("no-webgl");
 const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in")}),{threshold:.12});document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
 const menu=document.getElementById("menuToggle"),links=document.getElementById("navLinks");menu?.addEventListener("click",()=>{const open=links.classList.toggle("open");menu.setAttribute("aria-expanded",String(open))});links?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");menu?.setAttribute("aria-expanded","false")}));
+const cardDestinations={platform:"/command-center",execution:"/command-center",ecosystem:"/command-center",agents:"/command-center",integrations:"/integrations",projects:"/command-center",memory:"/memory",operations:"/mission-control",capabilities:"/command-center"};
+document.querySelectorAll(".card,.cap,.role,.guard,.flow-step,.project-panel").forEach(card=>{
+ const section=card.closest("section"),destination=section&&cardDestinations[section.id];
+ if(!destination||card.matches("a,button")||card.querySelector("a,button"))return;
+ card.classList.add("zmili-action-card");card.style.cursor="pointer";card.tabIndex=0;card.setAttribute("role","link");card.setAttribute("aria-label",(card.querySelector("h3")?.textContent||card.textContent.trim()).slice(0,120));
+ const activate=()=>{location.assign(destination)};
+ card.addEventListener("click",e=>{if(e.target.closest("a,button,input,select,textarea"))return;activate()});
+ card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate()}});
+});
 const toggle=document.getElementById("langToggle");root.lang="ar";root.dir="rtl";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.innerHTML=el.dataset.ar);if(toggle)toggle.textContent="English";toggle?.addEventListener("click",()=>{lang=lang==="en"?"ar":"en";root.lang=lang;root.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-en][data-ar]").forEach(el=>el.innerHTML=el.dataset[lang]);toggle.textContent=lang==="en"?"العربية":"English";document.title=lang==="en"?"Zmili — Your AI. Your Team. Your Future.":"زميلي — زميلك اللي بيفهمك"});
 
 import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js").then(THREE=>{
