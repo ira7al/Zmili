@@ -50,7 +50,7 @@ export async function readGuestSession(request, env, { now = Date.now() } = {}) 
   const row = await env.DB.prepare(
     "SELECT token_hash, expires_at, revoked_at FROM guest_sessions WHERE token_hash = ?"
   ).bind(tokenHash).first();
-  if (!row || row.revoked_at !== null || Number(row.expires_at) <= now) return null;
+  if (!row || row.revoked_at != null || Number(row.expires_at) <= now) return null;
   await env.DB.prepare("UPDATE guest_sessions SET last_seen_at = ? WHERE token_hash = ? AND revoked_at IS NULL AND expires_at > ?")
     .bind(now, tokenHash, now).run();
   return { sessionHash: tokenHash, expiresAt: Number(row.expires_at) };
