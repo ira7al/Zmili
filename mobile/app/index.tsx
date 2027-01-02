@@ -413,7 +413,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle={theme === "dark" ? "light-content" : "dark-content"} backgroundColor={palette.bg} />
+      <StatusBar barStyle={theme === "dark" ? "light-content" : "dark-content"} />
       <ScrollView
         contentContainerStyle={[styles.container, { direction }]}
         refreshControl={session ? <RefreshControl refreshing={refreshing} onRefresh={() => { void refresh(); }} tintColor={palette.coral} colors={[palette.coral]} /> : undefined}
