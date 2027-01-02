@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { applyDesignSystem, designSystemRoute, DESIGN_SYSTEM_CSS, DESIGN_SYSTEM_CLIENT } from "../design-system.js";
 
 test("shared design system serves reusable CSS and theme runtime", async () => {
@@ -48,4 +49,17 @@ test("mobile workspace CSS preserves scrollable viewport and navigation", () => 
   assert.ok(DESIGN_SYSTEM_CSS.includes("overscroll-behavior:contain"));
   assert.ok(DESIGN_SYSTEM_CSS.includes(".content{min-height:calc(100dvh - 62px)"));
   assert.ok(DESIGN_SYSTEM_CSS.includes(".composer-wrap{position:sticky;bottom:0;z-index:40}"));
+});
+
+test("approved landing page and workspace share the same purple identity", () => {
+  const landing = readFileSync(new URL("../landing-page.js", import.meta.url), "utf8");
+  assert.match(landing, /<body class="cosmic-landing">/);
+  assert.match(landing, /--bg:#171043/);
+  assert.match(landing, /--hot:#ff7a8a/);
+  assert.match(landing, /href="\\/app"/);
+  assert.match(DESIGN_SYSTEM_CSS, /:root\\[data-theme="light"\\][\\s\\S]*?--zm-bg:#f3efff/);
+  assert.match(DESIGN_SYSTEM_CSS, /:root\\[data-theme="dark"\\][\\s\\S]*?--zm-bg:#171043/);
+  assert.match(DESIGN_SYSTEM_CSS, /linear-gradient\\(125deg,var\\(--zm-accent\\),var\\(--zm-accent-hover\\)\\)/);
+  assert.match(DESIGN_SYSTEM_CSS, /body\\.cosmic-landing #zmili-global-theme-toggle\\{display:none!important\\}/);
+  assert.match(DESIGN_SYSTEM_CLIENT, /document\\.body\\.classList\\.contains\\("cosmic-landing"\\)/);
 });
