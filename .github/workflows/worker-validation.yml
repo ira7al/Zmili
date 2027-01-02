@@ -112,6 +112,8 @@ jobs:
         run: node --test tests/staging-config.test.mjs
       - name: Test shared responsive design system and theme runtime
         run: node --check design-system.js && node --test tests/design-system.test.mjs
+      - name: Test root guest landing, particle morphs and low-memory fallback
+        run: node --check landing-page.js && node --test tests/landing-page.test.mjs
       - name: Test production acceptance evidence gates
         run: node --test tests/acceptance-gates.test.mjs
       - name: Test phase 1 acceptance baseline and evidence boundaries
