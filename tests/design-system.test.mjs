@@ -36,6 +36,7 @@ test("design system decorates HTML responses while preserving status and headers
   assert.equal(result.headers.get("x-test"), "preserved");
   assert.match(html, /id="zmili-design-system"/);
   assert.match(html, /design-system-client\.js/);
+  assert.match(html, /family=Alexandria/, "HTML surfaces without Alexandria should load the shared brand font");
   assert.equal((html.match(/zmili-design-system/g) || []).length, 1);
 });
 
