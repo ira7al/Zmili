@@ -32,6 +32,8 @@ jobs:
 
       - name: Test staging environment isolation
         run: node --test tests/staging-config.test.mjs
+      - name: Validate guest staging E2E script when present
+        run: if [ -f scripts/guest-staging-e2e.mjs ]; then node --check scripts/guest-staging-e2e.mjs; fi
       - name: Test isolated guest session security primitives
         run: |
           if [ -f guest-sessions.js ]; then
