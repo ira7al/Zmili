@@ -43,6 +43,6 @@ test("integration cards expose a working action that opens the assistant setup t
   const html = await response.text();
   assert.match(html, /استخدم المساعدة في زميلي/);
   assert.match(html, /ابدأ إعداد الخدمة/);
-  assert.match(html, /location\.href="\/?task=connectors"/);
+  assert.match(html, /location\.href="\/\?task=connectors"/);
   assert.match(html, /action\.addEventListener\("click"/);
 });
