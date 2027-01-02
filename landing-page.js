@@ -30,12 +30,12 @@ a{text-shadow:none}
 </head>
 <body class="cosmic-landing">
 <canvas id="c" aria-hidden="true"></canvas>
-<header><span>زميلي</span><a href="/app">ابدأ كضيف</a></header>
+<header><span>زميلي</span><a href="/app">افتح مساحة العمل</a></header>
 <main>
 <section><h1>زميلك اللي<br>بيفهمك</h1><p>اسأل بالعربي أو بالعامية، وزميلي يرد عليك ويكمل معاك لحد ما الشغل يخلص.</p></section>
 <section><h2>ذاكر وافهم</h2><p>ابعت الدرس أو الملف، واطلب شرح أبسط أو أسئلة تختبر بيها نفسك.</p></section>
 <section><h2>اشتغلوا سوا</h2><p>رسايل، خطط، أفكار وأكواد. إنت تقول الهدف وهو يساعدك توصله.</p></section>
-<section id="start"><h2>جرّبه من غير حساب</h2><p>ادخل كضيف واسأل أول سؤال. ولما يعجبك اعمل حساب وقت ما تحب.</p><a href="/app">افتح المحادثة</a></section>
+<section id="start"><h2>ابدأ محادثتك</h2><p>افتح مساحة العمل وسجّل دخولك بأمان عشان تبدأ تستخدم زميلي وتحفظ شغلك.</p><a href="/app">افتح مساحة العمل</a></section>
 </main>
 <script type="module">
 const canvas=document.getElementById("c");
