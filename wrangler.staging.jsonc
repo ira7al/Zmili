@@ -10,7 +10,6 @@
     "GITHUB_REPO_OWNER_ID": "360656783",
     "AI_ROUTER_MODE": "mock",
     "AI_DATA_POLICY": "deny",
-    "GUEST_SESSIONS_ENABLED": "true",
     "GUEST_AI_ENABLED": "false",
     "GUEST_AI_DATA_POLICY": "deny",
     "ZMILI_ENV": "staging"
