@@ -3,7 +3,7 @@ const PAGE = String.raw`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b14">
+<meta name="theme-color" content="#171043">
 <meta name="description" content="Zi Music Studio — مساحة مستقلة لصناعة الموسيقى بالذكاء الاصطناعي داخل منظومة زميلي.">
 <title>Zi Music Studio · Zmili</title>
 <style>
@@ -28,6 +28,27 @@ h1{font-size:clamp(36px,6vw,66px);line-height:1.08;letter-spacing:-.055em;margin
 footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
 @media(max-width:760px){.shell{width:min(100% - 24px,600px);padding-top:12px}.hero{grid-template-columns:1fr;gap:10px;padding:25px 20px}.visual{min-height:210px;grid-row:1}.disc{width:170px}.cards{grid-template-columns:1fr}.card{min-height:160px}.section-head{align-items:flex-start;flex-direction:column}.lead{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+/* Zmili official brand alignment */
+:root{--bg:#171043;--surface:#21185e;--surface2:#29216f;--ink:#f6f3ff;--muted:#c4bdec;--line:rgba(196,189,236,.22);--violet:#a99bff;--cyan:#6ff2c8;--amber:#ff7a8a;--radius:24px}
+body{font-family:"Alexandria",system-ui,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 75% 0%,#a99bff24,transparent 42%),radial-gradient(ellipse at 8% 55%,#6ff2c81c,transparent 38%),var(--bg);color:var(--ink)}
+.hero{border-color:#a99bff55;background:linear-gradient(130deg,#21185eee,#171043ee);box-shadow:0 28px 90px #08042388}
+.eyebrow,.card .open{color:var(--cyan)}
+.gradient{background-image:linear-gradient(100deg,var(--amber),var(--violet),var(--cyan))}
+.lead,.pill{color:#d8d2f5}
+.btn{background:linear-gradient(110deg,#ff7a8a,#a99bff);color:#21185e;box-shadow:0 10px 30px #ff7a8a24}
+.btn.secondary{background:#ffffff0a;color:var(--ink);border-color:var(--line)}
+.brandmark{border-color:#a99bff88;color:var(--cyan);background:linear-gradient(145deg,#a99bff22,#6ff2c822);box-shadow:0 0 34px #6ff2c822}
+.disc{background:repeating-radial-gradient(circle,#21185e 0 5px,#332a7d 6px 7px,#171043 8px 13px);border-color:#a99bff88;box-shadow:0 0 55px #a99bff33,0 0 100px #6ff2c922}
+.disc:before{background:radial-gradient(circle at 35% 30%,#fff,var(--cyan) 18%,#a99bff 60%,#171043)}
+.wave i{background:linear-gradient(var(--violet),var(--cyan))}
+.pill{background:#ffffff0a;border-color:var(--line)}
+.card{background:linear-gradient(145deg,#29216f,#21185e);border-color:var(--line)}
+.card:hover{border-color:#6ff2c888}
+.icon{background:#a99bff22;color:var(--cyan)}
+.notice{border-color:#ff7a8a55;background:#ff7a8a12;color:#e7e1ff}
+.notice strong{color:#ff9baa}
+.back{border-color:var(--line);color:var(--muted)}
+footer{border-color:var(--line);color:var(--muted)}
 </style>
 </head>
 <body>
