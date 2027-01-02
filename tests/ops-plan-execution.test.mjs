@@ -88,6 +88,11 @@ test("plan approval rejects protected paths and path traversal", async () => {
   await assert.rejects(()=>requestOpsPlanApproval(db,"owner-1","task-1",{...plan,files:[{path:"wrangler.jsonc",content:"{}"}]},1000),/محمي/);
   await assert.rejects(()=>requestOpsPlanApproval(db,"owner-1","task-1",{...plan,files:[{path:"docs/../secrets.js",content:"x"}]},1000),/مسار/);
   await assert.rejects(()=>requestOpsPlanApproval(db,"owner-1","task-1",{...plan,files:[{path:"docs/config.js",content:"const api_key = \"ghp_abcdefghijklmnopqrstuvwxyz123456\";"}]},1000),/سر أو مفتاح/);
+  for (const path of ["src/auth.js","src/security.mjs","nested/permissions.js","lib/repo-access.cjs","src/mobile-auth.js","src/github-app-key.js",".github/workflows/deploy.yml","config/wrangler.json","nested/.env.production","docs/private-key.md"]) {
+    await assert.rejects(() => requestOpsPlanApproval(db,"owner-1","task-1",{...plan,files:[{path,content:"safe text"}]},1000), /محمي/);
+  }
+  const allowed = await requestOpsPlanApproval(db,"owner-1","task-1",{...plan,files:[{path:"src/features/notes-search.js",content:"export const ok = true;"}]},1000);
+  assert.equal(allowed.payload.files[0].path,"src/features/notes-search.js");
 });
 
 test("approved immutable plan creates a GitHub branch and PR, never merges or deploys", async () => {

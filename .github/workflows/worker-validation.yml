@@ -114,6 +114,8 @@ jobs:
         run: node --check design-system.js && node --test tests/design-system.test.mjs
       - name: Test production acceptance evidence gates
         run: node --test tests/acceptance-gates.test.mjs
+      - name: Test phase 1 acceptance baseline and evidence boundaries
+        run: node --test tests/acceptance-phase-one.test.mjs
       - name: Test PWA offline fallback and cache isolation
         run: node --test tests/pwa-offline.test.mjs
       - name: Test OAuth state and session lifecycle
@@ -132,6 +134,8 @@ jobs:
         run: node --test tests/agent-user-identity-boundary.test.mjs
       - name: Test shared HTTP security headers and OAuth cookie preservation
         run: node --test tests/worker-security-headers.test.mjs
+      - name: Test authenticated conversation identity isolation
+        run: node --test tests/conversation-store.test.mjs
       - name: Validate security headers module syntax
         run: node --check security.js
       - name: Test SEO metadata, indexing routes and accessibility labels
@@ -196,29 +200,30 @@ jobs:
             test "$code" = "302" || { echo "Expected HTTP 302 for unauthenticated page ${path}, got ${code}"; exit 1; }
           done
 
-      - name: Verify live start and GitHub sign-in CTA handlers
+      - name: Verify guest landing and GitHub sign-in CTA handlers
         if: github.event_name == 'push'
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-          let home = '', about = '', lastError = 'production site not yet updated';
+          let home = '', about = '', app = '', lastError = 'production site not yet updated';
           for (let attempt = 0; attempt < 60; attempt++) {
             try {
-              const [homeResponse, aboutResponse] = await Promise.all([
+              const [homeResponse, aboutResponse, appResponse] = await Promise.all([
                 fetch('https://zmili.irahal.online/', { redirect: 'manual' }),
-                fetch('https://zmili.irahal.online/about', { redirect: 'manual' })
+                fetch('https://zmili.irahal.online/about', { redirect: 'manual' }),
+                fetch('https://zmili.irahal.online/app', { redirect: 'manual' })
               ]);
-              if (homeResponse.status === 302 && aboutResponse.status === 302) {
+              if (homeResponse.status === 302 && aboutResponse.status === 302 && appResponse.status === 302) {
                 console.log('Production is protected by Cloudflare Access; anonymous smoke checks verified the login redirects. Content assertions require an authenticated runner.');
                 process.exit(0);
               }
-              if (homeResponse.status === 200 && aboutResponse.status === 200) {
-                [home, about] = await Promise.all([homeResponse.text(), aboutResponse.text()]);
+              if (homeResponse.status === 200 && aboutResponse.status === 200 && appResponse.status === 200) {
+                [home, about, app] = await Promise.all([homeResponse.text(), aboutResponse.text(), appResponse.text()]);
                 if (about.includes('three@0.180.0/build/three.module.js')) break;
                 lastError = 'Cloudflare production is still serving the previous about page';
               } else {
-                lastError = 'production returned HTTP ' + homeResponse.status + ' / ' + aboutResponse.status;
+                lastError = 'production returned HTTP ' + homeResponse.status + ' / ' + aboutResponse.status + ' / ' + appResponse.status;
               }
             } catch (error) {
               lastError = String(error);
@@ -228,14 +233,17 @@ jobs:
           assert.ok(about.includes('three@0.180.0/build/three.module.js'), lastError);
           assert.ok(about.includes('new THREE.WebGLRenderer'), 'production page must initialize the pinned WebGL renderer');
           assert.ok(
-            home.includes('<a id="splash" href="/login/github"') ||
-              home.includes('<button id="splash"'),
-            'production homepage must expose a GitHub sign-in entry point'
+            home.includes('href="/app"'),
+            'production homepage must preserve the guest-start entry point'
+          );
+          assert.ok(
+            app.includes('href="/login/github"'),
+            'workspace must expose the existing GitHub OAuth sign-in entry point'
           );
           const ctas = about.split("<a").slice(1).map(part => "<a" + part.split(">")[0] + ">").filter(tag => tag.includes('href="/login/github"'));
           assert.equal(ctas.length, 3, 'header, hero and final production CTAs must use the existing OAuth route');
-          assert.ok(ctas.every(([tag]) => !tag.includes('onclick=')), 'native links must not depend on inline click handlers');
-          console.log('Production 3D page and native GitHub OAuth links verified.');
+          assert.ok(ctas.every(tag => !tag.includes('onclick=')), 'native links must not depend on inline click handlers');
+          console.log('Production guest landing, workspace GitHub OAuth and 3D product page verified.');
           NODE
 
       - name: Verify protected routes and GitHub App token setup

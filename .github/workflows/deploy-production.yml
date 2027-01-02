@@ -64,7 +64,7 @@ jobs:
           test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Set the production environment secret CLOUDFLARE_API_TOKEN with Workers Scripts Write, D1 Edit, and R2 Read permissions."; exit 1; }
           echo "Deploying immutable source commit ${GITHUB_SHA}."
 
-      - name: Verify the retained private Production backup object
+      - name: Verify the latest privately retained Production backup and restore attestation
         shell: bash
         run: |
           set -euo pipefail
@@ -73,19 +73,27 @@ jobs:
           const account = process.env.CLOUDFLARE_ACCOUNT_ID;
           const token = process.env.CLOUDFLARE_API_TOKEN;
           const bucket = "irahal-backups";
-          const key = "zmili/production/smart-db/2027-01-01/000001cf-00000004-00005153-ab8213aca1ddb9368b1a5ff423e9b1c3.sql";
-          const response = await fetch(
-            `https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets/${bucket}/objects?prefix=${encodeURIComponent(key)}`,
-            { headers: { Authorization: `Bearer ${token}` } }
-          );
-          assert.equal(response.ok, true, `R2 backup check returned HTTP ${response.status}`);
+          const prefix = "zmili/production/smart-db/";
+          const response = await fetch("https://api.cloudflare.com/client/v4/accounts/" + account + "/r2/buckets/" + bucket + "/objects?prefix=" + encodeURIComponent(prefix) + "&per_page=1000", {
+            headers: { Authorization: "Bearer " + token }
+          });
+          assert.equal(response.ok, true, "R2 backup check returned HTTP " + response.status);
           const body = await response.json();
           assert.equal(body.success, true, JSON.stringify(body.errors || []));
-          const object = (body.result || []).find(item => item.key === key);
-          assert.ok(object, "Required Production backup object is missing.");
-          assert.equal(Number(object.size), 453785, "Production backup size does not match the verified snapshot.");
-          assert.equal(object.etag, "1e376dd07c7204e59ff038049692b560", "Production backup ETag mismatch.");
-          console.log(JSON.stringify({ bucket, key, size: object.size, etag: object.etag, status: "backup_object_verified" }));
+          const objects = body.result || [];
+          const backups = objects.filter(item => item.key.endsWith(".sql") && Number(item.size) > 100000)
+            .sort((a,b) => Date.parse(b.last_modified) - Date.parse(a.last_modified));
+          const backup = backups[0];
+          assert.ok(backup, "No retained Production SQL backup found.");
+          const ageMs = Date.now() - Date.parse(backup.last_modified);
+          assert.ok(ageMs >= 0 && ageMs <= 24 * 60 * 60 * 1000, "Latest Production backup is older than 24 hours or has an invalid timestamp.");
+          const attestation = objects.find(item => item.key === backup.key + ".verified.json");
+          assert.ok(attestation && Number(attestation.size) > 50, "The latest backup has no restore-test attestation object.");
+          console.log(JSON.stringify({
+            bucket, key: backup.key, size: backup.size, etag: backup.etag,
+            last_modified: backup.last_modified, age_hours: Math.round(ageMs / 360000) / 10,
+            restore_attestation: attestation.key, status: "fresh_backup_and_restore_verified"
+          }));
           NODE
 
       - name: Apply reviewed additive Production D1 migrations

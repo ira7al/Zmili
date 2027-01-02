@@ -8,11 +8,11 @@ test("public cinematic about page is indexable and describes the product surface
   assert.match(response.headers.get("content-type") || "", /text\/html/);
   const html = await response.text();
   for (const text of [
-    '<html lang="en" dir="ltr">',
-    '<title>Zmili — Your AI. Your Team. Your Future.</title>',
+    '<html lang="ar" dir="rtl">',
+    '<title>زميلي — زميلك اللي بيفهمك</title>',
     'name="description"',
     'rel="canonical" href="https://zmili.irahal.online/about"',
-    'YOUR AI.<br>YOUR TEAM.',
+    'data-ar="زميلك اللي&lt;br&gt;بيفهمك"',
     'MEET YOUR',
     'AI Agents',
     'GitHub',
@@ -35,7 +35,7 @@ test("sitemap lists the public about page while robots leaves it crawlable", asy
 });
 
 test("workspace splash keeps its native GitHub sign-in anchor and existing neural logo", async () => {
-  const response = await worker.fetch(new Request("https://zmili.irahal.online/"), {}, {});
+  const response = await worker.fetch(new Request("https://zmili.irahal.online/app"), {}, {});
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /<a id="splash" href="\/login\/github"[^>]*aria-label="ابدأ استخدام زميلي"[^>]*>/);
@@ -65,8 +65,12 @@ test("cosmic landing page exposes the progressive 3D neural experience and prese
   assert.ok(html.includes("prefers-reduced-motion"), "motion preferences must be respected");
   assert.ok(html.includes("scrollY/Math.max"), "particle forms must react to scroll progress");
   assert.ok(html.includes("cosmic-landing"), "cosmic page must be isolated from workspace theme overrides");
-  assert.ok(html.includes('"ZMILI","AGENCY","TOOLS","EXPERTISE","TEAM","HELLO"'), "3D particle typography must morph through the brand, tools, expertise, team and contact scenes");
-  assert.ok(html.includes("makeGlyphShape"), "particle glyph shapes must be generated locally without image assets");
+  assert.ok(html.includes("Scroll morphs through the four supplied Zmili forms: chat, open book, linked rings, sphere."), "particles must morph through the supplied four forms");
+  assert.ok(html.includes("0xff7a8a") && html.includes("0x6ff2c8") && html.includes("0xa99bff"), "particle palette must match the supplied coral, mint and lavender direction");
+  assert.ok(html.includes("family=Alexandria"), "Arabic landing typography must use Alexandria");
+  assert.ok(html.includes("--gold:#ff7a8a") && html.includes("--blue:#6ff2c8"), "about page UI must use the approved coral and mint accents");
+  assert.ok(html.includes("Alexandria,ui-sans-serif"), "about page UI must use Alexandria as its primary font");
+  assert.ok(html.includes("root.lang=\"ar\";root.dir=\"rtl\""), "Arabic RTL must be the default language and direction");
   assert.ok(html.includes("OUR SMART TEAM"), "the agent section must present the specialist team");
   assert.ok(html.includes("HELLO. LET'S BUILD"), "the closing section must use the cinematic contact direction");
   assert.ok(html.includes('href="#pricing" data-ar="تواصل" data-en="Contact"'), "the final navigation item should lead to the contact section");
@@ -76,11 +80,17 @@ test("cosmic landing page exposes the progressive 3D neural experience and prese
   assert.ok(html.includes('data-ar="تنسيق الوكلاء"'), "project status labels must include Arabic copy");
 });
 
+test("informational landing cards route to their real workspace actions and support keyboard activation", async () => {
+  const html = await (await worker.fetch(new Request("https://zmili.irahal.online/about"), {}, {})).text();
+  for (const selector of ['document.querySelectorAll(".card,.cap,.role,.guard,.flow-step,.project-panel")','platform:"/command-center"','integrations:"/integrations"','memory:"/memory"','operations:"/mission-control"','card.setAttribute("role","link")','card.addEventListener("keydown"']) assert.ok(html.includes(selector), selector);
+  assert.ok(html.includes('location.assign(destination)'), "card activation must navigate to the mapped workspace action");
+});
+
 test("workspace design-system routes include the cosmic theme and optional WebGL backdrop", async () => {
   const css = await worker.fetch(new Request("https://zmili.irahal.online/design-system.css"), {}, {});
   assert.equal(css.status, 200);
   const cssText = await css.text();
-  assert.ok(cssText.includes("--bg:#050810"));
+  assert.ok(cssText.includes("--bg:var(--zm-bg)"));
   assert.ok(cssText.includes("body:not(.cosmic-landing)"));
   const script = await worker.fetch(new Request("https://zmili.irahal.online/design-system-client.js"), {}, {});
   assert.equal(script.status, 200);
@@ -88,7 +98,7 @@ test("workspace design-system routes include the cosmic theme and optional WebGL
   assert.ok(scriptText.includes("three@0.180.0/build/three.module.js"));
   assert.ok(scriptText.includes("zmili-neural-webgl"));
   assert.ok(scriptText.includes("prefers-reduced-motion"));
-  assert.ok(cssText.includes("--bg:#05070d"), "public landing must keep its near-black cosmic palette");
+  assert.ok(cssText.includes("--bg:#171043"), "public landing must keep the approved deep-purple cosmic palette");
   assert.ok(cssText.includes("#zmili-global-theme-toggle{display:none!important}"), "public landing must not show the workspace theme switcher");
   assert.ok(scriptText.includes("root.dataset.theme=\"dark\""), "public landing must force the cosmic dark theme");
 });

@@ -9,23 +9,48 @@
     "AI_DATA_POLICY": "allow_external",
     "RELEASE_AUDIT_BASE_URL": "https://zmili.irahal.online"
   },
-  "ai": { "binding": "AI" },
-  "browser": { "binding": "BROWSER" },
+  "ai": {
+    "binding": "AI"
+  },
+  "browser": {
+    "binding": "BROWSER"
+  },
   "d1_databases": [
-    { "binding": "DB", "database_name": "smart-db", "database_id": "d030bc3a-8113-45eb-92b6-20c2dd519f49" }
+    {
+      "binding": "DB",
+      "database_name": "smart-db",
+      "database_id": "d030bc3a-8113-45eb-92b6-20c2dd519f49"
+    }
   ],
   "exports": {
     "ReleaseAuditWorkflow": {
       "type": "workflow",
       "name": "zmili-release-audit",
-      "limits": { "steps": 12 },
-      "concurrency": { "limit": 2 },
-      "default_retention": { "success_retention": "3 days", "error_retention": "3 days" }
+      "limits": {
+        "steps": 12
+      },
+      "concurrency": {
+        "limit": 2
+      },
+      "default_retention": {
+        "success_retention": "3 days",
+        "error_retention": "3 days"
+      }
     }
   },
   "observability": {
+    "enabled": true,
     "redact_query_string": true,
-    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true },
-    "traces": { "enabled": true, "head_sampling_rate": 0.1, "persist": true }
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1,
+      "persist": true
+    }
   }
 }

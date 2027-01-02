@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { applyDesignSystem, designSystemRoute, DESIGN_SYSTEM_CSS, DESIGN_SYSTEM_CLIENT } from "../design-system.js";
 
 test("shared design system serves reusable CSS and theme runtime", async () => {
@@ -39,4 +40,56 @@ test("design system leaves non-HTML and already decorated HTML untouched", async
   assert.equal(await (await applyDesignSystem(json)).text(), "{\"ok\":true}");
   const html = '<html><head><link id="zmili-design-system"></head><body></body></html>';
   assert.equal(await (await applyDesignSystem(new Response(html,{headers:{"content-type":"text/html"}}))).text(), html);
+});
+
+test("mobile workspace CSS preserves scrollable viewport and navigation", () => {
+  assert.ok(DESIGN_SYSTEM_CSS.includes("@media(max-width:760px)"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes("html,body{min-height:100%;height:auto;overflow-x:hidden}"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes(".sidebar{position:fixed;inset-block:0"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes("overscroll-behavior:contain"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes(".content{min-height:calc(100dvh - 62px)"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes(".composer-wrap{position:sticky;bottom:0;z-index:40}"));
+});
+
+test("approved landing page and workspace share the same purple identity", async () => {
+  const landing = readFileSync(new URL("../landing-page.js", import.meta.url), "utf8");
+  const servedCss = await designSystemRoute("/design-system.css").text();
+  assert.ok(landing.includes('<body class="cosmic-landing">'));
+  assert.ok(landing.includes("--bg:#171043"));
+  assert.ok(landing.includes("--hot:#ff7a8a"));
+  assert.ok(landing.includes('href="/app"'));
+  assert.ok(servedCss.includes(':root[data-theme="light"]'));
+  assert.ok(servedCss.includes("--zm-bg:#f3efff"));
+  assert.ok(servedCss.includes(':root[data-theme="dark"]'));
+  assert.ok(servedCss.includes("--zm-bg:#171043"));
+  assert.ok(servedCss.includes("linear-gradient(125deg,var(--zm-accent),var(--zm-accent-hover))"));
+  assert.ok(servedCss.includes("body.cosmic-landing #zmili-global-theme-toggle{display:none!important}"));
+  assert.ok(servedCss.includes("rgba(255,122,138"), "workspace particle accents should use coral");
+  assert.ok(servedCss.includes("rgba(169,155,255"), "workspace particle accents should use lavender");
+  assert.ok(servedCss.includes("rgba(111,242,200"), "workspace particle accents should use mint");
+  assert.ok(DESIGN_SYSTEM_CLIENT.includes('document.body.classList.contains("cosmic-landing")'));
+});
+
+test("shared design system injects Alexandria and the official Zmili palette into every HTML surface", async () => {
+  const response = new Response("<!doctype html><html><head></head><body></body></html>", {
+    headers: { "content-type": "text/html;charset=utf-8" }
+  });
+  const html = await (await applyDesignSystem(response)).text();
+  assert.ok(html.includes("family=Alexandria"));
+  assert.ok(html.includes('id="zmili-font-alexandria"'));
+  assert.ok(html.includes('id="zmili-design-system"'));
+  assert.ok(DESIGN_SYSTEM_CSS.includes('Alexandria'));
+  const css = await (await designSystemRoute("/design-system.css")).text();
+  assert.ok(css.includes("--zm-bg:#171043"));
+  assert.ok(css.includes("#ff7a8a"));
+  assert.ok(css.includes("#6ff2c8"));
+  assert.ok(css.includes("#a99bff"));
+});
+
+test("shared design system does not duplicate the Alexandria font when a page already loads it", async () => {
+  const response = new Response('<html><head><link href="https://fonts.googleapis.com/css2?family=Alexandria" rel="stylesheet"></head><body></body></html>', {
+    headers: { "content-type": "text/html" }
+  });
+  const html = await (await applyDesignSystem(response)).text();
+  assert.equal((html.match(/family=Alexandria/g) || []).length, 1);
 });

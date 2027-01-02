@@ -124,3 +124,32 @@ test("conversation API requires authentication and supports owner-scoped deletio
   assert.equal(DB.rows.has("alice:default"), false);
   assert.equal(DB.rows.has("bob:default"), true);
 });
+
+test("conversation writes ignore caller-supplied identity fields and stay bound to the authenticated session", async () => {
+  const DB = makeDb([
+    { user_id: "bob", conversation_id: "default", messages_json: JSON.stringify([{ role: "user", content: "BOB_PRIVATE" }]), updated_at: 1 },
+  ]);
+  const response = await conversationApi(
+    req("PUT", {
+      uid: "bob",
+      userId: "bob",
+      user_id: "bob",
+      messages: [{ role: "user", content: "ALICE_AUTHENTICATED_WRITE" }],
+    }),
+    { DB },
+    new URL("https://zmili.test/conversations/api"),
+    { uid: "alice" },
+    guard,
+  );
+  assert.equal(response.status, 200);
+  assert.equal(DB.rows.has("alice:default"), true);
+  assert.equal(DB.rows.has("bob:default"), true);
+  assert.deepEqual(JSON.parse(DB.rows.get("alice:default").messages_json), [
+    { role: "user", content: "ALICE_AUTHENTICATED_WRITE" },
+  ]);
+  assert.deepEqual(JSON.parse(DB.rows.get("bob:default").messages_json), [
+    { role: "user", content: "BOB_PRIVATE" },
+  ]);
+  const write = DB.calls.find((call) => call.method === "run" && call.sql.startsWith("INSERT INTO conversation_history"));
+  assert.equal(write.params[1], "alice");
+});

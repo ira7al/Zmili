@@ -99,6 +99,12 @@ async function load(){
     });
     card.append(setup,el("div","details","يتطلب تسجيل الدخول بحساب مالك المستودع. لا يتم عرض رمز البوت."));
    }
+   const action=el("button","",item.mode==="handoff"?"استخدم المساعدة في زميلي":"ابدأ إعداد الخدمة");
+   action.type="button";
+   action.addEventListener("click",()=>{
+    location.href="/app?task=connectors&connector="+encodeURIComponent(item.id);
+   });
+   card.append(action);
    $("grid").append(card);
   }
   $("message").textContent="تم تحميل "+d.items.length+" خدمة. لا يتم عرض أي مفاتيح أو أسرار.";

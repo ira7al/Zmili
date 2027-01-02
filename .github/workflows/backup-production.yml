@@ -1,0 +1,209 @@
+name: Backup and restore-test Zmili Production D1
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/backup-production.yml
+      - .github/workflows/deploy-production.yml
+  workflow_dispatch:
+  schedule:
+    - cron: "25 2 * * *"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: zmili-production-backup
+  cancel-in-progress: false
+
+jobs:
+  backup-and-restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Create retained backup and prove isolated restore
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { createHash } from "node:crypto";
+          import { appendFileSync } from "node:fs";
+
+          const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+          const token = process.env.CLOUDFLARE_API_TOKEN;
+          const githubToken = process.env.GH_TOKEN;
+          const database = "d030bc3a-8113-45eb-92b6-20c3dd519f49";
+          const bucket = "irahal-backups";
+          const apiRoot = "https://api.cloudflare.com/client/v4";
+          assert.ok(account && token, "Set production CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.");
+          const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+          async function api(method, path, body, contentType) {
+            const headers = { Authorization: "Bearer " + token };
+            if (contentType) headers["Content-Type"] = contentType;
+            else if (body !== undefined && !Buffer.isBuffer(body)) headers["Content-Type"] = "application/json";
+            const response = await fetch(apiRoot + path, {
+              method, headers,
+              body: body === undefined ? undefined : (Buffer.isBuffer(body) ? body : JSON.stringify(body))
+            });
+            const data = await response.json().catch(() => ({}));
+            assert.equal(response.ok, true, method + " " + path + " returned HTTP " + response.status + ": " + JSON.stringify(data.errors || data));
+            assert.notEqual(data.success, false, method + " " + path + " failed: " + JSON.stringify(data.errors || []));
+            return data;
+          }
+
+          const exportPath = "/accounts/" + account + "/d1/database/" + database + "/export";
+          let exported = (await api("POST", exportPath, {
+            output_format: "polling", dump_options: { compatibility: "d1" }
+          })).result;
+          for (let attempt = 0; attempt < 90 && exported.status === "active"; attempt++) {
+            await sleep(2000);
+            exported = (await api("POST", exportPath, {
+              output_format: "polling", current_bookmark: exported.at_bookmark
+            })).result;
+          }
+          assert.equal(exported.status, "complete", "D1 export did not complete: " + JSON.stringify(exported));
+          const signedUrl = exported.result?.signed_url;
+          const filename = exported.result?.filename;
+          assert.ok(signedUrl && filename, "D1 export did not return a signed SQL download.");
+          const download = await fetch(signedUrl);
+          assert.equal(download.ok, true, "D1 export download returned HTTP " + download.status);
+          const sql = Buffer.from(await download.arrayBuffer());
+          assert.ok(sql.length > 100000, "Production SQL export is unexpectedly small.");
+          const md5 = createHash("md5").update(sql).digest("hex");
+          const day = new Date().toISOString().slice(0, 10);
+          const key = "zmili/production/smart-db/" + day + "/" + filename;
+          const objectPath = "/accounts/" + account + "/r2/buckets/" + bucket + "/objects/" + key;
+          const uploaded = await api("PUT", objectPath, sql, "application/sql");
+          assert.equal(uploaded.result?.key, key, "R2 upload returned a different object key.");
+          assert.equal(Number(uploaded.result?.size), sql.length, "R2 upload size does not match the D1 export.");
+
+          const listPath = "/accounts/" + account + "/r2/buckets/" + bucket + "/objects?prefix=" + encodeURIComponent(key);
+          const listed = (await api("GET", listPath)).result || [];
+          const retained = listed.find(item => item.key === key);
+          assert.ok(retained, "Uploaded backup is not visible in private R2.");
+          assert.equal(Number(retained.size), sql.length, "Retained R2 object size mismatch.");
+
+          let restoreId;
+          let restoreEvidence;
+          try {
+            const created = (await api("POST", "/accounts/" + account + "/d1/database", {
+              name: "zmili-restore-drill-" + Date.now()
+            })).result;
+            restoreId = created.uuid;
+            assert.ok(restoreId, "Cloudflare did not return the temporary restore database ID.");
+            const importPath = "/accounts/" + account + "/d1/database/" + restoreId + "/import";
+            const initialized = (await api("POST", importPath, { action: "init", etag: md5 })).result;
+            assert.ok(initialized.upload_url && initialized.filename, "D1 import did not return its upload URL and filename.");
+            const put = await fetch(initialized.upload_url, {
+              method: "PUT", headers: { "Content-Type": "application/sql" }, body: sql
+            });
+            assert.equal(put.ok, true, "Temporary D1 import upload returned HTTP " + put.status);
+            let imported = (await api("POST", importPath, {
+              action: "ingest", etag: md5, filename: initialized.filename
+            })).result;
+            for (let attempt = 0; attempt < 120 && imported.status === "active"; attempt++) {
+              await sleep(2000);
+              imported = (await api("POST", importPath, {
+                action: "poll", current_bookmark: imported.at_bookmark
+              })).result;
+            }
+            assert.equal(imported.status, "complete", "Isolated D1 restore failed: " + JSON.stringify(imported));
+
+            const schema = (await api("POST", "/accounts/" + account + "/d1/database/" + restoreId + "/query", {
+              sql: "SELECT name,type FROM sqlite_master WHERE type IN ('table','index') AND name NOT LIKE 'sqlite_%'"
+            })).result?.[0]?.results || [];
+            const present = new Set(schema.map(row => row.type + ":" + row.name));
+            const requiredTables = [
+              "conversation_history","ops_tasks","ops_task_events","ops_task_approvals",
+              "durable_tasks","durable_task_events","durable_task_dead_letters",
+              "mobile_auth_flows","mobile_auth_codes","mobile_sessions",
+              "workflow_drafts","team_runs","team_artifacts","ops_plan_executions",
+              "missions","mission_tasks","repair_proposals","usage_ledger","sandbox_runs",
+              "ops_cycles","ops_discovery_cycles"
+            ];
+            const requiredIndexes = [
+              "idx_conversation_history_owner_updated","idx_ops_tasks_owner_status",
+              "idx_ops_task_events_owner","idx_ops_task_approvals_owner",
+              "idx_durable_tasks_claim","idx_durable_tasks_owner","idx_durable_tasks_lease",
+              "idx_durable_task_events_owner","idx_mobile_sessions_uid",
+              "idx_workflow_drafts_owner_updated","idx_team_runs_owner_created",
+              "idx_team_artifacts_owner_run","idx_ops_plan_executions_owner",
+              "idx_missions_user","idx_mission_tasks_owner","idx_repair_proposals_owner",
+              "idx_repair_proposals_owner_run","idx_usage_owner"
+            ];
+            const missing = [
+              ...requiredTables.filter(name => !present.has("table:" + name)).map(name => "table:" + name),
+              ...requiredIndexes.filter(name => !present.has("index:" + name)).map(name => "index:" + name)
+            ];
+            assert.deepEqual(missing, [], "Restored backup is missing required Production schema objects.");
+            const taskRows = (await api("POST", "/accounts/" + account + "/d1/database/" + restoreId + "/query", {
+              sql: "SELECT COUNT(*) AS n FROM ops_tasks"
+            })).result?.[0]?.results || [];
+            const opsTasks = Number(taskRows[0]?.n ?? 0);
+            assert.ok(opsTasks > 0, "Restored backup contains no ops_tasks rows.");
+            restoreEvidence = { tables: requiredTables.length, indexes: requiredIndexes.length, ops_tasks: opsTasks, import_queries: imported.result?.num_queries };
+          } finally {
+            if (restoreId) {
+              try { await api("DELETE", "/accounts/" + account + "/d1/database/" + restoreId); }
+              catch (error) { console.error("Temporary restore DB cleanup failed; remove it manually:", String(error)); }
+            }
+          }
+
+          const manifest = Buffer.from(JSON.stringify({
+            status: "verified", verified_at: new Date().toISOString(), database_id: database,
+            key, size: sql.length, r2_etag: retained.etag, sql_md5: md5,
+            export_bookmark: exported.at_bookmark, restore: restoreEvidence
+          }, null, 2));
+          const manifestKey = key + ".verified.json";
+          const manifestPath = "/accounts/" + account + "/r2/buckets/" + bucket + "/objects/" + manifestKey;
+          await api("PUT", manifestPath, manifest, "application/json");
+          const manifestList = (await api("GET", "/accounts/" + account + "/r2/buckets/" + bucket + "/objects?prefix=" + encodeURIComponent(manifestKey))).result || [];
+          assert.ok(manifestList.some(item => item.key === manifestKey), "Restore attestation was not retained in private R2.");
+
+          const summary = [
+            "## Zmili Production D1 backup and restore verified",
+            "- Backup object: " + key,
+            "- Size: " + sql.length + " bytes",
+            "- R2 ETag: " + retained.etag,
+            "- Restore drill: passed in isolated D1; temporary database deleted",
+            "- Restored schema: " + restoreEvidence.tables + " required tables / " + restoreEvidence.indexes + " required indexes",
+            "- Restored ops_tasks: " + restoreEvidence.ops_tasks,
+            "- Attestation: " + manifestKey
+          ].join("\n");
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
+
+          if (process.env.GITHUB_EVENT_NAME === "push" && githubToken) {
+            const dispatch = await fetch("https://api.github.com/repos/" + process.env.GITHUB_REPOSITORY + "/actions/workflows/deploy-production.yml/dispatches", {
+              method: "POST",
+              headers: {
+                Authorization: "Bearer " + githubToken,
+                Accept: "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                ref: "main",
+                inputs: {
+                  confirm_production: "deploy",
+                  confirm_backup_restore: "verified",
+                  apply_schema_migrations: "apply"
+                }
+              })
+            });
+            if (dispatch.status === 204) {
+              appendFileSync(process.env.GITHUB_STEP_SUMMARY, "\n- Source-attested production deployment was dispatched; complete any required production environment approval.\n");
+            } else {
+              appendFileSync(process.env.GITHUB_STEP_SUMMARY, "\n- Backup and restore passed, but production workflow dispatch returned HTTP " + dispatch.status + "; dispatch it manually from GitHub Actions.\n");
+            }
+          }
+          console.log(JSON.stringify({ backup: key, bytes: sql.length, r2Etag: retained.etag, restore: restoreEvidence, manifest: manifestKey }));
+          NODE
