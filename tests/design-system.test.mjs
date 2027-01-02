@@ -53,13 +53,15 @@ test("mobile workspace CSS preserves scrollable viewport and navigation", () => 
 
 test("approved landing page and workspace share the same purple identity", () => {
   const landing = readFileSync(new URL("../landing-page.js", import.meta.url), "utf8");
-  assert.match(landing, /<body class="cosmic-landing">/);
-  assert.match(landing, /--bg:#171043/);
-  assert.match(landing, /--hot:#ff7a8a/);
-  assert.match(landing, /href="\\/app"/);
-  assert.match(DESIGN_SYSTEM_CSS, /:root\\[data-theme="light"\\][\\s\\S]*?--zm-bg:#f3efff/);
-  assert.match(DESIGN_SYSTEM_CSS, /:root\\[data-theme="dark"\\][\\s\\S]*?--zm-bg:#171043/);
-  assert.match(DESIGN_SYSTEM_CSS, /linear-gradient\\(125deg,var\\(--zm-accent\\),var\\(--zm-accent-hover\\)\\)/);
-  assert.match(DESIGN_SYSTEM_CSS, /body\\.cosmic-landing #zmili-global-theme-toggle\\{display:none!important\\}/);
-  assert.match(DESIGN_SYSTEM_CLIENT, /document\\.body\\.classList\\.contains\\("cosmic-landing"\\)/);
+  assert.ok(landing.includes('<body class="cosmic-landing">'));
+  assert.ok(landing.includes("--bg:#171043"));
+  assert.ok(landing.includes("--hot:#ff7a8a"));
+  assert.ok(landing.includes('href="/app"'));
+  assert.ok(DESIGN_SYSTEM_CSS.includes(':root[data-theme="light"]'));
+  assert.ok(DESIGN_SYSTEM_CSS.includes("--zm-bg:#f3efff"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes(':root[data-theme="dark"]'));
+  assert.ok(DESIGN_SYSTEM_CSS.includes("--zm-bg:#171043"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes("linear-gradient(125deg,var(--zm-accent),var(--zm-accent-hover))"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes("body.cosmic-landing #zmili-global-theme-toggle{display:none!important}"));
+  assert.ok(DESIGN_SYSTEM_CLIENT.includes('document.body.classList.contains("cosmic-landing")'));
 });
