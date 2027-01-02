@@ -57,7 +57,7 @@ import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js").then(
 
 
 /* ZMILI unified violet design language — shared by every HTML surface. */
-const PURPLE_SYSTEM_CSS = String.raw\`
+const PURPLE_SYSTEM_CSS = String.raw`
 :root{
  color-scheme:dark;
  --zm-bg:#171043;--zm-paper:#21185b;--zm-paper-raised:#292064;--zm-paper-soft:#30266f;
@@ -137,7 +137,7 @@ body.cosmic-landing #cosmos{background:radial-gradient(ellipse at 50% 35%,#40317
 img,svg,video,canvas{max-width:100%}
 @media(max-width:760px){:where(button,.btn,.primary,.tab,.toolbtn,.iconbtn,input,textarea,select){min-height:44px}:where(.card,.panel,.surface,.modal,.dialog,.welcome){border-radius:18px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-\`;
+`;
 
 export function designSystemRoute(path) {
  if(path==="/design-system.css") return new Response(DESIGN_SYSTEM_CSS + COSMIC_CSS + PURPLE_SYSTEM_CSS,{headers:{"content-type":"text/css;charset=utf-8","cache-control":"public,max-age=3600"}});
