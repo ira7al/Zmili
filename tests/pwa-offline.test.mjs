@@ -9,13 +9,13 @@ test("PWA manifest and offline fallback routes are served safely", async () => {
   const data = await manifest.json();
   assert.equal(data.display, "standalone");
   assert.equal(data.scope, "/");
-  assert.equal(data.theme_color, "#fbf5ec");
-  assert.equal(data.background_color, "#fbf5ec");
+  assert.equal(data.theme_color, "#171043");
+  assert.equal(data.background_color, "#171043");
   assert.equal(data.icons.length, 4);
 
   const worker = pwaRoute("/sw.js");
   assert.match(worker.headers.get("content-type") || "", /javascript/);
-  assert.match(await worker.text(), /zmili-shell-v2/);
+  assert.match(await worker.text(), /zmili-shell-v3/);
 
   const offline = pwaRoute("/offline.html");
   assert.equal(offline.headers.get("cache-control"), "no-store");
@@ -49,7 +49,7 @@ test("service worker caches only the offline shell and public static assets", as
   const caches = {
     async open() { return cache; },
     async match(request) { return cache.match(request); },
-    async keys() { return ["zmili-shell-v1", "unrelated-cache"]; },
+    async keys() { return ["zmili-shell-v1", "zmili-shell-v2", "unrelated-cache"]; },
     async delete(key) { deleted.push(key); return true; },
   };
   let networkFetch = async () => new Response("online");
@@ -71,13 +71,13 @@ test("service worker caches only the offline shell and public static assets", as
   assert.ok(stored.has("/offline.html"));
   assert.ok(stored.has("/design-system.css"));
   assert.ok(stored.has("/design-system-client.js"));
-  assert.ok(stored.has("/"), "install should cache the public root app shell");
+  assert.equal(stored.has("/"), false, "the root landing page must never be cached as an app shell");
 
   let activatePromise;
   listeners.activate({ waitUntil(promise) { activatePromise = promise; } });
   await activatePromise;
   assert.equal(claimed, true);
-  assert.deepEqual(deleted, ["zmili-shell-v1"]);
+  assert.deepEqual(deleted, ["zmili-shell-v1", "zmili-shell-v2"]);
 
   networkFetch = async () => { throw new Error("offline"); };
   let navigationResponse;
@@ -86,7 +86,7 @@ test("service worker caches only the offline shell and public static assets", as
     respondWith(promise) { navigationResponse = promise; },
   });
   const fallback = await navigationResponse;
-  assert.equal(await fallback.text(), "online", "offline root navigation should use the cached app shell");
+  assert.equal(await fallback.text(), "offline shell", "offline root navigation should use the dedicated offline page, never stale landing HTML");
 
   let privateApiIntercepted = false;
   listeners.fetch({
@@ -94,7 +94,7 @@ test("service worker caches only the offline shell and public static assets", as
     respondWith() { privateApiIntercepted = true; },
   });
   assert.equal(privateApiIntercepted, false);
-  assert.equal(puts, 1, "only the public root app shell should be cached during navigation");
+  assert.equal(puts, 0, "navigation responses must never be cached");
 
   networkFetch = async () => new Response("manifest", { status: 200 });
   let staticResponse;
@@ -103,5 +103,5 @@ test("service worker caches only the offline shell and public static assets", as
     respondWith(promise) { staticResponse = promise; },
   });
   assert.equal(await (await staticResponse).text(), "manifest");
-  assert.equal(puts, 2, "the public manifest should also be cached");
+  assert.equal(puts, 1, "only the public manifest should be cached after navigation");
 });

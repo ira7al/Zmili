@@ -9,6 +9,11 @@ test("shared design system serves reusable CSS and theme runtime", async () => {
   assert.match(js.headers.get("content-type") || "", /javascript/);
   const cssText = await css.text();
   assert.match(cssText, /--zm-accent/);
+  assert.match(cssText, /#171043/, "the shared system must inherit the approved violet landing palette");
+  assert.match(cssText, /Alexandria/, "the shared system must use the landing typography");
+  assert.match(cssText, /\.auth-card|\.login-card|\.logout-card/, "authentication surfaces must share the design language");
+  assert.match(cssText, /\.loading-screen|#splash/, "loading states must share the design language");
+  assert.match(cssText, /\[role=\"menu\"\]/, "menus must share the design language");
   assert.match(await js.text(), /zmili-theme/);
   assert.match(DESIGN_SYSTEM_CSS, /prefers-reduced-motion/);
   assert.match(cssText, /perspective\(1100px\)/, "authenticated cards should receive cinematic depth");
@@ -31,6 +36,7 @@ test("design system decorates HTML responses while preserving status and headers
   assert.equal(result.headers.get("x-test"), "preserved");
   assert.match(html, /id="zmili-design-system"/);
   assert.match(html, /design-system-client\.js/);
+  assert.match(html, /family=Alexandria/, "HTML surfaces without Alexandria should load the shared brand font");
   assert.equal((html.match(/zmili-design-system/g) || []).length, 1);
 });
 
