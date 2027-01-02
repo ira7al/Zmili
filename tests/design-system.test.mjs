@@ -12,7 +12,9 @@ test("shared design system serves reusable CSS and theme runtime", async () => {
   assert.match(cssText, /--zm-accent/);
   assert.match(await js.text(), /zmili-theme/);
   assert.match(DESIGN_SYSTEM_CSS, /prefers-reduced-motion/);
-  assert.match(DESIGN_SYSTEM_CSS, /body:not\(\.cosmic-landing\) \.btn\.primary/);\n  assert.match(DESIGN_SYSTEM_CSS, /body:not\(\.cosmic-landing\) \.notice/);\n  assert.match(DESIGN_SYSTEM_CSS, /font-family:var\(--zm-font\)/);
+  assert.match(DESIGN_SYSTEM_CSS, /body:not\(\.cosmic-landing\) \.btn\.primary/);
+  assert.match(DESIGN_SYSTEM_CSS, /body:not\(\.cosmic-landing\) \.notice/);
+  assert.match(DESIGN_SYSTEM_CSS, /font-family:var\(--zm-font\)/);
   assert.match(cssText, /perspective\(1100px\)/, "authenticated cards should receive cinematic depth");
   assert.match(cssText, /\.composer:focus-within/, "the workspace composer should use the shared glowing focus state");
   assert.ok(cssText.includes(".grid>article"), "connector catalogue cards should use the same cosmic tool styling");
