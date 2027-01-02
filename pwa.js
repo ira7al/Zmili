@@ -30,7 +30,7 @@ h1{margin-top:0}p{line-height:1.8;color:#806d60}a{display:inline-block;margin-to
 </style></head><body><main><h1>زميلي</h1><p>أنت غير متصل بالإنترنت حاليًا. بياناتك ومحادثاتك الخاصة مش محفوظة على صفحة عدم الاتصال.</p><p>اتصل بالإنترنت وحاول تاني علشان تفتح مساحة العمل.</p><a href="/">إعادة المحاولة</a></main></body></html>`;
 
 export const SW = String.raw`
-const CACHE = "zmili-shell-v2";
+const CACHE = "zmili-shell-v3";
 const OFFLINE_URL = "/offline.html";
 const STATIC_URLS = new Set(["/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/design-system.css", "/design-system-client.js"]);
 
@@ -41,13 +41,6 @@ self.addEventListener("install", (event) => {
         await cache.add(OFFLINE_URL);
         await cache.add("/design-system.css");
         await cache.add("/design-system-client.js");
-        // The root document is a public app shell; user data remains in authenticated APIs.
-        try {
-          const response = await fetch("/");
-          if (response.ok) await cache.put("/", response.clone());
-        } catch (_) {
-          // Offline fallback remains installable even when the app shell cannot be fetched.
-        }
       })
       .then(() => self.skipWaiting())
   );
@@ -73,14 +66,9 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then(async (response) => {
-        // Cache only the generic root app shell, never authenticated sub-pages or API data.
-        if (response.ok && url.pathname === "/") {
-          const cache = await caches.open(CACHE);
-          await cache.put("/", response.clone());
-        }
+        // Navigation is always network-first; never replay an old landing page from cache.
         return response;
       }).catch(async () =>
-        (url.pathname === "/" && await caches.match("/")) ||
         (await caches.match(OFFLINE_URL)) ||
         new Response("غير متصل بالإنترنت", {
           status: 503,
