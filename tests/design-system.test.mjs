@@ -51,17 +51,21 @@ test("mobile workspace CSS preserves scrollable viewport and navigation", () => 
   assert.ok(DESIGN_SYSTEM_CSS.includes(".composer-wrap{position:sticky;bottom:0;z-index:40}"));
 });
 
-test("approved landing page and workspace share the same purple identity", () => {
+test("approved landing page and workspace share the same purple identity", async () => {
   const landing = readFileSync(new URL("../landing-page.js", import.meta.url), "utf8");
+  const servedCss = await designSystemRoute("/design-system.css").text();
   assert.ok(landing.includes('<body class="cosmic-landing">'));
   assert.ok(landing.includes("--bg:#171043"));
   assert.ok(landing.includes("--hot:#ff7a8a"));
   assert.ok(landing.includes('href="/app"'));
-  assert.ok(DESIGN_SYSTEM_CSS.includes(':root[data-theme="light"]'));
-  assert.ok(DESIGN_SYSTEM_CSS.includes("--zm-bg:#f3efff"));
-  assert.ok(DESIGN_SYSTEM_CSS.includes(':root[data-theme="dark"]'));
-  assert.ok(DESIGN_SYSTEM_CSS.includes("--zm-bg:#171043"));
-  assert.ok(DESIGN_SYSTEM_CSS.includes("linear-gradient(125deg,var(--zm-accent),var(--zm-accent-hover))"));
-  assert.ok(DESIGN_SYSTEM_CSS.includes("body.cosmic-landing #zmili-global-theme-toggle{display:none!important}"));
+  assert.ok(servedCss.includes(':root[data-theme="light"]'));
+  assert.ok(servedCss.includes("--zm-bg:#f3efff"));
+  assert.ok(servedCss.includes(':root[data-theme="dark"]'));
+  assert.ok(servedCss.includes("--zm-bg:#171043"));
+  assert.ok(servedCss.includes("linear-gradient(125deg,var(--zm-accent),var(--zm-accent-hover))"));
+  assert.ok(servedCss.includes("body.cosmic-landing #zmili-global-theme-toggle{display:none!important}"));
+  assert.ok(servedCss.includes("rgba(255,122,138"), "workspace particle accents should use coral");
+  assert.ok(servedCss.includes("rgba(169,155,255"), "workspace particle accents should use lavender");
+  assert.ok(servedCss.includes("rgba(111,242,200"), "workspace particle accents should use mint");
   assert.ok(DESIGN_SYSTEM_CLIENT.includes('document.body.classList.contains("cosmic-landing")'));
 });
