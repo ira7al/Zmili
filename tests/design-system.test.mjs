@@ -98,6 +98,13 @@ test("Zi Music Studio uses the official Zmili brand palette and Arabic font", ()
   assert.ok(studio.includes("linear-gradient(110deg,#ff7a8a,#a99bff)"));
 });
 
+test("legacy control surfaces use the official browser theme color", () => {
+  for (const file of ["command-center.js", "permissions.js", "upgrade.js"]) {
+    const source = readFileSync(new URL("../" + file, import.meta.url), "utf8");
+    assert.ok(source.includes('name="theme-color" content="#171043"'), file + " should use the official Zmili browser theme color");
+  }
+});
+
 test("shared design system does not duplicate the Alexandria font when a page already loads it", async () => {
   const response = new Response('<html><head><link href="https://fonts.googleapis.com/css2?family=Alexandria" rel="stylesheet"></head><body></body></html>', {
     headers: { "content-type": "text/html" }

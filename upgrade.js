@@ -1,7 +1,7 @@
 const PAGE = `<!doctype html>
 <html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fbf5ec"><title>إطلاق التطوير · زميلي</title>
+<meta name="theme-color" content="#171043"><title>إطلاق التطوير · زميلي</title>
 <style>
 :root{color-scheme:light;--bg:#fbf5ec;--paper:#fffaf3;--paper2:#f6e8d8;--ink:#35271f;--muted:#806d60;--line:#eedbc7;--accent:#b84f30;--accent2:#963d27}
 :root[data-theme=dark]{color-scheme:dark;--bg:#211d1a;--paper:#2b2521;--paper2:#3b3029;--ink:#f8eadc;--muted:#c4aa96;--line:#4b3b31;--accent:#d17a59;--accent2:#e29472}
