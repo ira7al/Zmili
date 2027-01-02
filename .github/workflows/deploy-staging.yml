@@ -105,6 +105,11 @@ jobs:
           }
           NODE
 
+      - name: Run isolated Staging guest-session end-to-end acceptance
+        env:
+          GUEST_STAGING_BASE_URL: https://smart-agent-staging.ira9al.workers.dev
+        run: node --check scripts/guest-staging-e2e.mjs && node scripts/guest-staging-e2e.mjs
+
       - name: Smoke-test staging public and protected routes
         shell: bash
         run: |
