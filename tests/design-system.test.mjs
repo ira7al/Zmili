@@ -42,10 +42,10 @@ test("design system leaves non-HTML and already decorated HTML untouched", async
 });
 
 test("mobile workspace CSS preserves scrollable viewport and navigation", () => {
-  assert.match(DESIGN_SYSTEM_CSS, /@media\\(max-width:760px\\)/);
-  assert.match(DESIGN_SYSTEM_CSS, /html,body\\{min-height:100%;height:auto;overflow-x:hidden\\}/);
-  assert.match(DESIGN_SYSTEM_CSS, /\\.sidebar\\{position:fixed;inset-block:0/);
-  assert.match(DESIGN_SYSTEM_CSS, /overscroll-behavior:contain/);
-  assert.match(DESIGN_SYSTEM_CSS, /\\.content\\{min-height:calc\\(100dvh - 62px\\)/);
-  assert.match(DESIGN_SYSTEM_CSS, /\\.composer-wrap\\{position:sticky;bottom:0;z-index:40\\}/);
+  assert.ok(DESIGN_SYSTEM_CSS.includes("@media(max-width:760px)"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes("html,body{min-height:100%;height:auto;overflow-x:hidden}"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes(".sidebar{position:fixed;inset-block:0"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes("overscroll-behavior:contain"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes(".content{min-height:calc(100dvh - 62px)"));
+  assert.ok(DESIGN_SYSTEM_CSS.includes(".composer-wrap{position:sticky;bottom:0;z-index:40}"));
 });
