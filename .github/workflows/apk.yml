@@ -1,6 +1,10 @@
 # Build a signed, debug-only APK for device testing. Never publish it as an upgrade.
 name: Build ZMILI APK (test artifact)
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/apk.yml"
+      - "app/**"
   workflow_dispatch:
     inputs:
       build_type:
