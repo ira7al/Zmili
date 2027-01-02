@@ -46,3 +46,15 @@ test("integration cards expose a working action that opens the assistant setup t
   assert.match(html, /location\.href="\/\?task=connectors"/);
   assert.match(html, /action\.addEventListener\("click"/);
 });
+
+test("each integration card carries its own connector id into the assistant setup task", async () => {
+  const { integrationsPage } = await import("../connectors.js");
+  const html = await (await integrationsPage()).text();
+  assert.match(html, /location\\.href="\\/\\?task=connectors&connector="\\+encodeURIComponent\\(item\\.id\\)/);
+  const { default: worker } = await import("../worker.js");
+  const response = await worker.fetch(new Request("https://zmili.irahal.online/?task=connectors&connector=cloudflare"), {}, {});
+  const page = await response.text();
+  assert.match(page, /get\\('connector'\\)/);
+  assert.match(page, /الموصل المطلوب تحديدًا/);
+  assert.match(page, /selectedConnector/);
+});
