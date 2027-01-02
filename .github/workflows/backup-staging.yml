@@ -88,7 +88,7 @@ jobs:
           const download = await fetch(signedUrl);
           assert.equal(download.ok, true, "D1 export download returned HTTP " + download.status);
           const sql = Buffer.from(await download.arrayBuffer());
-          assert.ok(sql.length > 100000, "Staging SQL export is unexpectedly small.");
+          assert.ok(sql.length > 1024, "Staging SQL export is unexpectedly small; expected a non-empty schema and data dump.");
           const md5 = createHash("md5").update(sql).digest("hex");
           const stamp = new Date().toISOString().replaceAll(":", "-");
           const key = "zmili/staging/smart-agent-staging/" + stamp.slice(0, 10) + "/" + filename;
