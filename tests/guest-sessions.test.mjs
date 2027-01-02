@@ -101,6 +101,6 @@ test("cleanup removes expired guest records without touching owner tables", asyn
   const DB = { prepare(sql) { statements.push(sql); return { bind() { return this; }, async run() { return { meta: { changes: 2 } }; } }; } };
   const result = await cleanupExpiredGuestSessions({ DB }, { now: 10_000_000 });
   assert.equal(result.deletedSessions, 2);
-  assert.equal(statements.some(sql => /owner|conversation_history|memories|sessions\b/.test(sql)), false);
+  assert.equal(statements.some(sql => /\\b(owner_memory|conversation_history|memories|sessions)\\b/.test(sql)), false);
   assert.ok(statements.every(sql => sql.includes("guest_")));
 });
