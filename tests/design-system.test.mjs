@@ -98,8 +98,8 @@ test("Zi Music Studio uses the official Zmili brand palette and Arabic font", ()
   assert.ok(studio.includes("linear-gradient(110deg,#ff7a8a,#a99bff)"));
 });
 
-test("legacy control surfaces use the official browser theme color", () => {
-  for (const file of ["command-center.js", "permissions.js", "upgrade.js"]) {
+test("all application pages use the official browser theme color", () => {
+  for (const file of ["worker.js", "connectors.js", "mission-control.js", "command-center.js", "permissions.js", "upgrade.js"]) {
     const source = readFileSync(new URL("../" + file, import.meta.url), "utf8");
     assert.ok(source.includes('name="theme-color" content="#171043"'), file + " should use the official Zmili browser theme color");
   }
