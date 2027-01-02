@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { guestSessionApi } from "../guest-session-api.js";
+import worker from "../worker.js";
 
 function fakeDb() {
   const sessions = new Map(), conversations = new Map(), ipUsage = new Map(), sessionUsage = new Map(), calls = [];
@@ -129,4 +130,17 @@ test("guest session revocation clears cookie and blocks further chat", async () 
   assert.match(response.headers.get("set-cookie"), /Max-Age=0/);
   const chat = await guestSessionApi(req("/guest/chat", { method: "POST", cookie, body: { message: "hello" } }), env(DB), new URL("https://zmili.test/guest/chat"));
   assert.equal(chat.status, 401);
+});
+
+
+test("main Worker routes guest endpoints through the feature gate", async () => {
+  const DB = fakeDb();
+  const response = await worker.fetch(
+    new Request("https://zmili.test/guest/session"),
+    { DB, GUEST_SESSIONS_ENABLED: "false" },
+    {},
+  );
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), { error: "guest_sessions_disabled" });
+  assert.equal(DB.calls.length, 0);
 });
