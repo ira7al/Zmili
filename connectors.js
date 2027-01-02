@@ -102,7 +102,7 @@ async function load(){
    const action=el("button","",item.mode==="handoff"?"استخدم المساعدة في زميلي":"ابدأ إعداد الخدمة");
    action.type="button";
    action.addEventListener("click",()=>{
-    location.href="/?task=connectors&connector="+encodeURIComponent(item.id);
+    location.href="/app?task=connectors&connector="+encodeURIComponent(item.id);
    });
    card.append(action);
    $("grid").append(card);
