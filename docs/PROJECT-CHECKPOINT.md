@@ -3,7 +3,7 @@
 ## Latest verified state
 
 - Canonical source: `https://github.com/ira7al/Zmili`, default branch `main`.
-- Latest application code commit: `a875d301656f55dc00813a334af4051024877005` (PR #262; landing authentication-copy correction); latest production deployment source commit remains `97266d55ea1f26af5018459dc54b017735956b5f` until the next protected rollout.
+- Latest main commit and Production deployment source: `911bd34376dc70d2a8322d1394b22cee3dd387c0` (docs-only release checkpoint on top of PR #262 landing authentication-copy correction).
 - Merged implementation PRs: #252 web/PWA brand system, #253 guest-first CI smoke, #255 native Expo identity and theme/language, #256 root Three.js 0.180.0 performance/fallback.
 - PR #252 Agent Core and Worker Validation passed. PR #253 Worker Validation passed. PR #255 Worker Validation and Mobile Validation passed (Expo dependency alignment, TypeScript, Expo Doctor, Android/iOS bundle exports). PR #256 Agent Core and Worker Validation passed.
 - Main post-merge Worker Validation and Pages checks for the guest-first smoke correction passed.
@@ -147,3 +147,13 @@ The repository discovery PR is merged and CI passed on its PR head. The unified 
 - PR #262 merged to main as `a875d301656f55dc00813a334af4051024877005`. It replaces the inaccurate anonymous guest claims with clear workspace-entry copy and adds a regression test. Worker Validation and Agent Core checks passed; Pages deployment succeeded.
 - Equivalent correction merged to staging via PR #264. Staging run `53301762524` completed successfully; `smart-agent-staging` v21 and `zmili-release-audit-staging` v20 carry exact commit/run markers and receive 100% traffic. Staging remains isolated on D1 `80a27d02-c786-45fb-a78f-20c2ba312d71`, AI mock/deny.
 - The corrected landing copy is **not yet live in Production**. The latest Production source-attested release is still run `53300987601` on commit `97266d55ea1f26af5018459dc54b017735956b5f`. Deploy the latest `main` using the protected production workflow; do not bypass its approval gate.
+
+
+## Protected Production release — 2027-01-02 13:13 UTC
+
+- Workflow [#53302207378](https://github.com/ira7al/Zmili/actions/runs/53302207378) completed successfully from `main` commit `911bd34376dc70d2a8322d1394b22cee3dd387c0`.
+- Production `smart-agent` v276 (`749ebfc8-9b25-438e-b7b5-046c083f600a`) and `zmili-activity` v27 (`6726fe59-df79-4807-9fa5-e6f27c047330`) both carry exact source commit and run ID markers and receive 100% traffic.
+- The workflow verified a fresh private R2 SQL backup and isolated restore attestation, applied reviewed additive D1 migrations 0005, 0007 and 0008, verified the complete required schema, validated both Worker bundles, deployed both Workers, verified provenance/traffic, and passed production route smoke tests.
+- Read-only post-deploy smoke checks: `/` HTTP 200 with the corrected “افتح مساحة العمل” CTA and no anonymous guest claims; `/about` HTTP 200 with Alexandria; `/app` HTTP 200 and GitHub sign-in link; `/agent/runs` HTTP 401 when unauthenticated.
+- This release incorporates PR #262 landing copy correction; PR #264 staging acceptance; PR #265 release checkpoint documentation.
+- Remaining acceptance gates: real owner login, two-account tenant isolation, Telegram E2E, live provider AI only after explicit provider and data-processing consent, physical-device PWA acceptance, signed APK/upgrade acceptance, and Production rollback rehearsal. Do not claim these are complete until tested.
