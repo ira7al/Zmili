@@ -40,3 +40,12 @@ test("design system leaves non-HTML and already decorated HTML untouched", async
   const html = '<html><head><link id="zmili-design-system"></head><body></body></html>';
   assert.equal(await (await applyDesignSystem(new Response(html,{headers:{"content-type":"text/html"}}))).text(), html);
 });
+
+test("mobile workspace CSS preserves scrollable viewport and navigation", () => {
+  assert.match(DESIGN_SYSTEM_CSS, /@media\\(max-width:760px\\)/);
+  assert.match(DESIGN_SYSTEM_CSS, /html,body\\{min-height:100%;height:auto;overflow-x:hidden\\}/);
+  assert.match(DESIGN_SYSTEM_CSS, /\\.sidebar\\{position:fixed;inset-block:0/);
+  assert.match(DESIGN_SYSTEM_CSS, /overscroll-behavior:contain/);
+  assert.match(DESIGN_SYSTEM_CSS, /\\.content\\{min-height:calc\\(100dvh - 62px\\)/);
+  assert.match(DESIGN_SYSTEM_CSS, /\\.composer-wrap\\{position:sticky;bottom:0;z-index:40\\}/);
+});
