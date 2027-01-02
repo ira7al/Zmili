@@ -102,24 +102,27 @@ See [docs/ai-multi-provider.md](docs/ai-multi-provider.md).
 - Tests: `node --test tests/ops-manager.test.mjs tests/ops-task-discovery.test.mjs tests/ops-cycles-route-e2e.test.mjs`.
 
 
-## Unified Design System (2026)
+## Unified Design System (2027)
 
-- Shared tokens, responsive components, light/dark theme runtime, RTL/LTR direction rules, focus-visible and reduced-motion support are implemented in `design-system.js`.
-- The Worker decorates HTML routes only; JSON APIs and binary assets remain unchanged. The PWA caches the shared CSS and theme runtime without caching private API or user data.
+- The owner-approved identity is binding across the site, workspace, PWA and native app: purple `#171043`, coral `#ff7a8a`, mint `#6ff2c8`, lilac `#a99bff`, Alexandria, Arabic RTL and English LTR.
+- `design-system.js` provides reusable light/dark tokens, responsive components, focus-visible states and reduced-motion rules; HTML-only decoration leaves JSON APIs and binary assets unchanged.
+- The root landing uses pinned Three.js 0.180.0 with chat-bubble, open-book, linked-rings and sphere morphs, low-memory tuning and a 2D fallback. The PWA never caches authenticated HTML or private API/user data.
+- The Expo Android/iOS client now supports Alexandria, persisted light/dark and Arabic/English preferences, RTL/LTR and reduced-motion behavior.
 - Source inventory, page/route map, asset provenance, and open acceptance gates: [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md).
-- The Pinterest short URL could not be inspected, so the implementation preserves the existing neural-logo and warm-paper/rust brand language without claiming exact reference matching.
 
 
 ---
 
-## Latest project checkpoint — 2026-12-31
+## Latest project checkpoint — 2027-01-02
 
-- **Latest merged main:** PR #163, commit `61f889c11c33d30c338a21f7d824de5ede2c8971` (scheduled read-only repository task discovery; proposal-only Cron).
-- **Active implementation branch:** `feat/unified-design-system-after-cron` (rebased by reconstruction from the latest main; preserves scheduled discovery and adds the shared responsive design layer).
-- **Current scope:** unified light/dark tokens, RTL/LTR, HTML-only Worker decoration, PWA public offline assets, design-system tests, and documentation. Awaiting branch CI and review; not yet merged or deployed.
-- **Safety:** no secrets, DNS, Cloudflare bindings, auth scopes, private data, external AI data policy, Telegram credentials, or APK signing key changes. No production deployment has been made from this branch.
-- **Next actions for the next developer:** run all three CI suites; review and merge only if green; deploy through the protected source-attested workflow; verify the exact GitHub SHA and Worker traffic; then complete real two-account, Telegram, Android PWA, agent-provider, production-signed APK upgrade and rollback acceptance tests.
-- **Do not declare 100%:** real-device, live integration, production provenance, screenshot comparison, and original-signing-key acceptance evidence remain outstanding. The Pinterest short URL is not yet verified.
+- **Latest merged main:** PR #256, commit `e239414091040b80d30c4f5843847836d26e5b06` (pinned root Three.js 0.180.0, four-form particle morph, low-memory and 2D fallback).
+- **Recent merged PRs:** #252 unified the official web/PWA design system; #253 corrected guest-first production smoke checks; #255 brought the official identity to the Expo app; #256 optimized the root 3D scene.
+- **CI:** PR #252 passed Agent Core and Worker Validation; #253 passed Worker Validation; #255 passed Worker Validation and Mobile Validation (Expo dependency alignment, TypeScript, Expo Doctor, Android/iOS exports); #256 passed Agent Core and Worker Validation on its PR head.
+- **Staging:** PR #254 synced main into staging; source-attested staging workflow run `53299400444` succeeded, deploying the staging application Worker and release-audit Workflow to 100% traffic with AI mock/deny policy and staging-only D1. Public `/` and `/about` returned HTTP 200.
+- **Production:** still source-attested to commit `92e8525d207d8541b30267aa81591210a11ce48b`; the new main design/mobile/landing changes are not yet deployed to production. The latest D1 backup and restore attestation were verified on 2027-01-02; 21/21 required tables and 18/18 required indexes are present.
+- **Next release gate:** use the protected source-attested production workflow from `main` with `confirm_production=deploy`, `confirm_backup_restore=verified`, and `apply_schema_migrations=apply`, then complete the required GitHub environment approval. Do not deploy directly through the Cloudflare API.
+- **Remaining acceptance:** authenticated owner login/session verification, visual review on physical Android and desktop, accessibility/performance profiling, live connector/Telegram/provider acceptance, original APK signing-key upgrade check, and rollback rehearsal. No 100% completion claim is made.
+- **Repository/infra access limits:** the connected GitLab project lookup did not expose a populated ZMILI source repository, and no VM/SSH session is connected. GitHub `ira7al/Zmili` remains the active source of truth. Keep its visibility public until the owner's planned change window around 2027-01-08.
 - Full handoff and exact next steps: [docs/PROJECT-CHECKPOINT.md](docs/PROJECT-CHECKPOINT.md).
 
 
