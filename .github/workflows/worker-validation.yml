@@ -114,6 +114,8 @@ jobs:
         run: node --check design-system.js && node --test tests/design-system.test.mjs
       - name: Test production acceptance evidence gates
         run: node --test tests/acceptance-gates.test.mjs
+      - name: Test phase 1 acceptance baseline and evidence boundaries
+        run: node --test tests/acceptance-phase-one.test.mjs
       - name: Test PWA offline fallback and cache isolation
         run: node --test tests/pwa-offline.test.mjs
       - name: Test OAuth state and session lifecycle
