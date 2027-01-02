@@ -1,5 +1,5 @@
 # Build a signed, debug-only APK for device testing. Never publish it as an upgrade.
-name: Build ZMILI APK (test artifact)
+name: Build ZMILI APK
 on:
   pull_request:
     paths:
@@ -143,7 +143,7 @@ jobs:
           mkdir -p out/classes artifacts
           "$BT/aapt2" compile --dir app/res -o out/res.zip
           "$BT/aapt2" link -o out/base.apk -I "$JAR" --manifest app/AndroidManifest.xml --min-sdk-version 24 --target-sdk-version 34 \
-            --version-code "${GITHUB_RUN_NUMBER}" --version-name "test.${GITHUB_RUN_NUMBER}" out/res.zip
+            --version-code "${GITHUB_RUN_NUMBER}" --version-name "${{ inputs.build_type || 'debug' }}.${GITHUB_RUN_NUMBER}" out/res.zip
           javac -encoding utf-8 -source 11 -target 11 -classpath "$JAR" -d out/classes app/src/online/irahal/zmili/Main.java
           mapfile -d '' CLASS_FILES < <(find out/classes -name '*.class' -print0)
           "$BT/d8" --lib "$JAR" --min-api 24 --output out "${CLASS_FILES[@]}"
@@ -156,7 +156,7 @@ jobs:
             "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "env:ANDROID_KEYSTORE_PASSWORD" \
               --ks-key-alias "$ANDROID_KEY_ALIAS" --key-pass "env:ANDROID_KEY_PASSWORD" \
               --v4-signing-enabled false --out artifacts/zmili-release.apk out/aligned.apk
-            "$BT/apksigner" verify --verbose artifacts/zmili-release.apk
+            "$BT/apksigner" verify --verbose --print-certs artifacts/zmili-release.apk
             rm -f "$KEYSTORE"
           else
             keytool -genkeypair -keystore "$RUNNER_TEMP/zmili-debug.keystore" -storepass android -keypass android \
@@ -167,7 +167,7 @@ jobs:
             rm -f "$RUNNER_TEMP/zmili-debug.keystore"
           fi
 
-      - name: Upload test artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: zmili-${{ inputs.build_type || 'debug' }}-apk
