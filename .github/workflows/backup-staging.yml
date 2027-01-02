@@ -1,0 +1,177 @@
+name: Backup and restore-test Zmili Staging D1
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_backup:
+        description: Type backup to export and restore-test the staging database only
+        type: choice
+        required: true
+        default: no
+        options:
+          - no
+          - backup
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zmili-staging-backup
+  cancel-in-progress: false
+
+jobs:
+  backup-and-restore:
+    if: github.ref == 'refs/heads/staging' && inputs.confirm_staging_backup == 'backup'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Export staging D1, retain private R2 backup, and prove isolated restore
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { createHash } from "node:crypto";
+          import { appendFileSync } from "node:fs";
+
+          const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+          const token = process.env.CLOUDFLARE_API_TOKEN;
+          const database = "80a27d02-c786-45fb-a78f-20c2ba312d71";
+          const bucket = "irahal-backups";
+          const apiRoot = "https://api.cloudflare.com/client/v4";
+          assert.ok(account && token, "Set staging CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.");
+          const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+          async function api(method, path, body, contentType) {
+            const headers = { Authorization: "Bearer " + token };
+            if (contentType) headers["Content-Type"] = contentType;
+            else if (body !== undefined && !Buffer.isBuffer(body)) headers["Content-Type"] = "application/json";
+            const response = await fetch(apiRoot + path, {
+              method, headers,
+              body: body === undefined ? undefined : (Buffer.isBuffer(body) ? body : JSON.stringify(body))
+            });
+            const data = await response.json().catch(() => ({}));
+            assert.equal(response.ok, true, method + " " + path + " returned HTTP " + response.status + ": " + JSON.stringify(data.errors || data));
+            assert.notEqual(data.success, false, method + " " + path + " failed: " + JSON.stringify(data.errors || []));
+            return data;
+          }
+
+          // Hard guard: this workflow is allowed to touch only the known staging D1 UUID.
+          const databaseInfo = (await api("GET", "/accounts/" + account + "/d1/database/" + database)).result;
+          assert.equal(databaseInfo.uuid, database, "Staging D1 UUID mismatch.");
+          assert.equal(databaseInfo.name, "smart-agent-staging", "Refusing to back up an unexpected D1 database.");
+
+          const exportPath = "/accounts/" + account + "/d1/database/" + database + "/export";
+          let exported = (await api("POST", exportPath, {
+            output_format: "polling", dump_options: { compatibility: "d1" }
+          })).result;
+          for (let attempt = 0; attempt < 120 && exported.status !== "complete"; attempt++) {
+            assert.ok(exported.at_bookmark, "D1 export did not return a polling bookmark: " + JSON.stringify(exported));
+            await sleep(2000);
+            exported = (await api("POST", exportPath, {
+              output_format: "polling", current_bookmark: exported.at_bookmark
+            })).result;
+            assert.notEqual(exported.status, "error", "D1 export failed: " + JSON.stringify(exported));
+          }
+          assert.equal(exported.status, "complete", "D1 export timed out: " + JSON.stringify(exported));
+          const signedUrl = exported.result?.signed_url;
+          const filename = exported.result?.filename;
+          assert.ok(signedUrl && filename, "D1 export did not return a signed SQL download.");
+          const download = await fetch(signedUrl);
+          assert.equal(download.ok, true, "D1 export download returned HTTP " + download.status);
+          const sql = Buffer.from(await download.arrayBuffer());
+          assert.ok(sql.length > 100000, "Staging SQL export is unexpectedly small.");
+          const md5 = createHash("md5").update(sql).digest("hex");
+          const stamp = new Date().toISOString().replaceAll(":", "-");
+          const key = "zmili/staging/smart-agent-staging/" + stamp.slice(0, 10) + "/" + filename;
+          const objectPath = "/accounts/" + account + "/r2/buckets/" + bucket + "/objects/" + key;
+          const uploaded = await api("PUT", objectPath, sql, "application/sql");
+          assert.equal(uploaded.result?.key, key, "R2 upload returned a different object key.");
+          assert.equal(Number(uploaded.result?.size), sql.length, "R2 upload size mismatch.");
+
+          const listPath = "/accounts/" + account + "/r2/buckets/" + bucket + "/objects?prefix=" + encodeURIComponent(key);
+          const listed = (await api("GET", listPath)).result || [];
+          const retained = listed.find(item => item.key === key);
+          assert.ok(retained, "Backup is not visible in private R2.");
+          assert.equal(Number(retained.size), sql.length, "Retained backup size mismatch.");
+
+          let restoreId;
+          let restoreEvidence;
+          try {
+            const created = (await api("POST", "/accounts/" + account + "/d1/database", {
+              name: "zmili-staging-restore-" + Date.now()
+            })).result;
+            restoreId = created.uuid;
+            assert.ok(restoreId, "Cloudflare did not return temporary restore D1 UUID.");
+            const importPath = "/accounts/" + account + "/d1/database/" + restoreId + "/import";
+            const initialized = (await api("POST", importPath, { action: "init", etag: md5 })).result;
+            assert.ok(initialized.upload_url && initialized.filename, "D1 import did not return upload URL.");
+            const put = await fetch(initialized.upload_url, { method: "PUT", body: sql });
+            assert.equal(put.ok, true, "Temporary D1 import upload returned HTTP " + put.status);
+            let imported = (await api("POST", importPath, {
+              action: "ingest", etag: md5, filename: initialized.filename
+            })).result;
+            for (let attempt = 0; attempt < 180 && imported.status !== "complete"; attempt++) {
+              assert.ok(imported.at_bookmark, "D1 restore did not return a polling bookmark.");
+              await sleep(2000);
+              imported = (await api("POST", importPath, {
+                action: "poll", current_bookmark: imported.at_bookmark
+              })).result;
+              assert.notEqual(imported.status, "error", "Isolated restore failed: " + JSON.stringify(imported));
+            }
+            assert.equal(imported.status, "complete", "Isolated D1 restore timed out.");
+            const schema = (await api("POST", "/accounts/" + account + "/d1/database/" + restoreId + "/query", {
+              sql: "SELECT name,type FROM sqlite_master WHERE type IN ('table','index') AND name NOT LIKE 'sqlite_%'"
+            })).result?.[0]?.results || [];
+            const present = new Set(schema.map(row => row.type + ":" + row.name));
+            const requiredTables = [
+              "agent_approvals","agent_runs","agent_steps","approvals","audit_events",
+              "conversation_history","durable_task_dead_letters","durable_task_events","durable_tasks",
+              "events","lessons","memories","mission_tasks","missions","mobile_auth_codes",
+              "mobile_auth_flows","mobile_sessions","ops_cycles","ops_discovery_cycles",
+              "ops_plan_executions","ops_task_approvals","ops_task_events","ops_tasks",
+              "repair_proposals","sandbox_runs","sessions","team_artifacts","team_runs",
+              "tg_history","tokens","tool_grants","tool_registry","usage","usage_ledger","workflow_drafts"
+            ];
+            const missing = requiredTables.filter(name => !present.has("table:" + name));
+            assert.deepEqual(missing, [], "Restored Staging schema is incomplete.");
+            const counts = {};
+            for (const table of ["sessions","conversation_history","memories","agent_runs","ops_tasks"]) {
+              const rows = (await api("POST", "/accounts/" + account + "/d1/database/" + restoreId + "/query", {
+                sql: "SELECT COUNT(*) AS n FROM " + table
+              })).result?.[0]?.results || [];
+              counts[table] = Number(rows[0]?.n ?? 0);
+            }
+            restoreEvidence = { tables: requiredTables.length, counts };
+          } finally {
+            if (restoreId) {
+              try { await api("DELETE", "/accounts/" + account + "/d1/database/" + restoreId); }
+              catch (error) { console.error("Temporary restore DB cleanup failed; remove it manually:", String(error)); }
+            }
+          }
+
+          const manifest = Buffer.from(JSON.stringify({
+            status: "verified", verified_at: new Date().toISOString(), database_id: database,
+            database_name: "smart-agent-staging", key, size: sql.length,
+            r2_etag: retained.etag, sql_md5: md5, export_bookmark: exported.at_bookmark,
+            restore: restoreEvidence
+          }, null, 2));
+          const manifestKey = key + ".verified.json";
+          await api("PUT", "/accounts/" + account + "/r2/buckets/" + bucket + "/objects/" + manifestKey, manifest, "application/json");
+          const manifestList = (await api("GET", "/accounts/" + account + "/r2/buckets/" + bucket + "/objects?prefix=" + encodeURIComponent(manifestKey))).result || [];
+          assert.ok(manifestList.some(item => item.key === manifestKey), "Restore attestation was not retained.");
+
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
+            "## Zmili Staging D1 backup and isolated restore verified",
+            "- Backup: " + key,
+            "- Size: " + sql.length + " bytes",
+            "- Restore: passed in temporary isolated D1; temporary database deleted",
+            "- Schema tables verified: " + restoreEvidence.tables,
+            "- Attestation: " + manifestKey
+          ].join("\n") + "\n");
+          console.log(JSON.stringify({ backup: key, bytes: sql.length, restore: restoreEvidence, manifest: manifestKey }));
+          NODE
