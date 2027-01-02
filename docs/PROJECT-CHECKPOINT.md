@@ -3,12 +3,12 @@
 ## Latest verified state
 
 - Canonical source: `https://github.com/ira7al/Zmili`, default branch `main`.
-- Latest merged main commit: `e239414091040b80d30c4f5843847836d26e5b06` (PR #256).
+- Latest application code commit: `e239414091040b80d30c4f5843847836d26e5b06` (PR #256); latest documentation checkpoint commit: `8c5b3ad87293e6268398163983a9f7c2a27a68a7` (PR #257).
 - Merged implementation PRs: #252 web/PWA brand system, #253 guest-first CI smoke, #255 native Expo identity and theme/language, #256 root Three.js 0.180.0 performance/fallback.
 - PR #252 Agent Core and Worker Validation passed. PR #253 Worker Validation passed. PR #255 Worker Validation and Mobile Validation passed (Expo dependency alignment, TypeScript, Expo Doctor, Android/iOS bundle exports). PR #256 Agent Core and Worker Validation passed.
 - Main post-merge Worker Validation and Pages checks for the guest-first smoke correction passed.
-- Staging sync PR #254 merged. Source-attested staging run `53299400444` completed successfully from staging commit `a7e3bdca0c2ddee56d611f3263c53843ef76a736`. `smart-agent-staging` version 18 and `zmili-release-audit-staging` version 17 both carry the exact commit/run markers, use staging D1 `80a27d02-c786-45fb-a78f-20c2ba312d71`, enforce `AI_ROUTER_MODE=mock` and `AI_DATA_POLICY=deny`, and receive 100% staging traffic.
-- Staging smoke checks passed: `/about` HTTP 200, `/command-center` HTTP 302 unauthenticated, and `/agent/runs` HTTP 401. Firecrawl read-only inspection returned HTTP 200 for staging `/` and `/about`; shared CSS exposes official palette tokens, Alexandria and reduced-motion rules.
+- Staging sync PR #254 merged. Latest source-attested staging run `53299971405` completed successfully from staging commit `f95efac17fca24ba2f71c7a7885fd8d1b64722dc`. `smart-agent-staging` version 20 (`04dad86f-5dd6-46b4-b410-087cca97f34b`) and `zmili-release-audit-staging` version 19 (`7ce42fb6-a254-4bf8-be49-6673d4bcc96b`) both carry the exact commit/run markers, use staging D1 `80a27d02-c786-45fb-a78f-20c2ba312d71`, enforce `AI_ROUTER_MODE=mock` and `AI_DATA_POLICY=deny`, and receive 100% staging traffic.
+- Staging smoke checks passed: `/about` HTTP 200, `/command-center` HTTP 302 unauthenticated, and `/agent/runs` HTTP 401. Firecrawl read-only inspection returned HTTP 200 for staging `/` and `/about`; root exposes `data-engine=three.js r180`, guest CTA to `/app`, and Arabic RTL; about page exposes Alexandria, the shared stylesheet and the official visual sections. Detailed evidence: [staging acceptance record](acceptance/STAGING-ACCEPTANCE-2027-01-02.md).
 - Official brand: `#171043` purple, `#ff7a8a` coral, `#6ff2c8` mint, `#a99bff` lilac, Alexandria, Arabic RTL and English LTR.
 - Production Worker remains source-attested to prior commit `92e8525d207d8541b30267aa81591210a11ce48b`; this checkpoint does not claim the new code is live in production.
 - Production D1 backup and restore attestation were verified on 2027-01-02. Current schema preflight found all 21 required tables and 18 required indexes; no production schema mutation was made.
