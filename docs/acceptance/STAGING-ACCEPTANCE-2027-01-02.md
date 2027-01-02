@@ -4,10 +4,10 @@
 
 ## Source and deployment
 
-- Staging commit: `f95efac17fca24ba2f71c7a7885fd8d1b64722dc`.
-- GitHub Actions staging workflow run: `53299971405` — success.
-- Main application Worker: `smart-agent-staging`, version 20, ID `04dad86f-5dd6-46b4-b410-087cca97f34b`.
-- Release-audit Workflow: `zmili-release-audit-staging`, version 19, ID `7ce42fb6-a254-4bf8-be49-6673d4bcc96b`.
+- Staging commit: `4e62be687b7cdddad43054504033524e58011a0f`.
+- GitHub Actions staging workflow run: `53301762524` — success.
+- Main application Worker: `smart-agent-staging`, version 21, ID `656a07fe-120e-46ee-bd2d-1bf92232a3c4`.
+- Release-audit Workflow: `zmili-release-audit-staging`, version 20, ID `56e949ea-d9e1-4277-96cd-0ed1f89fe769`.
 - Both deployed versions carry the exact staging commit and workflow-run markers.
 - Both versions receive 100% staging traffic.
 - AI router is `mock`; data policy is `deny`.
@@ -15,7 +15,7 @@
 
 ## Verified smoke checks
 
-- `/`: HTTP 200; Arabic RTL, dark purple theme, root landing canvas marked `three.js r180`, guest CTA to `/app`.
+- `/`: HTTP 200; Arabic RTL, dark purple theme, root landing canvas marked `three.js r180`, workspace CTA to `/app` with clear GitHub sign-in copy; no anonymous guest promise.
 - `/about`: HTTP 200; Arabic RTL, Alexandria font link, shared design-system stylesheet, product navigation and OAuth links.
 - `/command-center`: HTTP 302 for unauthenticated request.
 - `/agent/runs`: HTTP 401 for unauthenticated request.
@@ -25,3 +25,10 @@
 ## Safety
 
 This record covers staging only. It does not claim production deployment, live provider-backed AI calls, real-user authentication acceptance, Telegram end-to-end delivery, real-device APK signing, or production rollback rehearsal.
+
+
+## Landing authentication-copy follow-up
+
+- PR #264 merged the corrected workspace-entry wording and regression test to the staging branch.
+- The public landing page no longer advertises anonymous guest access; the workspace's existing GitHub OAuth requirement is made explicit.
+- This is a copy correction, not implementation of a guest-session product feature.
