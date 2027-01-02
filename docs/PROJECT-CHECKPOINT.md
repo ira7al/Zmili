@@ -3,15 +3,15 @@
 ## Latest verified state
 
 - Canonical source: `https://github.com/ira7al/Zmili`, default branch `main`.
-- Latest application code commit: `e239414091040b80d30c4f5843847836d26e5b06` (PR #256); latest documentation checkpoint commit: `8c5b3ad87293e6268398163983a9f7c2a27a68a7` (PR #257).
+- Latest application code commit: `e239414091040b80d30c4f5843847836d26e5b06` (PR #256); latest main commit including docs checkpoint: `4e0ba3df841f37e5c80701eece6a15a0d050c465`.
 - Merged implementation PRs: #252 web/PWA brand system, #253 guest-first CI smoke, #255 native Expo identity and theme/language, #256 root Three.js 0.180.0 performance/fallback.
 - PR #252 Agent Core and Worker Validation passed. PR #253 Worker Validation passed. PR #255 Worker Validation and Mobile Validation passed (Expo dependency alignment, TypeScript, Expo Doctor, Android/iOS bundle exports). PR #256 Agent Core and Worker Validation passed.
 - Main post-merge Worker Validation and Pages checks for the guest-first smoke correction passed.
 - Staging sync PR #254 merged. Latest source-attested staging run `53299971405` completed successfully from staging commit `f95efac17fca24ba2f71c7a7885fd8d1b64722dc`. `smart-agent-staging` version 20 (`04dad86f-5dd6-46b4-b410-087cca97f34b`) and `zmili-release-audit-staging` version 19 (`7ce42fb6-a254-4bf8-be49-6673d4bcc96b`) both carry the exact commit/run markers, use staging D1 `80a27d02-c786-45fb-a78f-20c2ba312d71`, enforce `AI_ROUTER_MODE=mock` and `AI_DATA_POLICY=deny`, and receive 100% staging traffic.
 - Staging smoke checks passed: `/about` HTTP 200, `/command-center` HTTP 302 unauthenticated, and `/agent/runs` HTTP 401. Firecrawl read-only inspection returned HTTP 200 for staging `/` and `/about`; root exposes `data-engine=three.js r180`, guest CTA to `/app`, and Arabic RTL; about page exposes Alexandria, the shared stylesheet and the official visual sections. Detailed evidence: [staging acceptance record](acceptance/STAGING-ACCEPTANCE-2027-01-02.md).
 - Official brand: `#171043` purple, `#ff7a8a` coral, `#6ff2c8` mint, `#a99bff` lilac, Alexandria, Arabic RTL and English LTR.
-- Production Worker remains source-attested to prior commit `92e8525d207d8541b30267aa81591210a11ce48b`; this checkpoint does not claim the new code is live in production.
-- Production D1 backup and restore attestation were verified on 2027-01-02. Current schema preflight found all 21 required tables and 18 required indexes; no production schema mutation was made.
+- Production `smart-agent` v273 and `zmili-activity` v24 both remain at 100% traffic with source markers `92e8525d207d8541b30267aa81591210a11ce48b` / run `53295616403`; the new main design/mobile/root landing changes are not live in Production. Read-only smoke checks: production `/` and `/about` both HTTP 200; `/about` serves Alexandria and the design-system stylesheet, while `/` still serves the older root page without the Three.js r180 marker/shared brand-token stylesheet.
+- Latest Production D1 backup: `zmili/production/smart-db/2027-01-02/d030bc3a-8113-45eb-92b6-20c3dd519f49-000002aa-00000010-00005154-ae9e6e1a7d7f8737e23de03a07dbca7b.sql` (662,374 bytes; R2 timestamp 2027-01-02 12:00:46 UTC). Its matching `.verified.json` was fetched read-only and reports `status=verified`, matching SQL MD5/R2 ETag, isolated restore with 21 tables, 18 indexes, 6 ops_tasks and 1,941 import queries. No production D1 mutation was made during the recheck.
 - GitLab lookup through the connected account did not expose a populated ZMILI source repository; no VM/SSH session is available in this workspace. GitHub is the current source of truth.
 - Keep repository visibility public until the owner's planned change window around 2027-01-08.
 
@@ -126,3 +126,11 @@ The repository discovery PR is merged and CI passed on its PR head. The unified 
 - The OAuth client ID and secret bindings are present; live login start redirects to GitHub, and incomplete callback/invalid mobile PKCE checks no longer return the disabled OAuth 503. Real successful owner login/device acceptance remains open.
 - GitHub App Issues: read is not automatically granted. The activity Worker reports permission_required unless that read-only permission already exists.
 - Objective progress remains **65.0% (26/40)**; synthetic tests and merged code do not close real Android, tenant-isolation, Telegram, PWA, APK or activity-sync acceptance.
+
+
+## Production recheck addendum — 2027-01-02
+
+- Reconciled the issue #238 body against live sources. The older body statement that no current-day backup existed is superseded by the 12:00 UTC R2 backup and its verified restore attestation documented above.
+- Current production remains safely on the previous source-attested Worker release; no direct Cloudflare deployment or production D1 write was performed.
+- The connected GitHub integration supports GET-only reads for workflow resources and does not expose workflow-dispatch or environment-approval actions. The protected production workflow must be started through GitHub Actions UI by an authorized repository operator; do not bypass it.
+- Root landing discrepancy is recorded explicitly: new root implementation is in main/staging, but production root still serves the prior HTML until the protected workflow deploys both Workers.
