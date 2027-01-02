@@ -31,7 +31,7 @@ jobs:
         run: node --input-type=module --check < worker.js && node --check release-audit-workflow.js
 
       - name: Test shared responsive design system and browser identity
-        run: node --check design-system.js && node --test tests/design-system.test.mjs
+        run: node --check design-system.js && node --check pwa.js && node --test tests/design-system.test.mjs tests/pwa-offline.test.mjs
 
       - name: Test staging environment isolation
         run: node --test tests/staging-config.test.mjs

@@ -24,6 +24,9 @@ test("PWA manifest and offline fallback routes are served safely", async () => {
   assert.equal(pwaRoute("/not-a-pwa-route"), null);
   assert.equal(MANIFEST.name, "زميلي");
   assert.match(OFFLINE_HTML, /إعادة المحاولة/);
+  assert.match(OFFLINE_HTML, /color-scheme:dark/);
+  assert.match(OFFLINE_HTML, /font-family:"Alexandria"/);
+  assert.match(OFFLINE_HTML, /background:#ff7a8a;color:#171043/);
 });
 
 test("service worker caches only the offline shell and public static assets", async () => {

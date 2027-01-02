@@ -23,10 +23,10 @@ export const OFFLINE_HTML = `<!doctype html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171043"><title>زميلي — دون اتصال</title>
 <style>
-:root{color-scheme:light;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:#171043;color:#f6f3ff}
+:root{color-scheme:dark;font-family:"Alexandria",system-ui,sans-serif;background:#171043;color:#f6f3ff}
 body{min-height:100vh;margin:0;display:grid;place-items:center;padding:24px;box-sizing:border-box}
 main{max-width:440px;background:#21185e;border:1px solid #51458c;border-radius:22px;padding:28px;text-align:center;box-shadow:0 14px 36px #71401b12}
-h1{margin-top:0}p{line-height:1.8;color:#c4bdec}a{display:inline-block;margin-top:12px;padding:10px 18px;border-radius:12px;background:#ff7a8a;color:white;text-decoration:none}
+h1{margin-top:0}p{line-height:1.8;color:#c4bdec}a{display:inline-block;margin-top:12px;padding:10px 18px;border-radius:12px;background:#ff7a8a;color:#171043;text-decoration:none;font-family:"Alexandria",system-ui,sans-serif;font-weight:600}
 </style></head><body><main><h1>زميلي</h1><p>أنت غير متصل بالإنترنت حاليًا. بياناتك ومحادثاتك الخاصة مش محفوظة على صفحة عدم الاتصال.</p><p>اتصل بالإنترنت وحاول تاني علشان تفتح مساحة العمل.</p><a href="/">إعادة المحاولة</a></main></body></html>`;
 
 export const SW = String.raw`
