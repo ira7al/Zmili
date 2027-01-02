@@ -79,3 +79,16 @@ test("release audit includes public application route probes and gates success o
   }
   assert.match(workflow, /appRoutes\.every\(x\s*=>\s*x\.ok\)/);
 });
+
+test("production release audit Workflow persists invocation logs and sampled traces with query redaction", () => {
+  const definition = JSON.parse(workflowConfig);
+  assert.equal(definition.observability.enabled, true);
+  assert.equal(definition.observability.redact_query_string, true);
+  assert.equal(definition.observability.logs.enabled, true);
+  assert.equal(definition.observability.logs.invocation_logs, true);
+  assert.equal(definition.observability.logs.persist, true);
+  assert.equal(definition.observability.logs.head_sampling_rate, 1);
+  assert.equal(definition.observability.traces.enabled, true);
+  assert.equal(definition.observability.traces.persist, true);
+  assert.equal(definition.observability.traces.head_sampling_rate, 0.1);
+});
