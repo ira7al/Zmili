@@ -1,7 +1,7 @@
 # Zmili Unified Design System
 
 **Status:** first implementation slice, review required  
-**Canonical source:** `ira7al/Zmili` (private GitHub repository, `main`)  
+**Canonical source:** `ira7al/Zmili` (GitHub `main`; currently public by owner decision)  
 **Implementation branch:** `feat/unified-design-system-2026`  
 **Design reference:** owner supplied Pinterest short URL `https://pin.it/2ePK4Ou8H`. It could not be opened by the available inspection service, and no reference screenshots/video are present in the repository or current conversation files. This release therefore formalizes the existing Zmili visual language; it does not claim pixel-match approval against that Pinterest reference.
 
@@ -44,21 +44,21 @@ This is a route inventory from the Worker source, not a claim that every authent
 
 The shared token source is `design-system.js`:
 
-- Warm paper background and surfaces, deep brown text, rust accent, semantic success/warning/danger/info colors.
+- Official ZMILI palette: purple `#171043`, coral `#ff7a8a`, mint `#6ff2c8`, lilac `#a99bff`, with coordinated light surfaces and semantic success/warning/danger/info colors.
 - Shared border, shadow, radius, motion and font tokens.
 - Light and dark token sets driven by `data-theme`.
 - Shared focus-visible, form-control, button, navigation, card, notice and composer treatments.
 - Logical direction-aware rules for RTL and LTR.
 - Touch targets of at least 44px on narrow screens, safe-area-aware theme control and reduced-motion support.
 
-The Arabic font stack remains IBM Plex Sans Arabic with system fallbacks; the main workspace already loads IBM Plex Sans Arabic and Amiri. This patch does not introduce a new third-party font dependency.
+Alexandria is the official UI font, injected once into HTML pages that do not already load it. System fallbacks remain available when Google Fonts cannot be reached.
 
 ## Runtime integration
 
 - `applyDesignSystem(response)` decorates HTML responses only, adding one shared stylesheet and one deferred theme client script. JSON, text, image, APK and other non-HTML responses are passed through unchanged.
 - `designSystemRoute` serves `/design-system.css` and `/design-system-client.js`.
 - The main workspace's existing theme control remains authoritative. Other HTML surfaces receive an accessible floating theme control if they do not already have one.
-- The PWA manifest theme/background colors now match the shared light palette.
+- The PWA manifest and offline fallback use the official purple brand background; the service worker still avoids caching private pages and user data.
 - The service worker precaches the shared CSS and theme client alongside the offline page. It continues to exclude authenticated API responses, memory, session and user data from cache.
 
 ## Safety and non-goals
@@ -103,3 +103,17 @@ The owner supplied an 18-second screen recording of a dark 3D agency experience 
 - The native Expo app uses a matching animated orbital core built from native React Native primitives; no additional runtime dependency or account/API behavior is introduced.
 - Motion remains decorative, pointer-inert and hidden from assistive technology where appropriate; reduced-motion preferences disable the new CSS animation. Existing authentication, data requests, mobile session storage and backend routes are unchanged.
 - Production deployment remains a separate protected release gate. A merged PR or green CI does not by itself mean the new design is live.
+
+
+## Official owner-provided visual system — 2027-01-02 (supersedes earlier gold/blue direction)
+
+The owner supplied a complete Arabic RTL landing-page reference and explicitly designated it as the binding visual identity for ZMILI. This supersedes the earlier temporary gold/blue and warm-paper explorations documented above.
+
+- Brand tokens: background/purple `#171043`, coral `#ff7a8a`, mint `#6ff2c8`, lilac `#a99bff`; Alexandria typography; Arabic RTL and English LTR.
+- The root landing page in `landing-page.js` keeps its dedicated `cosmic-landing` surface so the authenticated workspace theme control cannot leak onto the guest landing page.
+- The landing page's Three.js point cloud transitions between four supplied forms (chat bubble, open book, interlocked rings and sphere) in response to scroll progress; a reduced-motion path is preserved.
+- The shared `design-system.js` now applies the brand across workspace surfaces, navigation, buttons, forms, chat, cards, connector catalogue, welcome core, theme control and HTML pages. It injects Alexandria only when a page has not already loaded it.
+- `public-site.js` and the PWA manifest/offline fallback are aligned to the same palette; the service worker remains network-first for navigation and never caches authenticated HTML, API responses, memory or session data.
+- Light and dark modes remain available for workspace pages. The public cosmic landing and public product story remain isolated from the workspace theme toggle.
+- PR #252 contains the current implementation and regression coverage. The intermediate CI head passed Agent Core and Worker Validation before the latest public-page changes; the latest branch head must pass CI again before merge.
+- Production deployment remains gated by the protected source-attested workflow and its production environment approval. No claim of production rollout is made by this documentation update.
