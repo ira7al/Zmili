@@ -1,27 +1,34 @@
 # ZMILI staging acceptance — 2027-01-02
 
-## Source and isolation
+**Status: VERIFIED**
 
-- Latest main source synchronized through merge commit: `2c96aa4bbeeffd4e496484a6abe7ca4bd19cc088` (source main commit `8c5b3ad87293e6268398163983a9f7c2a27a68a7`).
-- Staging Worker: `smart-agent-staging`.
-- Staging D1: `smart-agent-staging` (`80a27d02-c786-45fb-a78f-20c2ba312d71`).
-- Staging configuration requires `AI_ROUTER_MODE=mock` and `AI_DATA_POLICY=deny`.
-- Production Worker and production D1 are not targeted by this acceptance.
+## Source and deployment
 
-## Pre-deployment checks
+- Staging commit: `4e62be687b7cdddad43054504033524e58011a0f`.
+- GitHub Actions staging workflow run: `53301762524` — success.
+- Main application Worker: `smart-agent-staging`, version 21, ID `656a07fe-120e-46ee-bd2d-1bf92232a3c4`.
+- Release-audit Workflow: `zmili-release-audit-staging`, version 20, ID `56e949ea-d9e1-4277-96cd-0ed1f89fe769`.
+- Both deployed versions carry the exact staging commit and workflow-run markers.
+- Both versions receive 100% staging traffic.
+- AI router is `mock`; data policy is `deny`.
+- D1 binding is staging database `80a27d02-c786-45fb-a78f-20c2ba312d71`; production D1 is not targeted.
 
-- Staging D1 contains 36 user/application tables.
-- All 21 required migration tables and all 18 required migration indexes are present.
-- The existing staging Worker was source-attested to the prior staging commit and received 100% traffic before this sync.
-- The new source must be deployed only through `.github/workflows/deploy-staging.yml`.
+## Verified smoke checks
 
-## Required post-deployment evidence
+- `/`: HTTP 200; Arabic RTL, dark purple theme, root landing canvas marked `three.js r180`, workspace CTA to `/app` with clear GitHub sign-in copy; no anonymous guest promise.
+- `/about`: HTTP 200; Arabic RTL, Alexandria font link, shared design-system stylesheet, product navigation and OAuth links.
+- `/command-center`: HTTP 302 for unauthenticated request.
+- `/agent/runs`: HTTP 401 for unauthenticated request.
+- The deployed shared CSS contains the official purple/coral/mint/lilac tokens, Alexandria font stack, responsive rules and reduced-motion handling.
+- Worker Validation includes a regression test for the pinned Three.js root landing, all four morph forms, low-memory particle limits, hidden-tab pause, reduced-motion path and 2D fallback.
 
-The first staging release (run `53299400444`) passed all listed checks. The latest root landing optimization has now been synchronized; this follow-up staging release is **pending** until its workflow verifies all of the following:
+## Safety
 
-1. Both the staging application Worker and staging release-audit Workflow carry the exact GitHub commit and workflow-run markers.
-2. Both retain `AI_ROUTER_MODE=mock`, `AI_DATA_POLICY=deny`, and the staging-only D1 binding.
-3. The verified staging versions receive 100% of staging traffic.
-4. `/about` returns HTTP 200, `/command-center` returns HTTP 302 for an unauthenticated request, and `/agent/runs` returns HTTP 401.
+This record covers staging only. It does not claim production deployment, live provider-backed AI calls, real-user authentication acceptance, Telegram end-to-end delivery, real-device APK signing, or production rollback rehearsal.
 
-No production deployment or production acceptance is claimed by this checkpoint.
+
+## Landing authentication-copy follow-up
+
+- PR #264 merged the corrected workspace-entry wording and regression test to the staging branch.
+- The public landing page no longer advertises anonymous guest access; the workspace's existing GitHub OAuth requirement is made explicit.
+- This is a copy correction, not implementation of a guest-session product feature.
