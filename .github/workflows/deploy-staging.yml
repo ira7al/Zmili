@@ -97,6 +97,11 @@ jobs:
             assert.equal(get("AI_DATA_POLICY")?.text, "deny", `${script} must deny external AI data`);
             assert.equal(get("AI_ROUTER_MODE")?.text, "mock", `${script} must remain in mock mode`);
             assert.equal(get("DB")?.database_id, expectedDb, `${script} must use staging D1 only`);
+          if (script === "smart-agent-staging") {
+            assert.equal(get("GUEST_SESSIONS_ENABLED")?.text, "false", "Staging guest sessions must be explicitly disabled after acceptance.");
+            assert.equal(get("GUEST_AI_ENABLED")?.text, "false", "Guest AI must remain disabled.");
+            assert.equal(get("GUEST_AI_DATA_POLICY")?.text, "deny", "Guest AI data policy must deny external processing.");
+          }
             const deployments = await api(script, "/deployments?per_page=5");
             const active = deployments.deployments?.[0];
             assert.ok(active?.versions?.some(item => item.version_id === candidate.id && item.percentage === 100),
@@ -116,3 +121,8 @@ jobs:
           test "${code}" = "302" || { echo "Expected HTTP 302 for staging private dashboard, got ${code}"; exit 1; }
           code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${base}/agent/runs")"
           test "${code}" = "401" || { echo "Expected HTTP 401 for staging Agent API, got ${code}"; exit 1; }
+          response="$(curl --silent --show-error --write-out '\n%{http_code}' "${base}/guest/session")"
+          code="${response##*\n'}"
+          payload="${response%\n'*}"
+          test "${code}" = "404" || { echo "Expected HTTP 404 for disabled staging guest sessions, got ${code}"; exit 1; }
+          echo "${payload}" | grep -q '"guest_sessions_disabled"' || { echo "Guest route did not return the disabled-by-default response."; exit 1; }
