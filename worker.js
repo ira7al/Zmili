@@ -17,6 +17,7 @@ import { conversationApi } from "./conversation-store.js";
 import { withSecurityHeaders } from "./security.js";
 import { applyDesignSystem, designSystemRoute } from "./design-system.js";
 import { publicSitePage } from "./public-site.js";
+import { landingPage } from "./landing-page.js";
 import { studioHubPage } from "./studio-hub.js";
 import { runOperationsCycle } from "./ops-manager.js";
 import { runScheduledOpsDiscovery } from "./ops-scheduled-discovery.js";
@@ -148,7 +149,8 @@ const baseWorker={async fetch(req,env,ctx){
   return env.ACTIVITY.fetch(req);
  }
  if(path==="/sitemap.xml")return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://zmili.irahal.online/</loc></url><url><loc>https://zmili.irahal.online/about</loc></url></urlset>',{headers:{"content-type":"application/xml;charset=utf-8","cache-control":"public, max-age=3600"}});
- if(path==="/")return new Response(HTML,{headers:{"content-type":"text/html;charset=utf-8","x-frame-options":"DENY"}});
+ if(path==="/")return landingPage();
+ if(path==="/app")return new Response(HTML,{headers:{"content-type":"text/html;charset=utf-8","x-frame-options":"DENY"}});
  const m=path.match(/^\/(login|callback)\/(github)$/);
  if(m)return oauth(req,env,url,m[2],m[1]==="callback");
  if(path==="/logout"){if(req.method!=="POST")return new Response("method not allowed",{status:405,headers:{"allow":"POST"}});if(req.headers.get("origin")!==url.origin)return json({error:"مرفوض"},403);const s=cookie(req,"zs");if(s){await env.DB.prepare("DELETE FROM sessions WHERE hash=?").bind(await sha(s)).run();if(env.TOKEN_KEY)await env.DB.prepare("DELETE FROM tokens WHERE hash=?").bind(await sha(s)).run()}return go("/",[setC("zs","",0)])}
