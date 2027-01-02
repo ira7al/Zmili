@@ -120,6 +120,10 @@ jobs:
         run: node --test tests/acceptance-phase-one.test.mjs
       - name: Test PWA offline fallback and cache isolation
         run: node --test tests/pwa-offline.test.mjs
+      - name: Test guest session and isolated guest chat API
+        run: node --check guest-session-api.js && node --test tests/guest-session-api.test.mjs
+      - name: Test isolated temporary guest session security primitives
+        run: node --check guest-sessions.js && node --test tests/guest-sessions.test.mjs
       - name: Test OAuth state and session lifecycle
         run: node --test tests/auth-session-lifecycle.test.mjs
       - name: Test native mobile OAuth PKCE and Bearer session lifecycle
