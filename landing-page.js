@@ -1,4 +1,4 @@
-const LANDING = String.raw\`<!doctype html>
+const LANDING = String.raw`<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -70,7 +70,7 @@ geo.attributes.position.needsUpdate=true;pts.rotation.y=(still?0:Math.sin((t||0)
 })();
 </script>
 </body>
-</html>\`;
+</html>`;
 
 export function landingPage() {
   return new Response(LANDING, {
