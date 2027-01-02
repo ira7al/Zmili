@@ -14,6 +14,7 @@ import { upgradePage } from "./upgrade.js";
 import { pwaRoute } from "./pwa.js";
 import { canAccessRepository } from "./repo-access.js";
 import { conversationApi } from "./conversation-store.js";
+import { guestSessionApi } from "./guest-session-api.js";
 import { withSecurityHeaders } from "./security.js";
 import { applyDesignSystem, designSystemRoute } from "./design-system.js";
 import { publicSitePage } from "./public-site.js";
@@ -135,6 +136,7 @@ async function oauth(req,env,url,name,back){
  return go("/",[setC("zs",s,2592000),setC("zo","",0)])}
 const baseWorker={async fetch(req,env,ctx){
  const url=new URL(req.url),path=url.pathname;
+ const guest=await guestSessionApi(req,env,url);if(guest)return guest;
  const mobile=await mobileAuthRoute(req,env,url);if(mobile)return mobile;
  const design=designSystemRoute(path);if(design)return design;
  const app=pwaRoute(path,ICONS);if(app)return app;
