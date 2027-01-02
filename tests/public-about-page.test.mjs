@@ -68,6 +68,8 @@ test("cosmic landing page exposes the progressive 3D neural experience and prese
   assert.ok(html.includes("Scroll morphs through the four supplied Zmili forms: chat, open book, linked rings, sphere."), "particles must morph through the supplied four forms");
   assert.ok(html.includes("0xff7a8a") && html.includes("0x6ff2c8") && html.includes("0xa99bff"), "particle palette must match the supplied coral, mint and lavender direction");
   assert.ok(html.includes("family=Alexandria"), "Arabic landing typography must use Alexandria");
+  assert.ok(html.includes("--gold:#ff7a8a") && html.includes("--blue:#6ff2c8"), "about page UI must use the approved coral and mint accents");
+  assert.ok(html.includes("Alexandria,ui-sans-serif"), "about page UI must use Alexandria as its primary font");
   assert.ok(html.includes("root.lang=\"ar\";root.dir=\"rtl\""), "Arabic RTL must be the default language and direction");
   assert.ok(html.includes("OUR SMART TEAM"), "the agent section must present the specialist team");
   assert.ok(html.includes("HELLO. LET'S BUILD"), "the closing section must use the cinematic contact direction");
@@ -88,7 +90,7 @@ test("workspace design-system routes include the cosmic theme and optional WebGL
   const css = await worker.fetch(new Request("https://zmili.irahal.online/design-system.css"), {}, {});
   assert.equal(css.status, 200);
   const cssText = await css.text();
-  assert.ok(cssText.includes("--bg:#050810"));
+  assert.ok(cssText.includes("--bg:var(--zm-bg)"));
   assert.ok(cssText.includes("body:not(.cosmic-landing)"));
   const script = await worker.fetch(new Request("https://zmili.irahal.online/design-system-client.js"), {}, {});
   assert.equal(script.status, 200);
@@ -96,7 +98,7 @@ test("workspace design-system routes include the cosmic theme and optional WebGL
   assert.ok(scriptText.includes("three@0.180.0/build/three.module.js"));
   assert.ok(scriptText.includes("zmili-neural-webgl"));
   assert.ok(scriptText.includes("prefers-reduced-motion"));
-  assert.ok(cssText.includes("--bg:#05070d"), "public landing must keep its near-black cosmic palette");
+  assert.ok(cssText.includes("--bg:#171043"), "public landing must keep the approved deep-purple cosmic palette");
   assert.ok(cssText.includes("#zmili-global-theme-toggle{display:none!important}"), "public landing must not show the workspace theme switcher");
   assert.ok(scriptText.includes("root.dataset.theme=\"dark\""), "public landing must force the cosmic dark theme");
 });

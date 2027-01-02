@@ -28,7 +28,7 @@ a{text-shadow:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
-<body>
+<body class="cosmic-landing">
 <canvas id="c" aria-hidden="true"></canvas>
 <header><span>زميلي</span><a href="/app">ابدأ كضيف</a></header>
 <main>
