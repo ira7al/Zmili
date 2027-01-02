@@ -76,7 +76,7 @@ export function landingPage() {
   return new Response(LANDING, {
     headers: {
       "content-type": "text/html;charset=utf-8",
-      "cache-control": "public, max-age=60, s-maxage=300",
+      "cache-control": "no-store, no-cache, must-revalidate, max-age=0",
       "x-content-type-options": "nosniff",
       "referrer-policy": "strict-origin-when-cross-origin"
     }
