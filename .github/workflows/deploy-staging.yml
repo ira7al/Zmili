@@ -121,8 +121,6 @@ jobs:
           test "${code}" = "302" || { echo "Expected HTTP 302 for staging private dashboard, got ${code}"; exit 1; }
           code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${base}/agent/runs")"
           test "${code}" = "401" || { echo "Expected HTTP 401 for staging Agent API, got ${code}"; exit 1; }
-          response="$(curl --silent --show-error --write-out '\n%{http_code}' "${base}/guest/session")"
-          code="${response##*\n'}"
-          payload="${response%\n'*}"
+          code="$(curl --silent --show-error --output /tmp/guest-session-response.json --write-out '%{http_code}' "${base}/guest/session")"
           test "${code}" = "404" || { echo "Expected HTTP 404 for disabled staging guest sessions, got ${code}"; exit 1; }
-          echo "${payload}" | grep -q '"guest_sessions_disabled"' || { echo "Guest route did not return the disabled-by-default response."; exit 1; }
+          grep -q guest_sessions_disabled /tmp/guest-session-response.json || { echo "Guest route did not return the disabled-by-default response."; exit 1; }
