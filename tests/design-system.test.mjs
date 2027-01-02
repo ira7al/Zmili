@@ -69,3 +69,27 @@ test("approved landing page and workspace share the same purple identity", async
   assert.ok(servedCss.includes("rgba(111,242,200"), "workspace particle accents should use mint");
   assert.ok(DESIGN_SYSTEM_CLIENT.includes('document.body.classList.contains("cosmic-landing")'));
 });
+
+test("shared design system injects Alexandria and the official Zmili palette into every HTML surface", async () => {
+  const response = new Response("<!doctype html><html><head></head><body></body></html>", {
+    headers: { "content-type": "text/html;charset=utf-8" }
+  });
+  const html = await (await applyDesignSystem(response)).text();
+  assert.ok(html.includes("family=Alexandria"));
+  assert.ok(html.includes('id="zmili-font-alexandria"'));
+  assert.ok(html.includes('id="zmili-design-system"'));
+  assert.ok(DESIGN_SYSTEM_CSS.includes('Alexandria'));
+  const css = await (await designSystemRoute("/design-system.css")).text();
+  assert.ok(css.includes("--zm-bg:#171043"));
+  assert.ok(css.includes("#ff7a8a"));
+  assert.ok(css.includes("#6ff2c8"));
+  assert.ok(css.includes("#a99bff"));
+});
+
+test("shared design system does not duplicate the Alexandria font when a page already loads it", async () => {
+  const response = new Response('<html><head><link href="https://fonts.googleapis.com/css2?family=Alexandria" rel="stylesheet"></head><body></body></html>', {
+    headers: { "content-type": "text/html" }
+  });
+  const html = await (await applyDesignSystem(response)).text();
+  assert.equal((html.match(/family=Alexandria/g) || []).length, 1);
+});
