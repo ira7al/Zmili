@@ -5,6 +5,8 @@ const SECURITY_HEADERS = {
   "referrer-policy": "strict-origin-when-cross-origin",
   "permissions-policy": "camera=(), geolocation=(), microphone=(self)",
   "cross-origin-resource-policy": "same-origin",
+  "cross-origin-opener-policy": "same-origin-allow-popups",
+  "origin-agent-cluster": "?1",
   "x-permitted-cross-domain-policies": "none",
 };
 
