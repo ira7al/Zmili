@@ -86,6 +86,17 @@ test("shared design system injects Alexandria and the official Zmili palette int
   assert.ok(css.includes("#a99bff"));
 });
 
+test("Zi Music Studio uses the official Zmili brand palette and Arabic font", () => {
+  const studio = readFileSync(new URL("../studio-hub.js", import.meta.url), "utf8");
+  assert.ok(studio.includes('content="#171043"'));
+  assert.ok(studio.includes('--bg:#171043'));
+  assert.ok(studio.includes('--violet:#a99bff'));
+  assert.ok(studio.includes('--cyan:#6ff2c8'));
+  assert.ok(studio.includes('--amber:#ff7a8a'));
+  assert.ok(studio.includes('font-family:"Alexandria"'));
+  assert.ok(studio.includes("linear-gradient(110deg,#ff7a8a,#a99bff)"));
+});
+
 test("shared design system does not duplicate the Alexandria font when a page already loads it", async () => {
   const response = new Response('<html><head><link href="https://fonts.googleapis.com/css2?family=Alexandria" rel="stylesheet"></head><body></body></html>', {
     headers: { "content-type": "text/html" }
