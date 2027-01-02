@@ -144,11 +144,23 @@ jobs:
           "$BT/d8" --lib "$JAR" --min-api 24 --output out "${CLASS_FILES[@]}"
           (cd out && zip -j base.apk classes.dex)
           "$BT/zipalign" -f 4 out/base.apk out/aligned.apk
-          keytool -genkeypair -keystore "$RUNNER_TEMP/zmili-debug.keystore" -storepass android -keypass android \
-            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          "$BT/apksigner" sign --ks "$RUNNER_TEMP/zmili-debug.keystore" --ks-pass pass:android \
-            --key-pass pass:android --v4-signing-enabled false --out artifacts/zmili-debug.apk out/aligned.apk
-          "$BT/apksigner" verify --verbose artifacts/zmili-debug.apk
+          if [[ "${{ inputs.build_type }}" == "release" ]]; then
+            KEYSTORE="$RUNNER_TEMP/zmili-release.keystore"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+            test -s "$KEYSTORE"
+            "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "env:ANDROID_KEYSTORE_PASSWORD" \
+              --ks-key-alias "$ANDROID_KEY_ALIAS" --key-pass "env:ANDROID_KEY_PASSWORD" \
+              --v4-signing-enabled false --out artifacts/zmili-release.apk out/aligned.apk
+            "$BT/apksigner" verify --verbose artifacts/zmili-release.apk
+            rm -f "$KEYSTORE"
+          else
+            keytool -genkeypair -keystore "$RUNNER_TEMP/zmili-debug.keystore" -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/zmili-debug.keystore" --ks-pass pass:android \
+              --key-pass pass:android --v4-signing-enabled false --out artifacts/zmili-debug.apk out/aligned.apk
+            "$BT/apksigner" verify --verbose artifacts/zmili-debug.apk
+            rm -f "$RUNNER_TEMP/zmili-debug.keystore"
+          fi
 
       - name: Upload test artifact
         uses: actions/upload-artifact@v4
