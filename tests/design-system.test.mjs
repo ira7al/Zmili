@@ -103,7 +103,7 @@ test("Zi Music Studio uses the official Zmili brand palette and Arabic font", ()
 test("all application pages use the official browser theme color", () => {
   for (const file of ["worker.js", "connectors.js", "mission-control.js", "command-center.js", "permissions.js", "upgrade.js"]) {
     const source = readFileSync(new URL("../" + file, import.meta.url), "utf8");
-    assert.ok(source.includes('name="theme-color" content="#171043"'), file + " should use the official Zmili browser theme color");
+    assert.match(source, /<meta name=\\?"theme-color\\?" content=\\?"#171043\\?">/, file + " should use the official Zmili browser theme color");
   }
 });
 
