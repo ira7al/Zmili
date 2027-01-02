@@ -35,3 +35,13 @@ test("root particle scene is low-memory, has a 2D fallback and respects reduced 
   assert.ok(html.includes("document.hidden"));
   assert.ok(html.includes("renderer.dispose()"));
 });
+
+
+test("root landing does not promise anonymous guest access while workspace requires sign-in", async () => {
+  const html = await (await landingPage()).text();
+  assert.ok(html.includes('<a href="/app">افتح مساحة العمل</a>'));
+  assert.ok(html.includes("سجّل دخولك بأمان"));
+  assert.ok(!html.includes("ابدأ كضيف"));
+  assert.ok(!html.includes("جرّبه من غير حساب"));
+  assert.ok(!html.includes("ادخل كضيف"));
+});
