@@ -88,7 +88,7 @@ test("workspace design-system routes include the cosmic theme and optional WebGL
   const css = await worker.fetch(new Request("https://zmili.irahal.online/design-system.css"), {}, {});
   assert.equal(css.status, 200);
   const cssText = await css.text();
-  assert.ok(cssText.includes("--bg:#050810"));
+  assert.ok(cssText.includes("--bg:var(--zm-bg)"));
   assert.ok(cssText.includes("body:not(.cosmic-landing)"));
   const script = await worker.fetch(new Request("https://zmili.irahal.online/design-system-client.js"), {}, {});
   assert.equal(script.status, 200);
@@ -96,7 +96,7 @@ test("workspace design-system routes include the cosmic theme and optional WebGL
   assert.ok(scriptText.includes("three@0.180.0/build/three.module.js"));
   assert.ok(scriptText.includes("zmili-neural-webgl"));
   assert.ok(scriptText.includes("prefers-reduced-motion"));
-  assert.ok(cssText.includes("--bg:#05070d"), "public landing must keep its near-black cosmic palette");
+  assert.ok(cssText.includes("--bg:#171043"), "public landing must keep the approved deep-purple cosmic palette");
   assert.ok(cssText.includes("#zmili-global-theme-toggle{display:none!important}"), "public landing must not show the workspace theme switcher");
   assert.ok(scriptText.includes("root.dataset.theme=\"dark\""), "public landing must force the cosmic dark theme");
 });
