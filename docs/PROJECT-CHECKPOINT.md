@@ -1,4 +1,42 @@
-# Zmili Project Checkpoint — 2026-12-31
+# Zmili Project Checkpoint — 2027-01-02
+
+## Latest verified state
+
+- Canonical source: `https://github.com/ira7al/Zmili`, default branch `main`.
+- Latest merged main commit: `e239414091040b80d30c4f5843847836d26e5b06` (PR #256).
+- Merged implementation PRs: #252 web/PWA brand system, #253 guest-first CI smoke, #255 native Expo identity and theme/language, #256 root Three.js 0.180.0 performance/fallback.
+- PR #252 Agent Core and Worker Validation passed. PR #253 Worker Validation passed. PR #255 Worker Validation and Mobile Validation passed (Expo dependency alignment, TypeScript, Expo Doctor, Android/iOS bundle exports). PR #256 Agent Core and Worker Validation passed.
+- Main post-merge Worker Validation and Pages checks for the guest-first smoke correction passed.
+- Staging sync PR #254 merged. Source-attested staging run `53299400444` completed successfully from staging commit `a7e3bdca0c2ddee56d611f3263c53843ef76a736`. `smart-agent-staging` version 18 and `zmili-release-audit-staging` version 17 both carry the exact commit/run markers, use staging D1 `80a27d02-c786-45fb-a78f-20c2ba312d71`, enforce `AI_ROUTER_MODE=mock` and `AI_DATA_POLICY=deny`, and receive 100% staging traffic.
+- Staging smoke checks passed: `/about` HTTP 200, `/command-center` HTTP 302 unauthenticated, and `/agent/runs` HTTP 401. Firecrawl read-only inspection returned HTTP 200 for staging `/` and `/about`; shared CSS exposes official palette tokens, Alexandria and reduced-motion rules.
+- Official brand: `#171043` purple, `#ff7a8a` coral, `#6ff2c8` mint, `#a99bff` lilac, Alexandria, Arabic RTL and English LTR.
+- Production Worker remains source-attested to prior commit `92e8525d207d8541b30267aa81591210a11ce48b`; this checkpoint does not claim the new code is live in production.
+- Production D1 backup and restore attestation were verified on 2027-01-02. Current schema preflight found all 21 required tables and 18 required indexes; no production schema mutation was made.
+- GitLab lookup through the connected account did not expose a populated ZMILI source repository; no VM/SSH session is available in this workspace. GitHub is the current source of truth.
+- Keep repository visibility public until the owner's planned change window around 2027-01-08.
+
+## Protected production release gate
+
+The production workflow is `.github/workflows/deploy-production.yml`. It must be run from `main` with:
+- `confirm_production=deploy`
+- `confirm_backup_restore=verified`
+- `apply_schema_migrations=apply`
+
+The workflow applies additive/idempotent migrations after backup verification, verifies source/run markers and 100% traffic, and uses the protected production environment. The connected GitHub tools in this session do not expose workflow-dispatch or environment-approval actions. Do not bypass this gate with direct Cloudflare deployment APIs.
+
+## Remaining acceptance
+
+- Deploy the latest main source to production through the protected workflow and verify exact deployed markers/traffic.
+- Real authenticated owner login and session verification.
+- Physical Android and desktop visual acceptance; low-memory/WebGL fallback and reduced-motion checks.
+- Accessibility and performance profiling.
+- Live provider/connector and Telegram end-to-end acceptance with explicit external-data permission.
+- Original APK signing-certificate compatibility and upgrade acceptance.
+- Production rollback rehearsal and post-deployment monitoring.
+- Do not claim 100% until these gates have evidence.
+
+---
+
 
 ## Current verified source state
 - Canonical repository: https://github.com/ira7al/Zmili

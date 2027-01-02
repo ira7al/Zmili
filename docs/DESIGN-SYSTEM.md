@@ -85,11 +85,11 @@ Do not mark the redesign 100% complete until the open acceptance items above hav
 
 ## Cosmic neural experience — 2026-12-31
 
-- The public /about surface now presents the ZMILI product story with a deep-space background, gold/blue/white particles, scroll-driven shape transitions and the platform, agent, integration, project, memory and operations sections.
+- The public /about surface presents the ZMILI product story with the official purple background, coral/mint/lilac accents, Alexandria typography, scroll-driven particle transitions and the platform, agent, integration, project, memory and operations sections.
 - A pinned Three.js 0.180.0 module creates the WebGL point-cloud experience when WebGL and module loading are available. A Canvas 2D particle animation remains as the fallback.
 - The authenticated Worker-rendered workspace and installable PWA receive the matching dark cosmic palette and an optional Three.js neural point-cloud backdrop, with 2D fallback.
 - The design is progressively enhanced: responsive particle counts, reduced-motion support, and no change to authenticated APIs, D1 records, OAuth, permissions, Cloudflare bindings or secrets.
-- The native iOS/Android Expo app is not part of this implementation slice; the existing installable PWA remains the current mobile app surface.
+- The native iOS/Android Expo app is now included as an early client slice alongside the installable PWA; it supports the official palette, Alexandria, persisted light/dark and Arabic/English preferences, RTL/LTR and reduced-motion behavior.
 - Automated checks cover Arabic SEO/sign-in behavior, the landing WebGL fallback contract, the workspace theme routes and reduced-motion support.
 - Production deployment is pending review, CI, visual verification and the protected source-attested release process. Do not claim exact 3D parity with a video reference without a side-by-side visual comparison.
 
@@ -100,8 +100,8 @@ The owner supplied an 18-second screen recording of a dark 3D agency experience 
 
 - The public product story at `/about` retains its scroll-driven Three.js point-cloud morphs and 2D fallback.
 - The authenticated web workspace uses the same dark palette, particle backdrop and now a dedicated 3D-inspired neural core/orbital treatment in its welcome surface.
-- The native Expo app uses a matching animated orbital core built from native React Native primitives; no additional runtime dependency or account/API behavior is introduced.
-- Motion remains decorative, pointer-inert and hidden from assistive technology where appropriate; reduced-motion preferences disable the new CSS animation. Existing authentication, data requests, mobile session storage and backend routes are unchanged.
+- The native Expo app uses a matching animated orbital core built from React Native primitives and the `@expo-google-fonts/alexandria`/`expo-font` packages. Theme and language preferences are stored locally in SecureStore; account/API behavior is unchanged.
+- Motion remains decorative, pointer-inert and hidden from assistive technology where appropriate. Web and native experiences respect reduced-motion preferences; the root Three.js scene pauses while hidden, reduces particles on low-memory devices and has a 2D fallback. Existing authentication, data requests, mobile session storage and backend routes are unchanged.
 - Production deployment remains a separate protected release gate. A merged PR or green CI does not by itself mean the new design is live.
 
 
@@ -117,3 +117,12 @@ The owner supplied a complete Arabic RTL landing-page reference and explicitly d
 - Light and dark modes remain available for workspace pages. The public cosmic landing and public product story remain isolated from the workspace theme toggle.
 - PR #252 contains the current implementation and regression coverage. The intermediate CI head passed Agent Core and Worker Validation before the latest public-page changes; the latest branch head must pass CI again before merge.
 - Production deployment remains gated by the protected source-attested workflow and its production environment approval. No claim of production rollout is made by this documentation update.
+
+
+## Native app and root landing follow-up — 2027-01-02
+
+- PR #255 merged as `d293c1530eb97195c6568600b06dfd48d48e0900`: Expo app now uses the official brand palette, bundled Alexandria weights, persisted light/dark and Arabic/English preferences, RTL/LTR layout, and OS reduced-motion support. Mobile Validation passed dependency alignment, TypeScript, Expo Doctor, and Android/iOS JS bundle exports.
+- PR #256 merged as `e239414091040b80d30c4f5843847836d26e5b06`: root landing Three.js upgraded from r128 to pinned r180 module; four scroll forms remain, particle count/pixel ratio adapt to low-memory devices, hidden tabs pause, reduced-motion avoids continuous animation, and a 2D fallback is provided. Worker Validation and Agent Core passed on the PR head.
+- Staging Worker release run `53299400444` succeeded from staging commit `a7e3bdca0c2ddee56d611f3263c53843ef76a736`; staging app Worker version 18 and release-audit Workflow version 17 each received 100% staging traffic with `AI_ROUTER_MODE=mock`, `AI_DATA_POLICY=deny`, and staging D1 `80a27d02-c786-45fb-a78f-20c2ba312d71`.
+- Staging public root and `/about` both returned HTTP 200; the shared stylesheet exposed the official purple/coral/mint/lilac tokens, Alexandria, and reduced-motion rules.
+- Production remains on the previously attested Worker source commit `92e8525d207d8541b30267aa81591210a11ce48b`; no production deployment of these changes is claimed. The latest production D1 backup and restore attestation were verified on 2027-01-02; all 21 required tables and 18 required indexes are present.
