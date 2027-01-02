@@ -177,7 +177,10 @@ export async function applyDesignSystem(response) {
  const original=await response.text();
  if(original.includes('id="zmili-design-system"')) return new Response(original,response);
  let html=original;
- if(html.includes("</head>")) html=html.replace("</head>",'<link id="zmili-design-system" rel="stylesheet" href="/design-system.css"></head>');
+ if(html.includes("</head>")) {
+  const font = original.includes("family=Alexandria") ? "" : '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">';
+  html=html.replace("</head>",font+'<link id="zmili-design-system" rel="stylesheet" href="/design-system.css"></head>');
+ }
  if(html.includes("</body>")) html=html.replace("</body>",'<script src="/design-system-client.js" defer></script></body>');
  const headers=new Headers(response.headers);headers.delete("content-length");
  return new Response(html,{status:response.status,statusText:response.statusText,headers});
