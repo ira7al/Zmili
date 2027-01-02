@@ -33,6 +33,7 @@ The staging workflow is considered successful only when both deployed scripts ca
 
 A failed check blocks acceptance; it does not authorize changes to production resources.
 
+
 ## Acceptance boundaries
 
 - No production Worker, domain, database, secret, or traffic is changed by this staging workflow.
