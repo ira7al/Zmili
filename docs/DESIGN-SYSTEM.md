@@ -1,9 +1,9 @@
 # Zmili Unified Design System
 
-**Status:** first implementation slice, review required  
+**Status:** official system implemented in main and verified in staging; protected production rollout pending  
 **Canonical source:** `ira7al/Zmili` (GitHub `main`; currently public by owner decision)  
-**Implementation branch:** `feat/unified-design-system-2026`  
-**Design reference:** owner supplied Pinterest short URL `https://pin.it/2ePK4Ou8H`. It could not be opened by the available inspection service, and no reference screenshots/video are present in the repository or current conversation files. This release therefore formalizes the existing Zmili visual language; it does not claim pixel-match approval against that Pinterest reference.
+**Implementation:** merged PRs #252, #255 and #256 on `main`  
+**Binding design reference:** owner-supplied HTML/RTL landing-page code in the 2027-01-02 project conversation. It defines the official palette, Alexandria font, guest-first flow and four particle forms. The older Pinterest short URL was not accessible and is superseded by this concrete reference.
 
 ## Source and asset inventory
 
@@ -96,7 +96,7 @@ Do not mark the redesign 100% complete until the open acceptance items above hav
 
 ## Owner reference alignment — 2027-01-01
 
-The owner supplied an 18-second screen recording of a dark 3D agency experience as the visual reference. The adopted ZMILI direction is a deep-space interface with a near-black navy base, warm metallic gold and electric-blue highlights, luminous particle fields, orbital geometry, and bold editorial typography. This is a visual-language reference, not a request to copy another site's branding or content.
+Historical note: an earlier 2027-01-01 exploration used a deep-space base with gold/blue highlights. This direction was superseded on 2027-01-02 by the owner-supplied HTML reference and its official purple/coral/mint/lilac palette.
 
 - The public product story at `/about` retains its scroll-driven Three.js point-cloud morphs and 2D fallback.
 - The authenticated web workspace uses the same dark palette, particle backdrop and now a dedicated 3D-inspired neural core/orbital treatment in its welcome surface.
@@ -115,7 +115,7 @@ The owner supplied a complete Arabic RTL landing-page reference and explicitly d
 - The shared `design-system.js` now applies the brand across workspace surfaces, navigation, buttons, forms, chat, cards, connector catalogue, welcome core, theme control and HTML pages. It injects Alexandria only when a page has not already loaded it.
 - `public-site.js` and the PWA manifest/offline fallback are aligned to the same palette; the service worker remains network-first for navigation and never caches authenticated HTML, API responses, memory or session data.
 - Light and dark modes remain available for workspace pages. The public cosmic landing and public product story remain isolated from the workspace theme toggle.
-- PR #252 contains the current implementation and regression coverage. The intermediate CI head passed Agent Core and Worker Validation before the latest public-page changes; the latest branch head must pass CI again before merge.
+- PR #252 is merged; its Agent Core and Worker Validation checks passed. PR #253, #255 and #256 also merged after their required checks passed.
 - Production deployment remains gated by the protected source-attested workflow and its production environment approval. No claim of production rollout is made by this documentation update.
 
 
@@ -126,3 +126,17 @@ The owner supplied a complete Arabic RTL landing-page reference and explicitly d
 - Staging Worker release run `53299400444` succeeded from staging commit `a7e3bdca0c2ddee56d611f3263c53843ef76a736`; staging app Worker version 18 and release-audit Workflow version 17 each received 100% staging traffic with `AI_ROUTER_MODE=mock`, `AI_DATA_POLICY=deny`, and staging D1 `80a27d02-c786-45fb-a78f-20c2ba312d71`.
 - Staging public root and `/about` both returned HTTP 200; the shared stylesheet exposed the official purple/coral/mint/lilac tokens, Alexandria, and reduced-motion rules.
 - Production remains on the previously attested Worker source commit `92e8525d207d8541b30267aa81591210a11ce48b`; no production deployment of these changes is claimed. The latest production D1 backup and restore attestation were verified on 2027-01-02; all 21 required tables and 18 required indexes are present.
+
+
+## Final acceptance snapshot — 2027-01-02
+
+- [x] Owner-provided HTML design reference adopted as binding visual direction.
+- [x] Web/shared Design System, public product page and PWA aligned to the official tokens.
+- [x] Native Expo first screen aligned; Alexandria, theme/language persistence, RTL/LTR and reduced-motion support added.
+- [x] Root Three.js upgraded to pinned r180, with four scroll forms, low-memory tuning, hidden-tab pause, reduced-motion handling and 2D fallback.
+- [x] Worker Validation and Agent Core passed for the root landing performance PR; Mobile Validation passed for the Expo PR.
+- [x] Source-attested staging deployment verified at 100% traffic with mock/deny AI policy and staging-only D1.
+- [ ] Protected production workflow dispatch and environment approval.
+- [ ] Physical-device visual/accessibility/performance review and rollback rehearsal.
+- [ ] Full authenticated account, provider, Telegram and APK signing/upgrade acceptance.
+
