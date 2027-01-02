@@ -50,6 +50,7 @@ function drawFallback(){
   const dots=Array.from({length:count},(_,i)=>({angle:Math.random()*Math.PI*2,radius:Math.sqrt(Math.random()),size:.6+Math.random()*1.5,color:palette[i%palette.length]}));
   let frame=0;
   function paint(){
+    frame++;
     const dpr=Math.min(devicePixelRatio||1,1.25),w=innerWidth,h=innerHeight;
     if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
@@ -76,6 +77,7 @@ try{
   cam.position.z=11;
   const jitter=()=>(R()-.5)*.12;
   function make(fn){const a=new Float32Array(N*3);for(let i=0;i<N;i++){const p=fn(i);a[i*3]=p[0]+jitter();a[i*3+1]=p[1]+jitter();a[i*3+2]=p[2]+jitter()}return a}
+  // Scroll morph order: chat bubble -> open book -> linked rings -> sphere.
   const shapes=[
     make(i=>{if(i%10<2){const k=i%3-1,t=R()*T,r=Math.sqrt(R())*.3;return[k*1.1+r*Math.cos(t),r*Math.sin(t),.8]}if(i%10<3){const u=R(),v=R()*(1-u);return[-1.6+u*1.2+v*.1,-1.4-v*1.4,(R()-.5)*.4]}const t=R()*T,z=R()*2-1,s=Math.sqrt(1-z*z),q=x=>Math.sign(x)*Math.pow(Math.abs(x),.6);return[2.8*q(s*Math.cos(t)),1.9*q(s*Math.sin(t)),.7*z]}),
     make(i=>{const x=R()*6-3,y=R()*3.6-1.8,ax=Math.abs(x),line=i%3&&ax>.4&&ax<2.6?Math.round(y*3)/3:y;return[x,line+Math.sin(ax*1.05)*.35,ax*.45-(i%7?0:.35)]}),
