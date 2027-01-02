@@ -52,7 +52,7 @@ test("each integration card carries its own connector id into the assistant setu
   const html = await (await integrationsPage()).text();
   assert.match(html, /location\.href="\/\?task=connectors&connector="/);
   const { default: worker } = await import("../worker.js");
-  const response = await worker.fetch(new Request("https://zmili.irahal.online/?task=connectors&connector=cloudflare"), {}, {});
+  const response = await worker.fetch(new Request("https://zmili.irahal.online/app?task=connectors&connector=cloudflare"), {}, {});
   const page = await response.text();
   assert.match(page, /get\('connector'\)/);
   assert.match(page, /الموصل المطلوب تحديدًا/);
