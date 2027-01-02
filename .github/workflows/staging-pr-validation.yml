@@ -1,0 +1,42 @@
+name: Staging PR validation
+
+on:
+  pull_request:
+    branches: [staging]
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  staging-safety:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out exact candidate source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate Worker JavaScript syntax
+        run: node --input-type=module --check < worker.js && node --check release-audit-workflow.js
+
+      - name: Test staging environment isolation
+        run: node --test tests/staging-config.test.mjs
+
+      - name: Validate staging Worker bundles without deployment
+        run: |
+          npx --yes wrangler@4.177.0 deploy --dry-run --config wrangler.release-audit-staging.jsonc
+          npx --yes wrangler@4.177.0 deploy --dry-run --config wrangler.staging.jsonc
+
+      - name: Lint all GitHub Actions workflows
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/*.yml
