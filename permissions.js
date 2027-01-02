@@ -1,7 +1,7 @@
 const PAGE = `<!doctype html>
 <html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f2e9"><title>صلاحيات الأدوات · زميلي</title>
+<meta name="theme-color" content="#171043"><title>صلاحيات الأدوات · زميلي</title>
 <style>
 :root{color-scheme:light;--bg:#f7f2e9;--paper:#fffaf2;--ink:#342d28;--muted:#81766c;--line:#e8d9c8;--accent:#a94e35}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 system-ui,sans-serif}
