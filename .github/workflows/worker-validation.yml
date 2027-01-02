@@ -134,6 +134,8 @@ jobs:
         run: node --test tests/agent-user-identity-boundary.test.mjs
       - name: Test shared HTTP security headers and OAuth cookie preservation
         run: node --test tests/worker-security-headers.test.mjs
+      - name: Test authenticated conversation identity isolation
+        run: node --test tests/conversation-store.test.mjs
       - name: Validate security headers module syntax
         run: node --check security.js
       - name: Test SEO metadata, indexing routes and accessibility labels
