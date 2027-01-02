@@ -91,7 +91,7 @@ export async function missionControlApi(req,env,user) {
  }
  return json({error:"not found"},404);
 }
-const PAGE = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zmili Mission Control</title>
+const PAGE = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171043"><title>Zmili Mission Control</title>
 <style>
 :root{color-scheme:light;--bg:#f7f2e9;--paper:#fffaf2;--ink:#342d28;--muted:#81766c;--line:#e8d9c8;--accent:#a94e35}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 system-ui}.wrap{max-width:1100px;margin:auto;padding:22px}.head,.actions,.item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 12px;cursor:pointer}.primary{background:var(--accent);color:white}.muted,small{color:var(--muted)}input,select{padding:10px;border:1px solid var(--line);border-radius:10px;background:white;min-width:180px}h1{font-size:25px}h2{font-size:18px}.item{border-top:1px solid var(--line);padding:10px 0}.tag{font-size:12px;padding:3px 8px;border-radius:30px;background:#f2e9dc}.notice{padding:10px;border-radius:10px;background:#fff0df;font-size:13px}@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding:12px}}
 

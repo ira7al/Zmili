@@ -12,7 +12,9 @@ test("shared design system serves reusable CSS and theme runtime", async () => {
   assert.match(cssText, /--zm-accent/);
   assert.match(await js.text(), /zmili-theme/);
   assert.match(DESIGN_SYSTEM_CSS, /prefers-reduced-motion/);
-  assert.match(DESIGN_SYSTEM_CSS, /body:not\(\.cosmic-landing\) \.btn\.primary/);\n  assert.match(DESIGN_SYSTEM_CSS, /body:not\(\.cosmic-landing\) \.notice/);\n  assert.match(DESIGN_SYSTEM_CSS, /font-family:var\(--zm-font\)/);
+  assert.match(DESIGN_SYSTEM_CSS, /body:not\(\.cosmic-landing\) \.btn\.primary/);
+  assert.match(DESIGN_SYSTEM_CSS, /body:not\(\.cosmic-landing\) \.notice/);
+  assert.match(DESIGN_SYSTEM_CSS, /font-family:var\(--zm-font\)/);
   assert.match(cssText, /perspective\(1100px\)/, "authenticated cards should receive cinematic depth");
   assert.match(cssText, /\.composer:focus-within/, "the workspace composer should use the shared glowing focus state");
   assert.ok(cssText.includes(".grid>article"), "connector catalogue cards should use the same cosmic tool styling");
@@ -98,10 +100,10 @@ test("Zi Music Studio uses the official Zmili brand palette and Arabic font", ()
   assert.ok(studio.includes("linear-gradient(110deg,#ff7a8a,#a99bff)"));
 });
 
-test("legacy control surfaces use the official browser theme color", () => {
-  for (const file of ["command-center.js", "permissions.js", "upgrade.js"]) {
+test("all application pages use the official browser theme color", () => {
+  for (const file of ["worker.js", "connectors.js", "mission-control.js", "command-center.js", "permissions.js", "upgrade.js"]) {
     const source = readFileSync(new URL("../" + file, import.meta.url), "utf8");
-    assert.ok(source.includes('name="theme-color" content="#171043"'), file + " should use the official Zmili browser theme color");
+    assert.match(source, /<meta name=\\?"theme-color\\?" content=\\?"#171043\\?">/, file + " should use the official Zmili browser theme color");
   }
 });
 
