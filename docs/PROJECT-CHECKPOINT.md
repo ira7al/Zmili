@@ -3,30 +3,26 @@
 ## Latest verified state
 
 - Canonical source: `https://github.com/ira7al/Zmili`, default branch `main`.
-- Latest application code commit: `e239414091040b80d30c4f5843847836d26e5b06` (PR #256); latest main commit including docs checkpoint: `4e0ba3df841f37e5c80701eece6a15a0d050c465`.
+- Latest application code commit: `e239414091040b80d30c4f5843847836d26e5b06` (PR #256); latest main commit including production documentation: `97266d55ea1f26af5018459dc54b017735956b5f`.
 - Merged implementation PRs: #252 web/PWA brand system, #253 guest-first CI smoke, #255 native Expo identity and theme/language, #256 root Three.js 0.180.0 performance/fallback.
 - PR #252 Agent Core and Worker Validation passed. PR #253 Worker Validation passed. PR #255 Worker Validation and Mobile Validation passed (Expo dependency alignment, TypeScript, Expo Doctor, Android/iOS bundle exports). PR #256 Agent Core and Worker Validation passed.
 - Main post-merge Worker Validation and Pages checks for the guest-first smoke correction passed.
 - Staging sync PR #254 merged. Latest source-attested staging run `53299971405` completed successfully from staging commit `f95efac17fca24ba2f71c7a7885fd8d1b64722dc`. `smart-agent-staging` version 20 (`04dad86f-5dd6-46b4-b410-087cca97f34b`) and `zmili-release-audit-staging` version 19 (`7ce42fb6-a254-4bf8-be49-6673d4bcc96b`) both carry the exact commit/run markers, use staging D1 `80a27d02-c786-45fb-a78f-20c2ba312d71`, enforce `AI_ROUTER_MODE=mock` and `AI_DATA_POLICY=deny`, and receive 100% staging traffic.
 - Staging smoke checks passed: `/about` HTTP 200, `/command-center` HTTP 302 unauthenticated, and `/agent/runs` HTTP 401. Firecrawl read-only inspection returned HTTP 200 for staging `/` and `/about`; root exposes `data-engine=three.js r180`, guest CTA to `/app`, and Arabic RTL; about page exposes Alexandria, the shared stylesheet and the official visual sections. Detailed evidence: [staging acceptance record](acceptance/STAGING-ACCEPTANCE-2027-01-02.md).
 - Official brand: `#171043` purple, `#ff7a8a` coral, `#6ff2c8` mint, `#a99bff` lilac, Alexandria, Arabic RTL and English LTR.
-- Production `smart-agent` v273 and `zmili-activity` v24 both remain at 100% traffic with source markers `92e8525d207d8541b30267aa81591210a11ce48b` / run `53295616403`; the new main design/mobile/root landing changes are not live in Production. Read-only smoke checks: production `/` and `/about` both HTTP 200; `/about` serves Alexandria and the design-system stylesheet, while `/` still serves the older root page without the Three.js r180 marker/shared brand-token stylesheet.
+- Production deployment run `53300987601` completed successfully on commit `97266d55ea1f26af5018459dc54b017735956b5f`. `smart-agent` v275 (`39ee1ac5-e621-4610-921f-06a245203a53`) and `zmili-activity` v26 (`39a73735-ab05-49cf-83f8-6ac83405e2f0`) both carry exact commit/run markers and receive 100% traffic. The workflow completed fresh backup/restore verification, additive D1 migrations, 21-table/18-index schema preflight, bundle validation, both deployments and route smoke tests. Post-deploy read-only checks: `/`, `/about`, `/app`, `/design-system.css` and `/manifest.webmanifest` HTTP 200; `/agent/runs` returns 401 unauthenticated; `/command-center` redirects into GitHub OAuth. Root now exposes `data-engine=three.js r180` and Arabic RTL.
+- Guest-entry UX caveat: root still advertises “ابدأ كضيف” and “جرّبه من غير حساب”, but `/app` displays GitHub sign-in and anonymous `/agent/runs` returns 401. No guest auth bypass/session was added. A properly isolated, rate-limited guest-session design and end-to-end tests are required before claiming anonymous chat works.
 - Latest Production D1 backup: `zmili/production/smart-db/2027-01-02/d030bc3a-8113-45eb-92b6-20c3dd519f49-000002aa-00000010-00005154-ae9e6e1a7d7f8737e23de03a07dbca7b.sql` (662,374 bytes; R2 timestamp 2027-01-02 12:00:46 UTC). Its matching `.verified.json` was fetched read-only and reports `status=verified`, matching SQL MD5/R2 ETag, isolated restore with 21 tables, 18 indexes, 6 ops_tasks and 1,941 import queries. No production D1 mutation was made during the recheck.
 - GitLab lookup through the connected account did not expose a populated ZMILI source repository; no VM/SSH session is available in this workspace. GitHub is the current source of truth.
 - Keep repository visibility public until the owner's planned change window around 2027-01-08.
 
 ## Protected production release gate
 
-The production workflow is `.github/workflows/deploy-production.yml`. It must be run from `main` with:
-- `confirm_production=deploy`
-- `confirm_backup_restore=verified`
-- `apply_schema_migrations=apply`
-
-The workflow applies additive/idempotent migrations after backup verification, verifies source/run markers and 100% traffic, and uses the protected production environment. The connected GitHub tools in this session do not expose workflow-dispatch or environment-approval actions. Do not bypass this gate with direct Cloudflare deployment APIs.
+The protected production workflow `.github/workflows/deploy-production.yml` was successfully run from `main` on 2027-01-02 with `confirm_production=deploy`, `confirm_backup_restore=verified`, and `apply_schema_migrations=apply`. Run `53300987601` is the accepted production release. Keep future releases behind the same protected gate; do not bypass it with direct Cloudflare deployment APIs.
 
 ## Remaining acceptance
 
-- Deploy the latest main source to production through the protected workflow and verify exact deployed markers/traffic.
+- Implement and test an explicit isolated guest-session flow or change the landing-page copy to stop promising anonymous chat.
 - Real authenticated owner login and session verification.
 - Physical Android and desktop visual acceptance; low-memory/WebGL fallback and reduced-motion checks.
 - Accessibility and performance profiling.
@@ -134,3 +130,13 @@ The repository discovery PR is merged and CI passed on its PR head. The unified 
 - Current production remains safely on the previous source-attested Worker release; no direct Cloudflare deployment or production D1 write was performed.
 - The connected GitHub integration supports GET-only reads for workflow resources and does not expose workflow-dispatch or environment-approval actions. The protected production workflow must be started through GitHub Actions UI by an authorized repository operator; do not bypass it.
 - Root landing discrepancy is recorded explicitly: new root implementation is in main/staging, but production root still serves the prior HTML until the protected workflow deploys both Workers.
+
+
+## Production deployment acceptance — 2027-01-02 13:02 UTC
+
+- Protected GitHub Actions run [53300987601](https://github.com/ira7al/Zmili/actions/runs/53300987601) completed with `success` on main commit `97266d55ea1f26af5018459dc54b017735956b5f`.
+- Cloudflare source attestation: `smart-agent` v275 / `39ee1ac5-e621-4610-921f-06a245203a53` and `zmili-activity` v26 / `39a73735-ab05-49cf-83f8-6ac83405e2f0`; both have exact commit/run markers and 100% traffic.
+- Backup restore check, additive migrations, schema preflight, bundle validation, Worker deployments, marker/traffic verification and workflow smoke tests all passed.
+- Production root, about, app, design-system stylesheet and PWA manifest return HTTP 200; `/agent/runs` is 401 when anonymous; command center routes to GitHub OAuth.
+- Open UX follow-up: root CTA currently promises guest use, while workspace entry and protected agent APIs require GitHub authentication. No anonymous bypass was introduced; guest mode must be implemented with isolation/rate limits or the copy corrected.
+- This is a successful production code deployment, not full product acceptance. Owner login, tenant isolation, Telegram, live provider AI, physical Android/PWA acceptance, signed APK and rollback rehearsal remain open.
