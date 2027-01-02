@@ -78,6 +78,12 @@ test("cosmic landing page exposes the progressive 3D neural experience and prese
   assert.ok(html.includes('data-ar="تنسيق الوكلاء"'), "project status labels must include Arabic copy");
 });
 
+test("informational landing cards route to their real workspace actions and support keyboard activation", async () => {
+  const html = await (await worker.fetch(new Request("https://zmili.irahal.online/about"), {}, {})).text();
+  for (const selector of ['document.querySelectorAll(".card,.cap,.role,.guard,.flow-step,.project-panel")','platform:"/command-center"','integrations:"/integrations"','memory:"/memory"','operations:"/mission-control"','card.setAttribute("role","link")','card.addEventListener("keydown"']) assert.ok(html.includes(selector), selector);
+  assert.ok(html.includes('location.assign(destination)'), "card activation must navigate to the mapped workspace action");
+});
+
 test("workspace design-system routes include the cosmic theme and optional WebGL backdrop", async () => {
   const css = await worker.fetch(new Request("https://zmili.irahal.online/design-system.css"), {}, {});
   assert.equal(css.status, 200);
